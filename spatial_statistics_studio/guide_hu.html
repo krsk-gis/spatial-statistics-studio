@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial Statistics Studio · QGIS-útmutató</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main>
+<header>
+  <img src="icon.png" alt="">
+  <div>
+    <h1>Spatial Statistics Studio</h1>
+    <p>Használati és módszertani útmutató · QGIS 3.40 vagy újabb 3.x · 2.3.6</p>
+  </div>
+</header>
+<nav aria-label="Tartalom">
+  <a href="#start">Telepítés</a>
+  <a href="#quick">Gyors kezdés</a>
+  <a href="#studio">Spatial Statistics Studio</a>
+  <a href="#tools">Regresszió</a>
+  <a href="#demo">Regresszió kipróbálása</a>
+  <a href="#clustering">Klaszterezés</a>
+  <a href="#cluster-demo">Klaszterezés kipróbálása</a>
+  <a href="#point-pattern">Pontmintázat-elemzés</a>
+  <a href="#autocorrelation">Térbeli autokorreláció</a>
+  <a href="#multiscale">Többléptékű elemzés (MAUP)</a>
+  <a href="#large">Nagy adatállományok</a>
+  <a href="#self-test">Önellenőrzés</a>
+  <a href="#limits">Módszertani határok</a>
+</nav>
+
+<h2 id="start">Telepítés és indítás</h2>
+<ol>
+  <li>A QGIS-ben válaszd a <strong>Bővítmények → Bővítmények kezelése és telepítése → Telepítés ZIP-fájlból</strong> lapot, és nyisd meg a <code>Spatial_Statistics_Studio_v2.3.6.zip</code> fájlt.</li>
+  <li>Ha korábbi változat van telepítve Spatial Statistics Lab vagy Spatial Regression Lab néven, előbb azt távolítsd el. A Spatial Statistics Studio új azonosítóval települ, és mindkettőt kiváltja.</li>
+  <li>Az eszközök a Spatial Statistics Studio ikonjáról, a <strong>Bővítmények → Spatial Statistics Studio</strong> menüből és a <strong>Feldolgozás → Eszköztár → Spatial Statistics Studio</strong> csoportból érhetők el. A menüben és az eszköztárban öt csoport van: <strong>Regresszió</strong>, <strong>Klaszterezés</strong>, <strong>Pontmintázat-elemzés</strong>, <strong>Térbeli autokorreláció</strong> és <strong>Többléptékű elemzés</strong>.</li>
+  <li>A ritkábban szükséges beállításokat az eszközablak összecsukott <strong>Speciális beállítások</strong> csoportjában találod. A réteg és a jelentés tartós mentéséhez adj meg egy GeoPackage-fájlt, illetve egy HTML-fájlt.</li>
+  <li>Minden eszközablak jobb oldalán rövid használati leírás olvasható. A paraméterek nevére állva részletesebb magyarázat jelenik meg, a <strong>Súgó</strong> gomb pedig ezt az útmutatót nyitja meg.</li>
+</ol>
+<p>A felület a QGIS nyelvét követi. Magyar QGIS-ben minden felirat, jelentés és ez az útmutató magyarul jelenik meg, más nyelven angolul. A mezőnevek nyelvtől függetlenül mindig ugyanazok. A bővítmény a QGIS Python-környezetében fut, és NumPy, valamint SciPy csomagot igényel. A klaszterezéshez nincs szükség további csomagra. A Random Foresthez a scikit-learn, az XGBoosthoz emellett az xgboost csomag is kell.</p>
+
+<h2 id="quick">Gyors kezdés</h2>
+<ol>
+  <li>Nyisd meg az eszközt a Spatial Statistics Studio ikonjáról vagy a Feldolgozás eszköztárból. Első próbához a <strong>GLR / OLS</strong>, illetve a <strong>HDBSCAN</strong> eszköz a legegyszerűbb.</li>
+  <li>A <strong>Bemeneti réteg</strong> legyen az a vektorréteg, amelyet elemezni szeretnél.</li>
+  <li>Regressziónál a <strong>Függő változó</strong> listában válaszd ki a magyarázandó mezőt. A lista alapból a réteg első számmezőjére (gyakran a <code>fid</code> azonosítóra) áll, ezt mindig állítsd át. Az eszköz az azonosítómezővel nem indul el. A <strong>Magyarázó változók</strong> mellett a <strong>…</strong> gombbal jelöld be a magyarázó mezőket, a <strong>Modellcsalád</strong> pedig igazodjon a függő változóhoz.</li>
+  <li>Klaszterezésnél elég a pontréteget kiválasztani. A paraméterek 0 értéke automatikus beállítást jelent.</li>
+  <li>Kattints a <strong>Futtatás</strong> gombra. Az eredményréteg színezve megjelenik a térképen, a HTML-jelentést a <strong>Feldolgozás → Eredménymegjelenítő</strong> panelről nyithatod meg. Ha a jelentésnek fájlnevet adsz, a fájl böngészőben is megnyitható.</li>
+</ol>
+<p>Helyi regressziós modellnél (GWR, MGWR) a <strong>Sávszélesség megadása</strong> beállítás dönti el, hogy a bővítmény keresi meg a sávszélességet, vagy te adod meg. A kézi értéket csak akkor használja, ha a <strong>Kézi érték</strong> lehetőséget választod. Ellenkező esetben figyelmeztetést ír a naplóba.</p>
+
+<h2 id="tools">Regresszió · melyik modellt mikor használd?</h2>
+<p>Először a függő változó típusa alapján válassz modellcsaládot. Utána döntsd el, hogy egy közös összefüggést szeretnél becsülni az egész területre, helyi különbségeket keresel az együtthatókban, vagy a megfigyelések szomszédsági függését akarod modellezni.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Eszköz</th><th>Mikor használd?</th><th>Mit nézz meg az eredményben?</th></tr></thead>
+  <tbody>
+    <tr><td>OLS (Gauss GLR)</td><td>A függő változó folytonos, például a felszínhőmérséklet °C-ban. Az együtthatók az egész vizsgálati területre közösek.</td><td>Együtthatók, korrigált R², VIF, reziduumtérkép és reziduális Moran I.</td></tr>
+    <tr><td>Bináris logisztikus GLR</td><td>A válasz 0 vagy 1. Például azt becsülöd, mekkora valószínűséggel fordul elő meleg éjszaka egy rácscellában.</td><td>Becsült valószínűség, esélyhányadosként értelmezhető exp(β) és a keresztvalidáció eredménye.</td></tr>
+    <tr><td>Poisson GLR</td><td>Nemnegatív egész darabszámot modellezel. Eltérő megfigyelési idő esetén a napok számát kitettségként adhatod meg.</td><td>Várható darabszám, azonos kitettségre vonatkozó rátahányados és a túlszórás mutatói.</td></tr>
+    <tr><td>Negatív binomiális GLR (NB2)</td><td>A számlálási adatok szóródását a Poisson-modell alábecsüli, és a túlszórás gyanúja a magyarázó változók bevonása után is fennáll.</td><td>A bővítményben a diszperzió (α) rögzített. Ellenőrizd, mennyire érzékenyek az eredmények az értékére.</td></tr>
+    <tr><td>Gauss GWR</td><td>Folytonos a válasz, és arra vagy kíváncsi, hol erősebb vagy gyengébb az összefüggés. Például azt vizsgálod, hogyan változik térben a lombkorona-borítottság és a felszínhőmérséklet összefüggése.</td><td>Helyi együtthatók, standard hibák, helyi R² és kondíciószám. Minden együtthatóhoz közös sávszélességet használ.</td></tr>
+    <tr><td>Logisztikus GWR</td><td>Bináris a válasz, és a magyarázó változók kapcsolata térben változhat. A helyi környezetekben mindkét válaszkategóriából kell elegendő megfigyelés.</td><td>Valószínűségtérkép, helyi együtthatók és az illesztés stabilitása.</td></tr>
+    <tr><td>GWPR (Poisson GWR)</td><td>Darabszámot modellezel, és arra számítasz, hogy az összefüggések területenként eltérnek. Például a forró napok gyakorisága máshogy függhet a burkolt felületek arányától a város különböző részein.</td><td>Helyi együtthatók, a megmagyarázott deviancia aránya és a sávszélesség. A várható darabszám értelmezésénél vedd figyelembe a kitettséget.</td></tr>
+    <tr><td>MGWR</td><td>Folytonos a válasz, és a magyarázó változók eltérő térbeli léptékben hathatnak. Egy kapcsolat néhány szomszédos cellában, egy másik a város nagyobb részén lehet hasonló.</td><td>Változónkénti sávszélesség, helyi együtthatók és feltételes standard hibák. Az MGWR a tengelymetszetre is külön sávszélességet becsülhet.</td></tr>
+    <tr><td>Térbeli autoregresszió (SAR, SEM, SAC)</td><td>Folytonos válasznál a szomszédsági függést szeretnéd modellezni. A SAR a függő változó térbeli késleltetését, a SEM a hibák térbeli kapcsolatát, a SAC mindkettőt figyelembe veszi.</td><td>A súlymátrix indoklása, az LM-tesztek és a térben szűrt reziduumok. SAR és SAC esetén nézd meg a közvetlen és közvetett átlagos hatásokat is.</td></tr>
+    <tr><td>Feltáró OLS</td><td>Több szakmailag indokolható változó közül keresel jelölt modelleket folytonos válaszhoz. Hasznos kiindulópont, ha előre szűrted a jelölteket.</td><td>Az átjutott modellek AICc-je, változói és diagnosztikája. A változókeresés utáni p-értékek feltáró jellegűek.</td></tr>
+    <tr><td>Random Forest</td><td>Elsősorban előrejelzés vagy osztályozás a cél, és nemlineáris összefüggésekre, illetve kölcsönhatásokra számítasz.</td><td>Térbeli keresztvalidáció és változófontosság. Az illesztett minta hibája önmagában kevés a teljesítmény megítéléséhez.</td></tr>
+    <tr><td>XGBoost</td><td>A predikciós teljesítményt szeretnéd összevetni más eljárásokéval, és van lehetőséged a famélység, a tanulási ráta és a fák számának beállítására.</td><td>Ugyanazokon a térbeli validációs csoportokon hasonlítsd össze a Random Foresttel vagy a GLR-rel.</td></tr>
+    <tr><td>Mentett GLR-modell (JSON) alkalmazása</td><td>Csak a Feldolgozás eszköztárban érhető el. Akkor kell, ha egy korábban JSON-fájlba mentett GLR-modellt újraillesztés nélkül alkalmaznál egy másik rétegre. Ugyanabban a futtatásban az új rétegre adott becsléshez elég a modell eszközének Predikciós réteg paramétere.</td><td>A változók egyezése, mértékegysége és az új adatok tartománya.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Folytonos válasznál praktikus sorrend az OLS illesztése, majd a reziduumok és a térbeli függés vizsgálata. A GWR és az MGWR az együtthatók területi változásáról ad információt. A SAR, SEM és SAC a szomszédsági függés különböző formáit vizsgálja. Az eszközválasztást a kutatási kérdés és a diagnosztika együtt vezesse.</p>
+
+<h2 id="demo">Regresszió kipróbálása a városi mikroklíma példáján</h2>
+<p>A <strong>Mintaréteg megnyitása (városi mikroklíma)</strong> menüpont 196 szintetikus, 500 × 500 méteres EOV-cellát tölt be. Az alábbi példákban a két magyarázó változó mindenhol a <code>lombkorona_arany</code> és a <code>burkolt_arany</code>. Mindkettő 0 és 1 közötti területi arány.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Eszköz</th><th>Függő változó</th><th>Beállítás</th></tr></thead>
+  <tbody>
+    <tr><td>OLS</td><td><code>felszini_hom</code> · felszínhőmérséklet °C-ban</td><td>A GLR-ben válaszd a Gauss-családot. A reziduális Moran I-hez használhatsz queen szomszédságot.</td></tr>
+    <tr><td>Poisson GLR</td><td><code>forro_napok</code> · a 35 °C feletti napi maximumot elérő napok száma</td><td>A <code>megfigyelt_napok</code> mezőt add meg kitettségként.</td></tr>
+    <tr><td>GWPR</td><td><code>forro_napok</code></td><td>A GWR-ben válaszd a Poisson-családot, add meg a <code>megfigyelt_napok</code> kitettséget, majd állíts be adaptív bisquare kernelt, a Sávszélesség megadása legyen <strong>Kézi érték</strong>, a kézi sávszélesség pedig 100.</td></tr>
+    <tr><td>Logisztikus GWR</td><td><code>meleg_ej</code> · 1, ha a kijelölt éjszaka minimuma legalább 20 °C</td><td>Válaszd a bináris logisztikus modellt, adaptív bisquare kernellel, <strong>Kézi érték</strong> módban 130-as sávszélességgel.</td></tr>
+    <tr><td>MGWR</td><td><code>felszini_hom</code></td><td>Adaptív bisquare kernel. Kézi sávszélességhez válaszd a <strong>Kézi érték</strong> módot és add meg a <code>150 65 170</code> listát, a tengelymetszettel kezdve. Automatikus rácskereséshez a Speciális beállítások között adj meg 60 és 196 közötti tartományt és 8 próbát.</td></tr>
+    <tr><td>Térbeli validáció</td><td><code>forro_napok</code></td><td>A Poisson GLR-ben add meg a <code>megfigyelt_napok</code> kitettséget és használd a <code>teruleti_blokk</code> mezőt saját validációs csoportként.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="settings">A regressziós eszközök fontosabb beállításai</h2>
+<h3>Koordináták és szomszédság</h3>
+<ul>
+  <li>A bővítmény a síkbeli távolságot a választott vetületben számolja és méterben adja meg. Magyarországi vizsgálathoz használható például az EOV (<code>EPSG:23700</code>). A gömbi távolsághoz WGS84 koordinátákat használ. A kimeneti geometria megtartja a bemeneti réteg koordináta-rendszerét.</li>
+  <li>Poligonoknál a távolságalapú modellek a súlypont vagy egy, a poligon belsejébe eső pont távolságát használják. A queen szomszédsághoz közös határpont, a rook szomszédsághoz pozitív hosszúságú közös határ szükséges.</li>
+  <li>A súlymátrix minden, legalább egy szomszéddal rendelkező sorában 1 a súlyok összege. A szomszéd nélküli objektumok sora nulla. Szimmetrikus KNN esetén a kapcsolat akkor jön létre, ha bármelyik objektum a másik legközelebbi szomszédai közé tartozik.</li>
+  <li>Az illesztéshez szükséges hiányzó mezőérték vagy koordináta miatt kihagyott objektumok szerepelnek a kimeneti rétegben, üres eredménymezőkkel.</li>
+</ul>
+<h3>Sávszélesség és kernel</h3>
+<ul>
+  <li>Fix sávszélességet méterben adj meg. Adaptív sávszélességnél a megadott sorszámú legközelebbi megfigyelés távolsága adja a helyi sugarat. Illesztéskor az adott megfigyelés is beleszámít ebbe a sorszámba. Azonos távolságú megfigyelések azonos súlyt kapnak.</li>
+  <li>A bisquare kernel a sugáron kívül nulla súlyt ad. A Gauss- és az exponenciális kernelnél a sávszélesség azt szabályozza, milyen gyorsan csökken a súly a távolsággal.</li>
+  <li>Az automatikus sávszélesség-keresés rácsot vagy előzetes pásztázást követő aranymetszéses keresést használ. Választható kritérium a korrigált AIC (AICc) vagy az egyenkénti kihagyásos keresztvalidáció. Gauss GWR esetén a kihagyás hatását a megfigyelés saját becslésére gyakorolt súlyából (leverage) számítja. Poisson és logisztikus GWR esetén az illesztést a vizsgált megfigyelés nélkül ismétli meg, a helyi sugár megtartásával.</li>
+  <li>Az MGWR a részreziduumokból választ sávszélességet a modell minden tagjára, majd a rögzített sávszélességekkel illeszti újra a modellt. A kézi listában a tengelymetszet sávszélessége az első, majd a magyarázó változók következnek a mezőválasztás sorrendjében.</li>
+  <li>Ha a helyi becsléshez kevés az adat, a bináris válasznak csak az egyik értéke fordul elő, vagy a magyarázó változók helyben erősen összefüggenek, próbálj nagyobb sávszélességet.</li>
+</ul>
+<h3>Kitettség és diagnosztika</h3>
+<ul>
+  <li>Poisson- és NB2-modellben a kitettség pozitív. A modell a természetes logaritmusát rögzített +1 együtthatóval veszi figyelembe. Egy magyarázó változó egységnyi növekedéséhez az <code>exp(β)</code> rátaszorzó tartozik a többi változó változatlansága mellett. Logisztikus modellben az <code>exp(β)</code> esélyhányados.</li>
+  <li>Ha Poisson-modellben a Pearson-féle χ² és a szabadságfok hányadosa jóval nagyobb egynél, vizsgáld meg a túlszórás okát. Az NB2-ben a variancia <code>μ + αμ²</code>, az α értékét a felhasználó állítja be.</li>
+  <li>A lokális p-értékeknél választható az ENP-alapú korrekció, a változónként alkalmazott Benjamini–Hochberg-eljárás vagy a nyers p-érték. Az együtthatók és a standard hibák az eredeti mértékegységekben jelennek meg.</li>
+  <li>A reziduális Moran I megmutatja, hogy a modellből fennmaradó eltérések térben csoportosulnak-e. Számításához aktiválj egy súlymátrixot. A jelentés az analitikus z-értéket és kétoldali p-értéket adja, pozitív permutációszám mellett a hajtogatott permutációs pszeudo p-értéket is. A feltáró regresszió Moran-szűrője az ArcGIS-hez hasonlóan az analitikus p-értéket használja.</li>
+  <li>A térbeli keresztvalidáció térben egybefüggő csoportokat tart vissza. Az automatikus beállítás a koordináták főtengelye mentén alakít ki sávokat. Saját körzet vagy rácsblokk szerint is képezhetsz csoportokat, ha megadod a hozzá tartozó mezőt.</li>
+</ul>
+
+<h2 id="outputs">A regressziós eredmények olvasása</h2>
+<p>A HTML-jelentés elején az összefoglaló mutatók és az együtthatótáblák állnak, utána a mezők magyarázata, végül a futtatás beállításai. A QGIS-ben az új réteg neve tartalmazza a modellt, a függő változót és a futtatás helyi kezdőidejét. Például <strong>GWR · felszini_hom · 2026-11-28 18:20:05.123</strong>. Az ugyanabból a futtatásból származó becslési réteg ugyanazt az időbélyeget kapja. Fájlba mentéskor a megadott fájlnév alapján találod meg a mentett adatot.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Példamező</th><th>Jelentése</th></tr></thead>
+  <tbody>
+    <tr><td><code>coef_intercept</code>, <code>coef_lombkorona_arany</code></td><td>A helyi tengelymetszet, illetve a megnevezett változó helyi együtthatója.</td></tr>
+    <tr><td><code>se_lombkorona_arany</code>, <code>t_lombkorona_arany</code></td><td>Az együttható standard hibája és a hozzá tartozó t- vagy z-statisztika.</td></tr>
+    <tr><td><code>p_lombkorona_arany</code>, <code>p_adj_lombkorona_arany</code>, <code>sig_lombkorona_arany</code></td><td>Nyers és a kiválasztott korrekció szerinti p-érték. Nyers módban a két érték megegyezik. A szignifikanciamező kódja −1 a szignifikáns negatív, +1 a szignifikáns pozitív együtthatóra és 0 minden egyéb értékelhető esetre.</td></tr>
+    <tr><td><code>bw_m_lombkorona_arany</code></td><td>Az MGWR adott együtthatójához tartozó helyi sávszélesség méterben. Adaptív modellben a kiválasztott szomszédszámot a jelentés közli.</td></tr>
+    <tr><td><code>srl_fit</code>, <code>srl_resid</code></td><td>Az illesztett érték és a megfigyelt érték attól való eltérése. Logisztikus modellben az illesztett érték az 1-es osztály valószínűsége.</td></tr>
+    <tr><td><code>srl_locfit</code>, <code>srl_cond</code>, <code>srl_bw_m</code></td><td>A helyi R² a Gauss GWR-ben, illetve a megmagyarázott deviancia aránya a többi GWR-modellben. A másik két mező a súlyozott magyarázó mátrix kondíciószámát és a helyi sávszélességet mutatja.</td></tr>
+    <tr><td><code>srl_stdres</code>, <code>srl_cook</code></td><td>Standardizált reziduum, illetve az OLS Cook-féle befolyásmutatója.</td></tr>
+    <tr><td><code>srl_fold</code>, <code>srl_cvfit</code></td><td>A validációs csoport sorszáma, illetve az adott csoport kihagyásával kapott becslés.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A mezőnevek a felület nyelvétől függetlenül mindig ugyanazok, így a projektek és a szkriptek magyar és angol QGIS-ben is működnek. A tengelymetszet mezői <code>intercept</code> végződést kapnak. A helyi mezőnevek ékezet nélküli, kisbetűs alakban tartalmazzák a változónevet, a szóköz és az írásjel helyén aláhúzás állhat, azonos nevekhez sorszám kerül. A magyar magyarázatot a QGIS mezőálneve mutatja (az attribútumtábla fejlécében is), a HTML-jelentés pedig minden mezőt felsorol. Hosszú mezőnevekhez GeoPackage-et válassz, mert Shapefile kimenetnél a mezőnevek tíz karakterre rövidülnek.</p>
+<p>A réteg alapértelmezésben a reziduumokat színezi. Gauss-modelleknél standardizált reziduumokat jelenít meg, ha azok elérhetők. A <strong>Speciális beállítások</strong> csoport <strong>Az eredményréteg színezése</strong> beállításában kérheted az illesztett érték vagy egy helyi együttható térképét. GWR és MGWR esetén <strong>A térképen megjelenített együttható</strong> mezőben választhatod ki a magyarázó változót. Üresen hagyva az első magyarázó változó lesz az alapértelmezett. A GeoPackage kimenet az automatikus színezést is megőrzi.</p>
+<p>A reziduum- és az együtthatótérképen krémszín jelzi a nulla körüli tartományt, petrolkék a negatív és zöld a pozitív oldalt. Az illesztett értékek színezése a világos krémtől a sötét petrolkékig halad.</p>
+<p>Új helyekre adott becsléshez válassz predikciós réteget. Egyező nevek esetén a bővítmény automatikusan hozzárendeli a mezőket. Eltérő nevek esetén a Speciális beállítások mezőpárosításában add meg a párokat modellmező=célmező alakban, vesszővel elválasztva, például <code>megfigyelt_napok=napok_2025, lombkorona_arany=lombkorona_2025</code>. A korábbi JSON-alak is működik. Ha a lokális együtthatókat külön rácson szeretnéd vizsgálni, használj célpontrácsot és kapcsold be a <strong>csak együtthatók</strong> módot.</p>
+
+
+<h2 id="clustering">Klaszterezés · módszertani útmutató</h2>
+<p>A klaszterező eszközök pontok térbeli sűrűsödéseit keresik, kizárólag a koordináták alapján. Sűrűségalapú eljárások, vagyis klaszternek a pontok sűrű, összefüggő tartományát tekintik, amelyet ritkább terület vesz körül. Nem kell előre megadni a klaszterek számát, a klaszterek tetszőleges alakúak lehetnek (például egy útvonal mentén megnyúltak), és az elszigetelt pontokat <strong>zajként</strong> hagyják, ahelyett hogy erőltetve besorolnák őket. Ebben különböznek a k-közép eljárástól, amely minden pontot besorol, és közel kör alakú, hasonló méretű csoportokat feltételez.</p>
+
+<h3>Koordináták standardizálás nélkül</h3>
+<p>A klaszterezés az elemzési vetületben, méterben mért koordinátákkal dolgozik, és ezeket szándékosan nem standardizálja. Attribútumok klaszterezésénél a standardizálás azért kell, mert a változók mértékegysége eltér. A két koordinátatengely mértékegysége viszont azonos, a standardizálás pedig eltérő mértékben nyújtaná meg a két tengelyt, ha a vizsgálati terület nem négyzet alakú. Egy 20 km széles és 5 km magas területen így a kelet–nyugati távolságok a negyedükre zsugorodnának, és a klaszterek alakja torzulna. Ezért a távolságtartó vetület választása fontos, Magyarországon az EOV (<code>EPSG:23700</code>) jó választás. Földrajzi koordinátájú réteghez vagy válassz vetületet az <strong>Az elemzés vetülete</strong> mezőben, vagy kapcsold a <strong>Távolságtípus</strong> beállítást gömbi nagykörre. Poligonrétegnél a bővítmény a súlypontot vagy egy, a poligon belsejébe eső pontot használja.</p>
+
+<h3>Melyik eszközt mikor használd?</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Eszköz</th><th>Mikor használd?</th><th>Mit nézz meg az eredményben?</th></tr></thead>
+  <tbody>
+    <tr><td>HDBSCAN</td><td>Az alapeset. Eltérő sűrűségű klasztereket is megtalál, nem kell távolsági küszöböt megadni, és minden ponthoz tagsági erősséget és kiugrósági pontszámot ad.</td><td>A kondenzált fát, a klaszterenkénti statisztikát, a tagsági erősség térképét és a zajpontokat.</td></tr>
+    <tr><td>OPTICS</td><td>Ha a klaszterszerkezetet a távolság függvényében szeretnéd látni, vagy egy meghatározott távolságnál végzett, DBSCAN-szerű vágásra van szükséged. Az elérhetőségi diagram jól mutatja a több szintű, egymásba ágyazott sűrűsödéseket.</td><td>Az elérhetőségi diagram völgyeit és csúcsait. A diagramon húzható vonallal kipróbálhatod a különböző vágási távolságokat.</td></tr>
+    <tr><td>Klaszterezési paraméterérzékenység</td><td>Mindig, mielőtt a klasztereket értelmeznéd vagy publikálnád. Paraméterrácson futtatja a HDBSCAN-t vagy az OPTICS-et, és megmutatja, mely klaszterek maradnak meg.</td><td>A klaszterszám és a zajarány változását, a referenciával való egyezést (ARI) és a pontonkénti stabilitást.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>A HDBSCAN működése és paraméterei</h3>
+<p>A HDBSCAN minden ponthoz <strong>magtávolságot</strong> számít, ez a pont minimális mintaszám-adik legközelebbi szomszédjának távolsága (magát a pontot is beleszámítva). Két pont <strong>kölcsönös elérhetőségi távolsága</strong> a közvetlen távolságuk és a két magtávolság közül a legnagyobb. Ez a ritka területen lévő pontokat eltolja egymástól, a sűrű területen lévőket nem. Ezekből a távolságokból hierarchia épül, amely azt írja le, hogyan bomlik részekre a ponthalmaz, ahogy a távolsági küszöb csökken. A hierarchiát a <strong>minimális klaszterméret</strong> alapján egyszerűsíti (ennél kisebb leváló csoport nem új klaszter, hanem kieső pontok), majd azokat a klasztereket választja ki, amelyek a küszöb változásával a legtovább és a legtöbb ponttal fennmaradnak (többlettömeg-elv, EOM).</p>
+<ul>
+  <li><strong>Minimális klaszterméret.</strong> A legkisebb pontszám, amelyet még klaszternek tekintesz. Ez a legfontosabb, szakmailag átgondolandó paraméter. A 0 automatikus értéket jelent, a pontok 1%-át, de legalább 5-öt.</li>
+  <li><strong>Minimális mintaszám.</strong> Azt szabályozza, mennyire óvatos az eredmény. Nagyobb érték simább klasztereket és több zajt ad, a sűrű magok jobban elkülönülnek. A 0 esetén megegyezik a minimális klasztermérettel. A bővítményben a pont önmaga is beleszámít, ahogy a scikit-learnben (a hdbscan Python-csomagban ugyanez eggyel kisebb értéknek felel meg).</li>
+  <li><strong>Egyetlen klaszter megengedése.</strong> Alapból kikapcsolva. Bekapcsolva a HDBSCAN az összes pontot egyetlen klaszterként is visszaadhatja, ha egyik szétválás sem stabil.</li>
+</ul>
+<p>Az eredmény a scikit-learn és a hdbscan csomag HDBSCAN-jével pontosan megegyezik, ezt a fejlesztés során több paraméterkombináción ellenőriztük.</p>
+
+<h3>Az OPTICS működése és a klaszterkinyerés</h3>
+<p>Az OPTICS ugyanazt a magtávolságot használja, de nem hierarchiát épít, hanem sorba rendezi a pontokat úgy, hogy a sűrű tartományok pontjai egymás után következzenek. Minden ponthoz <strong>elérhetőségi távolság</strong> tartozik, ez megmutatja, milyen távolságból érhető el a sorban előtte lévő sűrű tartományból. Az <strong>elérhetőségi diagramon</strong> a pontok a sorrendjükben állnak, oszlopmagasságuk az elérhetőségi távolság. A völgyek a sűrű klaszterek, a csúcsok a köztük lévő ritkább sávok.</p>
+<ul>
+  <li><strong>Xi-kinyerés.</strong> A diagram meredek lejtőiből keres klasztereket, így eltérő sűrűségű klasztereket is talál. A Xi a klaszterszél legkisebb relatív meredeksége. Nagyobb Xi kevesebb, élesebben elkülönülő klasztert ad. A Xi egymásba ágyazott klasztereket is találhat, ilyenkor minden pont a legkisebb, őt tartalmazó klaszterbe kerül.</li>
+  <li><strong>Vágás adott távolságnál.</strong> A diagramot egy vízszintes vonalnál vágja el, ez a DBSCAN eljárással egyenértékű klasztereket ad az adott távolságnál. Ha 0-t adsz meg, a bővítmény az elérhetőségi távolságok 90. percentilisét használja kiindulásként.</li>
+</ul>
+<p>A sorrend és az elérhetőségi távolságok a scikit-learn OPTICS-ével korlátlan keresési sugár mellett pontosan megegyeznek.</p>
+
+<h3>Eredményréteg és szimbolizáció</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Mező</th><th>Jelentése</th></tr></thead>
+  <tbody>
+    <tr><td><code>cluster</code></td><td>A klaszter sorszáma. Az 1-es a legnagyobb klaszter, a számozás méret szerint csökken. A zajpontok értéke −1. A használható geometria nélküli objektumok üres értéket kapnak.</td></tr>
+    <tr><td><code>cl_member</code></td><td>HDBSCAN tagsági erősség 0 és 1 között. Azt mutatja, meddig marad a pont a klaszterében a távolsági küszöb csökkenésével, a klaszter legtovább megmaradó pontjához viszonyítva. A klaszter magjában közel 1, a peremén kisebb, a zajpontokon 0. Nem a tagság valószínűsége.</td></tr>
+    <tr><td><code>cl_outlier</code></td><td>GLOSH kiugrósági pontszám 0 és 1 között. A pont környezetének sűrűségét a klaszter legnagyobb sűrűségéhez méri. Az 1 közeli érték szokatlan pontot jelez, akkor is, ha a pont egy klaszter része.</td></tr>
+    <tr><td><code>cl_core_m</code></td><td>Magtávolság méterben. Kisebb érték sűrűbb környezetet jelent, ez egyszerű helyi sűrűségmutatóként is térképezhető.</td></tr>
+    <tr><td><code>cl_order</code>, <code>cl_reach_m</code></td><td>OPTICS-sorrend és elérhetőségi távolság méterben. Minden tartomány első pontjának nincs elérhetőségi távolsága, ott a mező üres.</td></tr>
+    <tr><td><code>cl_depth</code>, <code>cl_reason</code></td><td>Hány egymásba ágyazott Xi-klaszter tartalmazza a pontot, és szöveges indoklás, hogy miért lett klasztertag vagy zaj. Xi-kiemelésnél a leggyakoribb meglepetés, hogy egy klaszterpont mellett álló pont zaj. Ilyenkor a pont egy nagyobb, befoglaló klaszterben van, de annak egyik alklaszterében sem, és a scikit-learn szabálya szerint csak a legbelső klaszterek kapnak számot. Nagyobb Xi vagy minimális klaszterméret mellett ezek a pontok többnyire taggá válnak.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A réteg automatikusan színezve jelenik meg. A klaszterek jól elkülönülő színeket kapnak, a zajpontok kisebb, halványabb szürke jelet, és mindig a klaszterek alá rajzolódnak. Választható színezés még a tagsági erősség szerinti átlátszóság (a perempontok halványak), maga a tagsági erősség, a kiugrósági pontszám és OPTICS-nél az elérhetőségi távolság. A jelentés diagramjai ugyanazokat a klaszterszíneket használják, mint a térkép.</p>
+<p>A <strong>Klaszterburkok</strong> kimenet minden klaszterhez konvex poligont rajzol, és hozzá írja a klaszterenkénti statisztikát (pontszám, arány, terület, sűrűség, standard távolság, valamint a kiválasztott mezők átlaga és mediánja). A konvex burok a klaszter kiterjedését szemlélteti, de megnyúlt vagy ív alakú klaszternél üres területet is magában foglal, ezért a területe és a belőle számolt sűrűség csak tájékoztató.</p>
+
+<h3>A jelentés diagramjainak olvasása</h3>
+<p><strong>Kondenzált fa (HDBSCAN).</strong> A függőleges tengely a távolság logaritmikus skálán, felül a legnagyobb. Minden sáv egy jelölt klaszter. Lefelé haladva csökken a távolsági küszöb, a sáv a kieső pontokkal keskenyedik, és ott ágazik szét, ahol a klaszter részekre bomlik. A színes sávok a kiválasztott klaszterek, sorszámuk a térkép <code>cluster</code> mezőjével egyezik. A hosszú, széles sáv stabil klasztert jelez. Ha egy kiválasztott klaszter alatt szürke ágak látszanak, a klaszternek van belső szerkezete, kisebb minimális klaszterméretnél ezek külön klaszterként jelenhetnek meg. Az egérrel egy sáv fölé állva megjelenik a pontszáma, a stabilitása és a kiválás távolsága.</p>
+<p><strong>Elérhetőségi diagram (OPTICS).</strong> Egy mély, széles völgy nagy, sűrű klaszter, egy keskeny völgy kis klaszter, a völgyön belüli kisebb völgyek egymásba ágyazott sűrűsödések. A diagramra kattintva és húzva vízszintes vágóvonal jelenik meg, és a bővítmény élőben átszínezi a pontokat aszerint, milyen DBSCAN-szerű klasztereket adna az adott távolság, a klaszterszámmal és a zajaránnyal együtt. Görgetéssel nagyítható a sorrend mentén, dupla kattintásra újra minden pont látszik, a gombbal pedig visszaállnak a futtatás klaszterei. A diagram alatti sávok a Xi-klaszterek hierarchiáját mutatják. A színes sáv számozott klaszter, a szaggatott szürke sáv befoglaló klaszter. Ahol egy pont alatt csak szürke sáv van, ott a pont zajnak számít.</p>
+<p>Az eszközök futás után a QGIS üzenetsávjában <strong>Jelentés megnyitása</strong> gombot mutatnak, ha a bővítmény menüjéből vagy a Studióból indítottad őket. A Processing eszköztárból indított futás jelentése az Eredménynézegetőben található.</p>
+
+<h3>Klaszterenkénti leíró statisztikák</h3>
+<p>A jelentés <strong>Klaszterek</strong> táblázata minden klaszterhez megadja a pontszámot és az arányt, a középpont koordinátáit, a <strong>standard távolságot</strong> (a pontok középponttól mért távolságának négyzetes átlaga, vagyis a térbeli szóródás mértéke), a középponttól mért legnagyobb távolságot, a konvex burok területét, a pontsűrűséget, HDBSCAN esetén pedig az átlagos tagsági erősséget és kiugrósági pontszámot. A zajpontok külön sorban szerepelnek. Ha a <strong>Mezők a klaszterenkénti statisztikához</strong> paraméterben számmezőket választasz, mindegyikhez külön táblázat készül (érvényes értékek száma, átlag, medián, szórás, minimum, maximum). Ezek a mezők a klaszterezést nem befolyásolják, csak a klaszterek jellemzésére szolgálnak.</p>
+
+<h3>Paraméterérzékenység</h3>
+<p>A sűrűségalapú klaszterek a paraméterektől függenek, ezért egyetlen futtatás eredményét nem érdemes önmagában értelmezni. Az érzékenységi eszköz HDBSCAN-nél a minimális klaszterméret és a minimális mintaszám, OPTICS-nél a minimális mintaszám és a Xi rácsán futtatja az eljárást. Üresen hagyott listáknál az automatikus érték 0,5-, 0,75-, 1-, 1,5-, 2- és 3-szorosát vizsgálja. A <strong>referenciabeállítás</strong> mindig az automatikus beállítás, a jelentés csillaggal jelöli.</p>
+<ul>
+  <li>A hőtérkép-táblázatok beállításonként mutatják a klaszterek számát, a zajarányt, az egyezést a referenciával és a referencia-klaszterek átlagos stabilitását. A gombokkal válthatsz közöttük.</li>
+  <li>A <strong>korrigált Rand-index (ARI)</strong> két felosztás egyezését méri. Az 1 azonos felosztást, a 0 körüli érték a véletlennél nem jobb egyezést jelent. A zaj egy csoportnak számít.</li>
+  <li>A <strong>stabilitás</strong> (<code>cl_stable</code>) pontonként azt mutatja, hogy a pont referencia-klasztertársai más beállításoknál mennyire maradnak vele együtt (Jaccard-átfedés, a futtatásokra átlagolva, zajjá válás esetén 0). A <code>cl_clustered</code> mező azon futtatások aránya, amelyekben a pont nem zaj.</li>
+  <li>A robusztus klaszter a beállítások széles tartományában magas stabilitású. Ha egy klaszter csak szűk paramétersávban jelenik meg, vagy stabilitása 0,5 alatti, ne értelmezd önmagában.</li>
+</ul>
+
+<h3>Értelmezési szempontok</h3>
+<ul>
+  <li><strong>Alappopuláció.</strong> A pontok sűrűsödése gyakran egyszerűen azt tükrözi, hol van több lehetőség az eseményre. A balesetek ott sűrűsödnek, ahol nagy a forgalom, a bűncselekmények ott, ahol sok ember tartózkodik. A sűrűségalapú klaszter ezért nem azonos a kockázat sűrűsödésével. Ha a kockázat érdekel, az eseményeket viszonyítsd az alappopulációhoz, például rácsra aggregálva rátát számíts, vagy használj Poisson-regressziót kitettséggel.</li>
+  <li><strong>Statisztikai szignifikancia.</strong> A HDBSCAN és az OPTICS feltáró eljárás, nem hipotézisvizsgálat. Arra, hogy egy sűrűsödés a véletlennél erősebb-e, forróponti vagy pontmintázat-elemző módszerek valók.</li>
+  <li><strong>Peremhatás.</strong> A vizsgálati terület szélén a pontoknak kevesebb szomszédjuk van, ezért ott a klaszterek könnyebben zajjá esnek szét. Lehetőleg a vizsgálati területnél nagyobb kiterjedésű adattal dolgozz.</li>
+  <li><strong>Azonos koordináták.</strong> Az azonos helyre geokódolt pontok (például egy cím vagy egy kereszteződés) mesterséges sűrűsödést okoznak. Ellenőrizd, hogy ezek valódi ismétlődések-e.</li>
+  <li><strong>Futásidő.</strong> Mindkét eljárás a pontszám négyzetével arányos idejű. Néhány tízezer pont másodpercek alatt elkészül, 50 000 pont felett a futás percekig tarthat.</li>
+</ul>
+
+<h2 id="cluster-demo">Klaszterezés kipróbálása a baleseti példán</h2>
+<p>A <strong>Mintaréteg megnyitása (közlekedési balesetek)</strong> menüpont 766 szintetikus baleseti pontot tölt be EOV-ban. A pontok között van egy tömör és egy lazább kör alakú csoport, egy útvonal mentén megnyúlt sáv, egy kicsi, nagyon sűrű csoport, egy nagy kiterjedésű ritka csoport és egyenletesen szórt háttérzaj. Az attribútumok a sérültek száma (<code>serultek</code>), az anyagi kár ezer forintban (<code>anyagi_kar_eft</code>) és a baleset órája (<code>ora</code>).</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Eszköz</th><th>Beállítás</th><th>Mit érdemes megfigyelni?</th></tr></thead>
+  <tbody>
+    <tr><td>HDBSCAN</td><td>Minden paraméter 0. A klaszterenkénti statisztikához jelöld be mindhárom mezőt, és kérd a Klaszterburkok kimenetet is.</td><td>A megnyúlt sáv egyetlen klaszterként jelenik meg, és a nagy klaszterek közül itt a legmagasabb a sérültek átlagos száma. A háttérzajból egy kis, laza csoport is klaszterré áll össze. Ennek az átlaga 8 pontból még magasabb, de ahogy az érzékenységvizsgálat mutatja, ez a klaszter nem megbízható.</td></tr>
+    <tr><td>HDBSCAN</td><td>Minimális klaszterméret 15, minimális mintaszám 5, színezés a tagsági erősség szerinti átlátszósággal.</td><td>A klaszterek peremén halványabbak a pontok. A kondenzált fán látszik, melyik klaszternek van belső szerkezete.</td></tr>
+    <tr><td>OPTICS</td><td>Minden paraméter 0, Xi-kinyerés.</td><td>Az elérhetőségi diagramon öt mély völgy látszik. A Xi a völgyeken belüli kisebb sűrűsödéseket is külön klaszterként adja vissza. A vágóvonalat 400 és 500 méter közé húzva öt nagy klasztert kapsz.</td></tr>
+    <tr><td>Paraméterérzékenység</td><td>HDBSCAN, üres listákkal.</td><td>A kisebb paraméterértékeknél több klaszter jelenik meg, nagyobb mintaszámnál stabilan öt marad. A háttérzajból összeálló kis csoport stabilitása alacsony, ezért nem érdemes értelmezni.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="point-pattern">Pontmintázat-elemzés</h2>
+<p>A Pontmintázat-elemzés csoportban négy eszköz található. A klaszterezéssel szemben ezek a pontok teljes eloszlását, irányultságát, távolságfüggő szerkezetét vagy folytonos intenzitását vizsgálják. Az elemzés egyrészes pontgeometriákat és megfelelő vetületi CRS-t igényel; a távolságok méterben értendők. Magyarországi mintán az EOV (EPSG:23700) használható. A vetület megválasztása befolyásolhatja a számított távolságokat és területeket.</p>
+<h3>Átlagos legközelebbi szomszéd elemzés (ANN / NNA)</h3>
+<p><strong>Mikor használd?</strong> Ha egy globális mutatóval szeretnéd megállapítani, hogy a pontok a teljes térbeli véletlenszerűséghez (CSR) képest közelebb vagy távolabb esnek-e egymástól.</p>
+<p>Add meg a tényleges poligon vagy téglalap alakú megfigyelési területet. Az NNI a megfigyelt átlagos legközelebbi távolság és a homogén CSR alatt várható 0,5√(A/n) hányadosa. NNI &lt; 1: csoportosulás; NNI &gt; 1: szórtság. A z- és analitikus p-érték mellett az eszköz rögzített elemszámú, egyenletes Monte Carlo-szimulációt is végez, így az ablak peremhatása a szimulációban megjelenik. A szimulációs p-értéket részesítsd előnyben. A pontréteg nn_dist_m mezője a méterben mért távolság; opcionálisan vonalréteget kapsz a legközelebbi kapcsolatokról. Azonos helyű pontok távolsága nulla.</p>
+<h3>Szórásellipszis (SDE)</h3>
+<p><strong>Mikor használd?</strong> Ha az eloszlás középpontját, irányultságát és kiterjedését, esetleg különböző kategóriák vagy időszakok eltéréseit szeretnéd bemutatni.</p>
+<p>Válassz opcionális pozitív súlymezőt és csoportosító mezőt. Az ellipszis féltengelyei a súlyozott populációs kovarianciamátrix sajátértékeinek négyzetgyökei, 1, 2 vagy 3 szórással szorozva. Az azimut a vetületi északtól óramutató szerint 0–180° közötti irány. Kör alaknál az irány nem definiált. Háromnál kevesebb pontot tartalmazó vagy kollineáris csoportot az eszköz kihagy. A középpontok külön rétegként kérhetők. A mezőkben a féltengelyek méterben, a terület km²-ben, a középpont koordinátái a vetületi CRS egységében szerepelnek. Ez nem konfidenciaellipszis, és az 1σ ellipszis nem garantál 68%-os lefedettséget. Más szoftverek eltérő SDE-skálázási konvenciót használhatnak. Az ArcGIS Pro (Directional Distribution) és a CrimeStat a tengelyeket √2-vel szorozza, ezért ott az 1σ ellipszis kb. 1,41-szer nagyobb, mint itt.</p>
+<h3>Ripley-féle K / L függvény</h3>
+<p><strong>Mikor használd?</strong> Ha arra keresed a választ, hogy milyen távolsági léptéken jelenik meg csoportosulás vagy szabályos eloszlás. Az NNA csak a legközelebbi pontot veszi figyelembe, a K minden adott sugarú körön belüli párt.</p>
+<p>A téglalap alakú megfigyelési ablakban alapértelmezésben eltolásos peremkorrekció történik: a pontpár súlya A/[(W−|Δx|)(H−|Δy|)]. A maximális sugár legfeljebb a rövidebb ablakoldal fele, automatikus módban a negyede. A K(r) m²-ben, L(r)=√(K(r)/π) méterben számolódik. Homogén CSR esetén L(r)−r elméletileg nulla; pozitív érték csoportosulásra, negatív szabályosságra utal. A 95%-os pontonkénti szimulációs burkoló nem együttes konfidenciasáv. A globális Monte Carlo p-érték a maximális abszolút eltérésen alapul. A távolságtáblázatot és a kurzorral vizsgálható görbéket a jelentés is tartalmazza. A jelenlegi korlát 2500 pont futtatásonként; a szimulációszám 19–999.</p>
+<h3>Kernelsűrűség-becslés (KDE)</h3>
+<p>A statisztikai szakirodalom magfüggvényes sűrűségbecslésnek is nevezi.</p>
+<p><strong>Mikor használd?</strong> Ha a pontok térbeli koncentrációját folytonos felületen szeretnéd ábrázolni; a KDE önmagában nem statisztikai szignifikanciapróba.</p>
+<p>Válassz fix vagy adaptív Gauss-kernelt, adj meg pixelméretet, valamint opcionálisan sávszélességet és kimeneti kiterjedést. Automatikus sávszélességnél egy Scott-típusú izotróp kiinduló érték 0,5; 0,75; 1; 1,5 és 2-szeresét hasonlítja össze kihagyásos (LOO) log-likelihood alapján, legfeljebb 4000 pontnál. Nagyobb mintán a kiinduló szabályt használja. Az adaptív mód a pilot sűrűség alapján a helyi sávszélességet az alapsávszélesség 0,25–4-szerese közé korlátozza (Abramson-típusú megközelítés). Opcionálisan fix h/2 és 2h raszterek is készülnek azonos rácson és közös színskálával. Az intenzitás esemény/km², nem népességarányos kockázat. A kernel négy sávszélességnél levágott, határmenti tömegkorrekció nincs. A kimenet GeoTIFF; legfeljebb egymillió pixel és 250 millió becsült kernelcella-művelet raszterenként. Adaptív módban legfeljebb 20 000 pont.</p>
+<h3>Kipróbálás a közlekedésibaleset-mintán</h3>
+<ol><li>A felső ikon menüjéből töltsd be a közlekedésibaleset-mintát. CRS: EPSG:23700.</li><li>NNA és Ripley: adj meg például egy 731000–740000 X, 96000–106000 Y koordinátájú téglalapot (EOV); ez szemléltető ablak, nem valós megfigyelési terület. Ripley: 2000 m maximális sugár, 20 távolságlépcső, 99 szimuláció.</li><li>SDE: próbáld ki az <code>ora</code> mező szerinti csoportosítást, majd a csoportosítás nélküli változatot; súlyozáshoz csak pozitív értékeket tartalmazó mezőt használj.</li><li>KDE: 100 m pixelméret, automatikus sávszélesség; próbáld ki a két összehasonlító rasztert és az adaptív módot.</li></ol>
+<p><strong>Fontos:</strong> NNA és Ripley esetén a téglalap alakú ablak csak akkor megfelelő, ha a tényleges eseménymegfigyelési területet képviseli. Szabálytalan közigazgatási határ vagy heterogén népesség/expozíció esetén az egyszerű homogén CSR félrevezető lehet. Az eredmények nem oksági állítások.</p>
+
+<h2 id="autocorrelation">Térbeli autokorreláció</h2>
+<p><strong>Vizsgálati poligon (NNA és Ripley):</strong> téglalap helyett poligonréteget is választhatsz, amely elsőbbséget élvez. A modul egyesíti a poligonokat, megőrzi a lyukakat és a több részből álló területeket, majd az elemzési CRS-be transzformálja őket. Minden pontnak a területen belül vagy a határán kell lennie; szükség esetén előzetesen vágd ki a pontokat. A CSR-szimuláció a tényleges poligonon egyenletes, az NNA analitikus várható értéke a valódi területen alapul. A poligonos Ripley redukált mintás peremkorrekciót alkalmaz: r sugárnál csak a minden határtól legalább r távolságra eső középpontok jogosultak. K = A × irányított szomszédszám / [jogosult középpontok száma × (n−1)]. Ha bármely szimulációban vagy a megfigyelt mintában nincs jogosult középpont, csökkentsd a maximális sugarat. Ez eltér a téglalap eltolásos korrekciójától. A homogén CSR feltétele továbbra is érvényes. A KDE kimenete továbbra is téglalap alakú.</p>
+<h3>Melyiket mikor használjuk?</h3><table><thead><tr><th>Eszköz</th><th>Alkalmazás és értelmezés</th></tr></thead><tbody>
+<tr><td>Globális Moran I</td><td>A közeli attribútumértékek általános hasonlósága. Az I értéket az E[I]=−1/(n−1) várható értékhez viszonyítsd. A GeoDa és a PySAL esda gyakorlatához hasonlóan kétféle következtetés szerepel a jelentésben. Az analitikus z-érték a randomizációs feltevés melletti momentumokból számol, és kétoldali normális p-értéket ad. A permutációs pszeudo p-érték hajtogatott és egyoldali, azaz (M+1)/(R+1), ahol M a közelebbi szélben számolt permutációk száma. Ez pontosan megfelel a lokális Moran pszeudo p-értékének, ezért legfeljebb nagyjából 0,5. A Moran-diagram a z és Wz kapcsolatát mutatja.</td></tr>
+<tr><td>Globális Geary C</td><td>A szomszédok közötti eltérésekre érzékeny. A C&lt;1 pozitív, a C&gt;1 negatív autokorrelációra utal. A Moran I-hez hasonlóan analitikus és permutációs következtetés is szerepel. Ha a kettő eltér, ferde eloszlású adatnál és kis mintánál a permutációs eredményt érdemes előnyben részesíteni.</td></tr>
+<tr><td>Lokális Moran I (LISA)</td><td>Magas-magas és alacsony-alacsony klaszterek, valamint alacsony-magas és magas-alacsony térbeli kiugró értékek. A számítás a GeoDa és a PySAL esda eljárását követi. Az értékeket a mintavarianciával standardizálja, a feltételes randomizáció rögzíti a központi értéket és a többi értékből visszatevés nélkül mintáz, a pszeudo-p pedig hajtogatott egyoldali érték, (M+1)/(R+1), ahol M a közelebbi farokban legalább ilyen szélsőséges permutációk száma. A klaszterkódok és a színek a GeoDáéi: 0 nem szignifikáns, 1 magas-magas, 2 alacsony-alacsony, 3 alacsony-magas, 4 magas-alacsony, 5 szomszéd nélküli. A GeoDához hasonlóan az alapértelmezett térkép p ≤ 0,05 küszöböt használ FDR-korrekció nélkül, az FDR és szigorúbb szint bekapcsolható. Azonos súlymátrixnál az eredmény a GeoDáétól csak a véletlen permutáció miatt tér el, ezért határesetekhez használj 9999 permutációt.</td></tr>
+<tr><td>Getis–Ord Gi*</td><td>Magas vagy alacsony attribútumértékek koncentrációja. Analitikus normálközelítéses z és kétoldali p, a központi elemet is figyelembe véve. A gi_bin −3 és +3 között változik (90/95/99%-os szintek). Nem pontsűrűség-vizsgálat.</td></tr>
+<tr><td>Térbeli súlymátrix / diagnosztika</td><td>Szomszédszámok, izolált elemek és összefüggő komponensek ellenőrzése. Az opcionális CSV a felhasznált irányított kapcsolatokat, az eredeti FID-ket és súlyokat tartalmazza.</td></tr></tbody></table>
+<h3>Szomszédság és súlyok</h3><p>Queen: közös él vagy sarok; Rook: közös él. Érvényes poligontopológia szükséges. KNN: k kisebb legyen n-nél; opcionális szimmetrizálás unióval. Fix távolságsáv: egyenlő súlyok a sávon belül. Inverz távolság: 1/d a sávon belül; egybeeső helyek nem megengedettek. Automatikus sáv: a legnagyobb legközelebbi szomszédtávolság (ha pozitív). A távolságok síkbeli méterek pontok vagy poligoncentroidok között, vetületi CRS-ben. A sorstandardizálás a sorösszeggel oszt. Gi* esetén az önsúly standardizálás előtt kerül be: automatikusan bináris súlyoknál 1, inverz távolságnál a kapcsolati súlyok mediánja. Hiányzó értékek kizárása a súlyképzés előtt történik; a szomszéd nélküli elemeket következtetés előtt kezelni kell.</p>
+<p>A lokális próbák opcionális Benjamini–Hochberg-féle FDR-korrekciója nem az Esri eljárásának pontos másolata. Sok próba mellett növeld a permutációszámot, hogy elég finom legyen a p-érték felbontása. Az esda-hoz hasonlóan minden elem ugyanazt a véletlen mintakészletet használja, így a lokális Moran több tízezer elemet is másodpercek alatt feldolgoz. A permutációs eredmények függenek a véletlen kezdőértéktől és nem azonosak az ArcGIS analitikus statisztikáival.</p>
+<h3>Próbáld ki</h3><p>Töltsd be a szintetikus városi mikroklíma-rácsot az ikon menüjéből, válassz egy numerikus, nem azonosító mezőt és Queen-szomszédságot. Előbb futtasd a súlydiagnosztikát, majd a globális Moran-elemzést, végül a lokális Moran vagy a Gi* eszközt. Hasonlítsd össze Rook és KNN szomszédsággal. A réteget GeoPackage-be, a jelentést HTML-be mentheted.</p>
+<h2 id="multiscale">Többléptékű rácselemzés (MAUP)</h2>
+<p>Ugyanazon pontállomány térbeli mintázatának összehasonlítása különböző cellaméretekkel és rácselhelyezésekkel. Akkor használd, ha a hotspotok vagy a globális autokorreláció léptékérzékenységére vagy kíváncsi, például városi események vizsgálatakor.</p>
+<ol><li>Válassz egypontos réteget és a tényleges vizsgálati terület poligonját. A poligonok egyesítése, a lyukak és többrészes területek kezelése automatikus. A területen kívüli pontokat előbb vágd ki. Válassz megfelelő, lehetőleg helyi vetületi CRS-t.</li><li>Add meg a cellaméreteket méterben (2–8 érték, például 250, 500, 1000). A közös alappont a vizsgálati terület befoglaló téglalapjának bal alsó sarka. A rácseltolás bekapcsolásakor négy elhelyezést vizsgál, ezek neve a jelmagyarázatban <em>alaprács</em>, <em>½ cellával keletre</em>, <em>½ cellával északra</em> és <em>½ cellával északkeletre</em>. Így ugyanaz a lépték eltérő cellahatárokkal is látható, ez a MAUP zónázási hatása. A mezőkben a keleti és az északi eltolás a cellaméret hányadaként szerepel (0 vagy 0,5).</li><li>A <strong>Cellaalak</strong> lehet négyzet, hatszög vagy mindkettő. A hatszög területe megegyezik az azonos névleges méretű négyzetével (250 m-nél 0,0625 km²), így a darabszámok és sűrűségek összevethetők, a szomszédos középpontok távolsága 1,075 × méret. A hatszögnek hat élszomszédja van, sarokszomszédja nincs, ezért kevésbé érzékeny a rács irányára, és a szomszédsági kapcsolatok egyformák. Mindkettő választásakor a két alak forgatókönyvei egymás mellett, ugyanazokkal a mutatókkal hasonlíthatók össze.</li><li>Válassz pontszámot vagy pont/km² sűrűséget. A poligonnal metszett, pozitív területű cellák, köztük a nulla pontot tartalmazó cellák is bekerülnek. A pontokat egyszer számolja minden rácsban. A kis peremcellák sűrűsége instabil lehet, a pontszám pedig területfüggő.</li><li>Válassz Queen, Rook, szimmetrizált KNN vagy fix távolságsávot. A szomszédság az eredeti rácsra és a rácsközéppontokra vonatkozik. Hatszögeknél a Queen és a Rook azonos. Queen/Rook mellett a fizikai szomszédság léptéke is változik; fix távolságsávval állandó méterben mért távolság vizsgálható. Szomszéd nélküli cellák kimaradnak a következtetésből.</li><li>A globális Moran I és Geary C permutációs próbát, a Gi* analitikus z- és p-értéket használ; opcionálisan lokális Moran I is számolható (95%-os osztályozás). BH-FDR forgatókönyvenként választható. Kevés permutáció korlátozza a lokális p-értékek felbontását.</li></ol>
+<h3>Eredmények értelmezése</h3><p>A rácsréteg minden forgatókönyvet tartalmaz. A jelmagyarázatban egyszerre csak egy forgatókönyvet kapcsolj be; alapból az első látható. A HTML-jelentés grafikonjai, eltolás nélküli térképei és CSV-táblái a globális mutatókat, valamint a 95%-os Gi* forró- és hidegpontok számát és területét mutatják. A térképi osztályok Gi* esetén −3…+3, a LISA esetén HH/LL/HL/LH.</p>
+<p>Jaccard = metszet területe / unió területe. Külön szerepel a forró és hideg területek átfedése, az azonos előjelű szignifikáns területek összevont Jaccard-mutatója, valamint az ellentétes előjelű metszet km²-ben. A számítás a közös érvényes Gi* területre korlátozódik; az üres unió nem értelmezhető. Az átfedés mindig Gi*-alapú, LISA-térképi megjelenítés esetén is.</p>
+<p><strong>Korlát:</strong> feltáró érzékenységvizsgálat, nem a léptékek közötti eltérés szignifikanciatesztje. FDR nem a teljes forgatókönyvcsaládra vonatkozik. Legfeljebb 30 000 jelölt cella/rács és összesen 100 000 kimeneti cella. A HTML-térképek 3500 celláig jelennek meg; a QGIS-rétegben minden cella elérhető. Állandó értékű vagy túl kicsi mintán nincs következtető statisztika.</p>
+<h3>Kipróbálás</h3><p>Nyisd meg a szintetikus közlekedésibaleset-pontokat. A QGIS Befoglaló téglalap vagy egy saját vizsgálati poligon segítségével készíts vizsgálati területet, majd próbáld ki a 250, 500 és 1000 m-es rácsokat, Queen szomszédsággal.</p>
+
+<h2 id="studio">Spatial Statistics Studio – központi elemzőfelület</h2>
+<p>A felső bővítményikon fő részére kattintva nyílik meg a dokkolható Studio; a mellette lévő nyíl a megszokott eszközmenüt nyitja meg. A Studio nem helyettesíti a QGIS térképét vagy a Processing paraméterablakokat.</p>
+<ol><li>Az eszközök a módszertani útnak megfelelő sorrendben állnak, a leíró és feltáró módszerektől a következtető és magyarázó modellek felé. Pontmintázat-elemzés, klaszterezés, térbeli autokorreláció, többléptékű elemzés, végül regresszió, azon belül a feltáró OLS-től a GLR-en, a térbeli autoregresszión, a GWR-en és az MGWR-en át a Random Foresthez.</li>
+<li>A kereső melletti <strong>⚙</strong> gombbal testreszabható a panel. Állítható a betűméret, választhatók rövid eszköznevek, elrejthető a súgópanel és a fejlécsáv, kikapcsolhatók egyes csoportok. A ⚙ menüben választható színtéma (petróleum, éjkék, grafit és borostyán, bordó, erdőzöld, ibolya, világos, a QGIS-téma színei vagy egyéni fejléc- és kiemelőszín) és ikonstílus (színes, csoportonként saját színnel, a téma színével, egyszínű vagy ikonok nélkül). A sötét QGIS-témán is jól olvasható minden változat. Egy eszközre jobb gombbal kattintva az eszköz felfelé vagy lefelé mozgatható, elrejthető vagy kedvencnek jelölhető. A csoportok összecsukott állapotát, a panel felosztását és a választott csoportszűrőt a Studio megjegyzi. Ugyanebben a menüben visszaállítható az alapsorrend vagy minden beállítás. A keresés a rejtett eszközöket is megtalálja.</li>
+<li>A <strong>Legutóbbi</strong> lap a legutóbb megnyitott 15 eszközt mutatja a megnyitás idejével és számával. Dupla kattintással újra megnyithatók, a lista törölhető.</li>
+<li>Az <strong>Eszközök</strong> lapon keress név vagy algoritmusazonosító alapján, válassz csoportot, vagy jelölj meg kedvenceket. A kijelölt módszerhez megjelenik a használati súgó. Az aktív vektorréteg kompatibilitás esetén előre kiválasztásra kerül.</li>
+<li>Az eszköz a megszokott QGIS-paraméterablakban fut. A bezáráskor visszaadott eredmények a <strong>Futtatások és eredmények</strong> lapra kerülnek, a jelentés összefoglalójával és beállításaival együtt. Ha egy ablakban többször futtatod a módszert, csak a visszaadott utolsó eredmény kerül a naplóba. A Processing eszköztárból vagy szkriptekből közvetlenül indított futtatások nem kerülnek automatikusan ide.</li>
+<li>A kimenet dupla kattintással megnyitható, vagy a projektben lévő réteg aktiválható és nagyítható. Az interaktív HTML-jelentés a böngészőben nyílik meg. A napló a QGIS-projekt mentésekor kerül a projektfájlba (legfeljebb 200 bejegyzés).</li>
+<li>Ctrl/Shift segítségével jelölj ki 2–8 futtatást, majd kattints az Összehasonlításra. A táblázat azonos feliratú mutatókat és beállításokat igazít egymás mellé; CSV-be exportálható. Az egyező megnevezés nem garantálja a statisztikai összehasonlíthatóságot. Különösen figyelj a minta, függő változó, modellcsalád, CRS és lépték azonosságára.</li>
+<li>A Fájlok archiválása az elérhető HTML-, CSV- és JSON-kimeneteket és a napló metaadatait külön mappába másolja. A térképrétegeket külön, például GeoPackage-be kell mentened. Ideiglenes kimenetek a QGIS bezárásakor eltűnhetnek. A naplóbejegyzés törlése nem törli a fájlokat vagy rétegeket.</li>
+<li>Az Új futtatás gomb ugyanazt a módszert nyitja meg; nem állítja vissza automatikusan a korábbi paramétereket.</li></ol>
+
+<h2 id="large">Nagy adatállományok</h2>
+<p>A beviteli ablakok csak a legtöbb elemzéshez szükséges beállításokat mutatják. Minden más (az elemzési vetület, a sorstandardizálás, a permutációk száma, a véletlen kezdőérték, a kernel alakja, a távolság típusa stb.) az összecsukott <strong>Speciális beállítások</strong> csoportban van, ésszerű alapértékekkel.</p>
+<p>Hosszú futás előtt az eszköz figyelmeztetést ír a naplóba a számítási idő durva felső becslésével. A folyamatjelző mindig halad, a <strong>Mégse</strong> gomb pedig bármelyik eszközt rövid időn belül leállítja. Jellemző idők egy laptopon:</p>
+<table><tr><th>Módszer</th><th>Mivel nő</th><th>Kényelmesen eddig</th></tr>
+<tr><td>GWR / GWPR automatikus sávszélességgel</td><td>nagyjából n²</td><td>5 000 megfigyelés (kézi sávszélességgel nagyjából hétszer gyorsabb)</td></tr>
+<tr><td>MGWR</td><td>n², a memória is</td><td>1 000 megfigyelés, felső korlát nagyjából 1 800</td></tr>
+<tr><td>HDBSCAN, OPTICS</td><td>n²</td><td>50 000 pont</td></tr>
+<tr><td>Térbeli autoregresszió, Moran, Geary, LISA, Gi*</td><td>nagyjából n</td><td>100 000 elem</td></tr>
+<tr><td>Ripley-féle K / L</td><td>szimulációnként n²</td><td>felső korlát 2 500 pont</td></tr></table>
+<p>Gyors első áttekintéshez használj véletlen mintát vagy durvább aggregálást, a végleges elemzést pedig a teljes adaton futtasd.</p>
+
+<h2 id="self-test">Önellenőrzés</h2>
+<p>A <strong>Diagnosztika → Önellenőrzés</strong> eszköz minden eszközt lefuttat a mellékelt mintaadatokon, és az eredményeket tárolt referenciaértékekkel veti össze. A QGIS, a Python-könyvtárak vagy a bővítmény telepítése, illetve frissítése után érdemes futtatni. Néhány másodpercig tart.</p>
+<ul><li>A referenciaértékeket ez a változat állította elő, és ezek egyeznek a statsmodels, az mgwr, a PySAL (spreg, esda, pointpats), a scikit-learn és a hdbscan eredményeivel.</li>
+<li>A determinisztikus kimeneteket (együtthatók, lokális statisztikák, klasztercímkék, sűrűségek) 10⁻⁶ relatív tűréssel veti össze. A véletlen permutációktól vagy választható könyvtáraktól függő kimeneteket csak lefuttatja, mert ezek véletlenszám-sorozata könyvtárverziónként változhat.</li>
+<li>A HTML-jelentés felsorolja a bővítmény, a QGIS, a Python, a NumPy, a SciPy, a scikit-learn és az XGBoost verzióját. Ha egy sorban Sikertelen áll, küldd el a jelentést a fejlesztőnek.</li>
+<li>A Python-konzolból ugyanez a teszt így indítható: <code>from spatial_statistics_studio.selftest import run; run()</code>.</li></ul>
+
+<h2 id="limits">Módszertani határok</h2>
+<ul>
+  <li>A bővítmény NumPy- és SciPy-alapú modelleket használ. A regressziós eredmények az ArcGIS Pro és más eszközök eredményeitől eltérhetnek a sávszélesség meghatározása, az optimalizálás vagy a standard hibák számítása miatt. A klaszterező eljárások eredménye a scikit-learnével megegyezik.</li>
+  <li>Az MGWR sűrű mátrixokkal dolgozik. A memóriaigény az elemszám négyzetével és a modellben szereplő tagok számával nő. A helyi standard hibák a kiválasztott sávszélességekre feltételes becslések.</li>
+  <li>A térbeli autoregresszió Gauss-modellt illeszt maximum likelihood módszerrel. A térbeli paraméterek megengedett tartománya −0,99 és 0,99 közé esik. A standard hibák számítása a becsült térbeli paraméterek rögzítésével történik.</li>
+  <li>A bővítmény vektorrétegre készít becslést. Raszterváltozók adatait előzetesen a QGIS mintavételező eszközeivel kapcsolhatod a vektorréteghez. A mentett GLR-modell a bővítmény saját JSON-formátumát használja.</li>
+</ul>
+<h2 id="references">Hivatkozások</h2>
+<ul>
+  <li>Ankerst, M., Breunig, M. M., Kriegel, H.-P., Sander, J. (1999). OPTICS. Ordering points to identify the clustering structure. <em>ACM SIGMOD Record</em> 28(2), 49–60.</li>
+  <li>Campello, R. J. G. B., Moulavi, D., Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <em>PAKDD 2013</em>, 160–172.</li>
+  <li>Campello, R. J. G. B., Moulavi, D., Zimek, A., Sander, J. (2015). Hierarchical density estimates for data clustering, visualization, and outlier detection. <em>ACM Transactions on Knowledge Discovery from Data</em> 10(1), 5.</li>
+  <li>McInnes, L., Healy, J., Astels, S. (2017). hdbscan. Hierarchical density based clustering. <em>Journal of Open Source Software</em> 2(11), 205.</li>
+  <li>Fotheringham, A. S., Yang, W., Kang, W. (2017). Multiscale geographically weighted regression (MGWR). <em>Annals of the American Association of Geographers</em> 107(6), 1247–1265.</li>
+</ul>
+<p><a href="https://docs.qgis.org/3.40/en/docs/user_manual/plugins/plugins.html#the-install-from-zip-tab">QGIS ZIP-telepítés</a> · <a href="https://hdbscan.readthedocs.io/">hdbscan dokumentáció</a> · <a href="https://scikit-learn.org/stable/modules/clustering.html">scikit-learn klaszterezés</a> · <a href="https://mgwr.readthedocs.io/">PySAL MGWR dokumentáció</a></p>
+</main>
+</body>
+</html>

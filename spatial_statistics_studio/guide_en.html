@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial Statistics Studio · QGIS guide</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main>
+<header>
+  <img src="icon.png" alt="">
+  <div>
+    <h1>Spatial Statistics Studio</h1>
+    <p>User and methods guide · QGIS 3.40 or later 3.x · 2.3.6</p>
+  </div>
+</header>
+<nav aria-label="Contents">
+  <a href="#start">Installation</a>
+  <a href="#quick">Quick start</a>
+  <a href="#studio">Spatial Statistics Studio</a>
+  <a href="#tools">Regression</a>
+  <a href="#demo">Try regression</a>
+  <a href="#clustering">Clustering</a>
+  <a href="#cluster-demo">Try clustering</a>
+  <a href="#point-pattern">Point pattern analysis</a>
+  <a href="#autocorrelation">Spatial autocorrelation</a>
+  <a href="#multiscale">Multiscale analysis (MAUP)</a>
+  <a href="#large">Large datasets</a>
+  <a href="#self-test">Self-test</a>
+  <a href="#limits">Methodological limits</a>
+</nav>
+
+<h2 id="start">Installation and start</h2>
+<ol>
+  <li>In QGIS open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong> and choose <code>Spatial_Statistics_Studio_v2.3.6.zip</code>.</li>
+  <li>If an earlier version is installed under the name Spatial Statistics Lab or Spatial Regression Lab, uninstall it first. Spatial Statistics Studio installs under a new identifier and replaces both.</li>
+  <li>The tools are available from the Spatial Statistics Studio toolbar button, from <strong>Plugins → Spatial Statistics Studio</strong> and from <strong>Processing → Toolbox → Spatial Statistics Studio</strong>. Menu and toolbox have five groups: <strong>Regression</strong>, <strong>Clustering</strong>, <strong>Point pattern analysis</strong>, <strong>Spatial autocorrelation</strong> and <strong>Multiscale analysis</strong>.</li>
+  <li>Less frequently needed settings are in the collapsed <strong>Advanced Parameters</strong> group of each tool. To keep the results, save the layer to a GeoPackage and the report to an HTML file.</li>
+  <li>Every tool dialog has a short description on the right. Hover over a parameter for more detail, and the <strong>Help</strong> button opens this guide.</li>
+</ol>
+<p>The interface follows the QGIS language. In Hungarian QGIS all labels, reports and this guide appear in Hungarian, in other languages in English. Field names are the same in every language. The plugin runs in the QGIS Python environment and needs NumPy and SciPy. Clustering needs nothing else. Random Forest needs scikit-learn, XGBoost also needs the xgboost package.</p>
+
+<h2 id="quick">Quick start</h2>
+<ol>
+  <li>Open a tool from the Spatial Statistics Studio button or the Processing Toolbox. For a first try, <strong>GLR / OLS</strong> and <strong>HDBSCAN</strong> are the simplest.</li>
+  <li>Set the <strong>Input layer</strong> to the vector layer you want to analyse.</li>
+  <li>For regression choose the field to explain in <strong>Dependent variable</strong>. The list starts at the first numeric field, often the <code>fid</code> identifier, so always change it. The tool does not run with the identifier field. Tick the explanatory fields with the <strong>…</strong> button next to <strong>Explanatory variables</strong>, and match the <strong>Model family</strong> to the dependent variable.</li>
+  <li>For clustering only the point layer is needed. A value of 0 means an automatic setting.</li>
+  <li>Click <strong>Run</strong>. The styled output layer appears on the map. Open the HTML report from the <strong>Processing → Results Viewer</strong> panel, or in a browser if you gave it a file name.</li>
+</ol>
+<p>For local regression models (GWR, MGWR) the <strong>Bandwidth</strong> setting decides whether the plugin searches for the bandwidth or you set it. A manual value is only used with <strong>Manual value</strong>. Otherwise a warning is written to the log.</p>
+
+<h2 id="tools">Regression · which model when?</h2>
+<p>First choose the model family from the type of the dependent variable. Then decide whether you want one relationship for the whole area, local differences in the coefficients, or a model of dependence between neighbouring observations.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Tool</th><th>When to use it</th><th>What to look at</th></tr></thead>
+  <tbody>
+    <tr><td>OLS (Gaussian GLR)</td><td>A continuous dependent variable, for example surface temperature in °C. The coefficients are shared by the whole study area.</td><td>Coefficients, adjusted R², VIF, the residual map and residual Moran's I.</td></tr>
+    <tr><td>Binary logistic GLR</td><td>The response is 0 or 1, for example whether a grid cell has a warm night.</td><td>Predicted probability, exp(β) as odds ratio and the cross-validation result.</td></tr>
+    <tr><td>Poisson GLR</td><td>Non-negative integer counts. With varying observation time, set the number of days as exposure.</td><td>Expected count, rate ratio for equal exposure and the overdispersion measures.</td></tr>
+    <tr><td>Negative binomial GLR (NB2)</td><td>The Poisson model underestimates the spread of the counts and overdispersion remains after adding explanatory variables.</td><td>The dispersion (α) is fixed in the plugin. Check how sensitive the results are to its value.</td></tr>
+    <tr><td>Gaussian GWR</td><td>A continuous response, and you want to know where the relationship is stronger or weaker, for example how the link between tree canopy and surface temperature varies in space.</td><td>Local coefficients, standard errors, local R² and condition number. One bandwidth is shared by all coefficients.</td></tr>
+    <tr><td>Logistic GWR</td><td>A binary response whose relationships may vary in space. Every local neighbourhood needs enough observations of both classes.</td><td>Probability map, local coefficients and the stability of the fit.</td></tr>
+    <tr><td>GWPR (Poisson GWR)</td><td>Counts whose relationships are expected to differ by area, for example the number of hot days may depend differently on sealed surfaces in different parts of a city.</td><td>Local coefficients, share of deviance explained and the bandwidth. Take the exposure into account when reading expected counts.</td></tr>
+    <tr><td>MGWR</td><td>A continuous response whose explanatory variables may act at different spatial scales.</td><td>The bandwidth of each variable, local coefficients and conditional standard errors. MGWR can give the intercept its own bandwidth.</td></tr>
+    <tr><td>Spatial autoregression (SAR, SEM, SAC)</td><td>A continuous response where you want to model dependence between neighbours. SAR models the spatial lag of the dependent variable, SEM the spatial dependence of the errors, SAC both.</td><td>The justification of the weights matrix, the LM tests and the spatially filtered residuals. For SAR and SAC also the average direct and indirect impacts.</td></tr>
+    <tr><td>Exploratory OLS</td><td>Searching for candidate models among several well-founded variables for a continuous response.</td><td>AICc, variables and diagnostics of the models that pass. p-values after a variable search are exploratory.</td></tr>
+    <tr><td>Random Forest</td><td>Prediction or classification is the aim and non-linear relationships or interactions are expected.</td><td>Spatial cross-validation and variable importance. The error on the training sample alone says little about performance.</td></tr>
+    <tr><td>XGBoost</td><td>Comparing predictive performance with other methods, with control over tree depth, learning rate and number of trees.</td><td>Compare with Random Forest or GLR on the same spatial folds.</td></tr>
+    <tr><td>Apply a saved GLR model (JSON)</td><td>Only in the Processing Toolbox. Needed when a GLR model saved earlier to JSON is applied to another layer without refitting. To predict onto a new layer in the same run, the Prediction layer parameter of the model tool is enough.</td><td>Matching variables, units and the range of the new data.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>For a continuous response a practical order is to fit OLS first, then examine the residuals and spatial dependence. GWR and MGWR describe how the coefficients vary in space. SAR, SEM and SAC model different forms of dependence between neighbours. Let the research question and the diagnostics guide the choice together.</p>
+
+<h2 id="demo">Try regression on the urban microclimate sample</h2>
+<p><strong>Open sample layer (urban microclimate)</strong> loads 196 synthetic 500 × 500 m cells in EOV. In the examples below the two explanatory variables are <code>lombkorona_arany</code> (tree canopy share) and <code>burkolt_arany</code> (sealed surface share), both between 0 and 1.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Tool</th><th>Dependent variable</th><th>Settings</th></tr></thead>
+  <tbody>
+    <tr><td>OLS</td><td><code>felszini_hom</code> · surface temperature in °C</td><td>Choose the Gaussian family in GLR. Queen contiguity works for the residual Moran's I.</td></tr>
+    <tr><td>Poisson GLR</td><td><code>forro_napok</code> · days with a maximum above 35 °C</td><td>Set <code>megfigyelt_napok</code> (days observed) as exposure.</td></tr>
+    <tr><td>GWPR</td><td><code>forro_napok</code></td><td>Choose the Poisson family in GWR, set the <code>megfigyelt_napok</code> exposure, an adaptive bisquare kernel, Bandwidth <strong>Manual value</strong> and a manual bandwidth of 100.</td></tr>
+    <tr><td>Logistic GWR</td><td><code>meleg_ej</code> · 1 if the night minimum was at least 20 °C</td><td>Choose the binary logistic model with an adaptive bisquare kernel and a <strong>Manual value</strong> of 130.</td></tr>
+    <tr><td>MGWR</td><td><code>felszini_hom</code></td><td>Adaptive bisquare kernel. For manual bandwidths choose <strong>Manual value</strong> and enter <code>150 65 170</code>, starting with the intercept. For an automatic grid search set a range of 60 to 196 and 8 steps in the Advanced Parameters.</td></tr>
+    <tr><td>Spatial validation</td><td><code>forro_napok</code></td><td>In Poisson GLR set the <code>megfigyelt_napok</code> exposure and use the <code>teruleti_blokk</code> field as your own fold field.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="settings">Main settings of the regression tools</h2>
+<h3>Coordinates and neighbourhoods</h3>
+<ul>
+  <li>Planar distances are computed in the chosen projected CRS and reported in metres. EOV (<code>EPSG:23700</code>) works for Hungary. Great-circle distances use WGS84 coordinates. Output geometries keep the CRS of the input layer.</li>
+  <li>For polygons the distance-based models use the centroid or a point on the surface. Queen contiguity needs a shared boundary point, rook contiguity a shared boundary of positive length.</li>
+  <li>Every row of the weights matrix with at least one neighbour sums to 1. Rows of features without neighbours are zero. With symmetric k nearest neighbours a link exists if either feature is among the nearest neighbours of the other.</li>
+  <li>Features left out because of a missing value or coordinate stay in the output layer with empty result fields.</li>
+</ul>
+<h3>Bandwidth and kernel</h3>
+<ul>
+  <li>A fixed bandwidth is given in metres. With an adaptive bandwidth the distance to the given nearest neighbour sets the local radius, and the observation at the regression point counts as a neighbour. Observations at equal distance get equal weight.</li>
+  <li>The bisquare kernel gives zero weight beyond the radius. For the Gaussian and exponential kernels the bandwidth controls how quickly the weight decreases with distance.</li>
+  <li>The automatic search uses a grid, or a scan followed by golden-section search. The criterion is the corrected AIC (AICc) or leave-one-out cross-validation. For Gaussian GWR the leave-one-out effect comes from the leverage. For Poisson and logistic GWR the local fit is repeated without the observation, keeping the local radius.</li>
+  <li>MGWR selects a bandwidth for every term from the partial residuals and refits with these bandwidths fixed. In the manual list the intercept comes first, followed by the explanatory variables in the order they were selected.</li>
+  <li>When the local data are few, a binary response has only one class locally, or the explanatory variables are locally collinear, try a larger bandwidth.</li>
+</ul>
+<h3>Exposure and diagnostics</h3>
+<ul>
+  <li>In Poisson and NB2 models the exposure must be positive. Its natural logarithm enters with a fixed coefficient of 1. A unit increase of an explanatory variable multiplies the rate by <code>exp(β)</code>, other variables unchanged. In the logistic model <code>exp(β)</code> is the odds ratio.</li>
+  <li>If the Pearson χ² divided by its degrees of freedom is well above 1 in a Poisson model, look for the cause of overdispersion. In NB2 the variance is <code>μ + αμ²</code> with α set by the user.</li>
+  <li>For local p-values choose the ENP-based correction, the Benjamini–Hochberg procedure per variable or raw p-values. Coefficients and standard errors are reported in the original units.</li>
+  <li>Residual Moran's I shows whether what the model leaves unexplained clusters in space. Turn on a weights matrix to compute it. The report gives the analytical z-score and two-sided p-value, and with a positive number of permutations also the folded permutation pseudo p-value. The Moran filter of exploratory regression uses the analytical p-value, as ArcGIS does.</li>
+  <li>Spatial cross-validation holds out spatially contiguous groups. The automatic option forms bands along the main axis of the coordinates. Your own districts or grid blocks can be used through a fold field.</li>
+</ul>
+
+<h2 id="outputs">Reading the regression results</h2>
+<p>The HTML report starts with the summary and the coefficient tables, followed by the meaning of each field and the settings of the run. The name of the new layer holds the model, the dependent variable and the local start time, for example <strong>GWR · felszini_hom · 2026-11-28 18:20:05.123</strong>. A prediction layer from the same run carries the same time stamp.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Example field</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>coef_intercept</code>, <code>coef_lombkorona_arany</code></td><td>The local intercept and the local coefficient of the named variable.</td></tr>
+    <tr><td><code>se_lombkorona_arany</code>, <code>t_lombkorona_arany</code></td><td>Standard error of the coefficient and its t or z statistic.</td></tr>
+    <tr><td><code>p_lombkorona_arany</code>, <code>p_adj_lombkorona_arany</code>, <code>sig_lombkorona_arany</code></td><td>Raw p-value and p-value with the selected correction (equal in raw mode). The significance field is −1 for a significant negative coefficient, +1 for a significant positive one and 0 otherwise.</td></tr>
+    <tr><td><code>bw_m_lombkorona_arany</code></td><td>Local MGWR bandwidth of the coefficient in metres. For adaptive models the report gives the number of neighbours.</td></tr>
+    <tr><td><code>srl_fit</code>, <code>srl_resid</code></td><td>Fitted value and residual. In the logistic model the fitted value is the probability of class 1.</td></tr>
+    <tr><td><code>srl_locfit</code>, <code>srl_cond</code>, <code>srl_bw_m</code></td><td>Local R² in Gaussian GWR or the share of deviance explained in the other GWR models, the condition number of the weighted design matrix and the local bandwidth.</td></tr>
+    <tr><td><code>srl_stdres</code>, <code>srl_cook</code></td><td>Standardised residual and Cook's distance of OLS.</td></tr>
+    <tr><td><code>srl_fold</code>, <code>srl_cvfit</code></td><td>Cross-validation fold and the prediction made with that fold left out.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Field names are the same in every interface language, so projects and scripts work in any QGIS language. Intercept fields end in <code>intercept</code>. Local field names hold the variable name in lower case without accents, with underscores for spaces and punctuation, and a number for duplicates. The field alias, also shown in the attribute table header, and the HTML report give the full description. Prefer GeoPackage for long field names, because Shapefile cuts them to ten characters.</p>
+<p>By default the layer is styled by the residuals, standardised where available. In the Advanced Parameters, <strong>Style of the output layer</strong> can show the fitted value or a local coefficient instead, and for GWR and MGWR <strong>Coefficient to map</strong> selects the variable. A GeoPackage output keeps the automatic style.</p>
+<p>To predict at new locations choose a prediction layer. Fields with the same name are matched automatically. For other names enter model_field=target_field pairs separated by commas in the field matching of the Advanced Parameters, for example <code>megfigyelt_napok=napok_2025, lombkorona_arany=lombkorona_2025</code>. JSON also works. To map local coefficients on a separate grid, use a target grid and turn on <strong>local coefficients only</strong>.</p>
+
+<h2 id="clustering">Clustering · methods guide</h2>
+<p>The clustering tools look for spatial concentrations of points from their coordinates alone. They are density-based: a cluster is a dense, connected region of points surrounded by sparser space. The number of clusters is not set in advance, clusters may have any shape (for example stretched along a road), and isolated points are left as <strong>noise</strong> instead of being forced into a group. This differs from k-means, which assigns every point and assumes roughly round groups of similar size.</p>
+
+<h3>Coordinates without standardisation</h3>
+<p>Clustering uses the coordinates in metres in the analysis CRS and deliberately does not standardise them. Standardisation is needed when clustering attributes because their units differ. Both coordinate axes share the same unit, and standardising would stretch them differently whenever the study area is not square. In an area 20 km wide and 5 km high, east–west distances would shrink to a quarter and cluster shapes would be distorted. Choose a projected CRS that keeps distances, such as EOV (<code>EPSG:23700</code>) in Hungary. For a layer in geographic coordinates either choose a projected CRS in <strong>Analysis CRS</strong> or set <strong>Distance type</strong> to great circle. For polygons the centroid or a point on the surface is used.</p>
+
+<h3>Which tool when?</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Tool</th><th>When to use it</th><th>What to look at</th></tr></thead>
+  <tbody>
+    <tr><td>HDBSCAN</td><td>The default choice. It finds clusters of different density, needs no distance threshold, and gives every point a membership strength and an outlier score.</td><td>The condensed tree, the per-cluster statistics, the membership map and the noise points.</td></tr>
+    <tr><td>OPTICS</td><td>When you want to see the cluster structure as a function of distance, or need a DBSCAN-like cut at a given distance. The reachability plot shows nested concentrations well.</td><td>Valleys and peaks of the reachability plot. Drag the line on the plot to try different cut distances.</td></tr>
+    <tr><td>Clustering parameter sensitivity</td><td>Always, before you interpret or publish clusters. It runs HDBSCAN or OPTICS over a grid of parameters and shows which clusters persist.</td><td>How the number of clusters and the noise share change, the agreement with the reference (ARI) and the stability of each point.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>How HDBSCAN works and its parameters</h3>
+<p>HDBSCAN computes a <strong>core distance</strong> for every point, the distance to its minimum-samples-th nearest neighbour (the point itself included). The <strong>mutual reachability distance</strong> of two points is the largest of their distance and their two core distances. This pushes points in sparse areas apart but leaves dense areas unchanged. From these distances a hierarchy is built that describes how the points break apart as the distance threshold shrinks. The hierarchy is simplified with the <strong>minimum cluster size</strong> (a smaller group splitting off is not a new cluster but points dropping out), and the clusters that persist longest with the most points are selected (excess of mass, EOM).</p>
+<ul>
+  <li><strong>Minimum cluster size.</strong> The smallest number of points you would still call a cluster. This is the main parameter to think through. 0 gives an automatic value of 1% of the points, at least 5.</li>
+  <li><strong>Minimum samples.</strong> Controls how conservative the result is. Larger values give smoother clusters and more noise, and separate dense cores better. 0 uses the minimum cluster size. The point itself counts, as in scikit-learn (in the hdbscan Python package the same setting is one smaller).</li>
+  <li><strong>Allow a single cluster.</strong> Off by default. When on, HDBSCAN may return all points as one cluster if no split is stable.</li>
+</ul>
+<p>The results are identical to the HDBSCAN of scikit-learn and of the hdbscan package, which was checked on several parameter combinations during development.</p>
+
+<h3>How OPTICS works and cluster extraction</h3>
+<p>OPTICS uses the same core distance but, instead of a hierarchy, it orders the points so that the points of a dense region follow each other. Every point gets a <strong>reachability distance</strong>, the distance at which it can be reached from the dense region before it in the order. The <strong>reachability plot</strong> shows the points in order with the reachability distance as bar height. Valleys are dense clusters, peaks the sparser gaps between them.</p>
+<ul>
+  <li><strong>Xi extraction</strong> finds clusters from the steep slopes of the plot, so clusters of different density are found. Xi is the minimum relative steepness of a cluster edge. A larger Xi gives fewer, more distinct clusters. Xi can find nested clusters, in which case every point gets the smallest cluster that contains it.</li>
+  <li><strong>Cut at a distance</strong> cuts the plot at a horizontal line, which gives the same clusters as DBSCAN at that distance. With 0 the 90th percentile of the reachability distances is used as a start.</li>
+</ul>
+<p>The order and reachability distances are identical to the OPTICS of scikit-learn with an unlimited search radius.</p>
+
+<h3>Output layer and styling</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>cluster</code></td><td>Cluster number. 1 is the largest cluster and numbers decrease with size. Noise points are −1. Features without usable geometry are empty.</td></tr>
+    <tr><td><code>cl_member</code></td><td>HDBSCAN membership strength between 0 and 1. How long the point stays in its cluster as the distance threshold shrinks, relative to the most persistent point of the cluster. Near 1 in the core, lower at the edge, 0 for noise. It is not a probability of belonging.</td></tr>
+    <tr><td><code>cl_outlier</code></td><td>GLOSH outlier score between 0 and 1. Compares the density around the point with the highest density of its cluster. Values near 1 mark unusual points, even inside a cluster.</td></tr>
+    <tr><td><code>cl_core_m</code></td><td>Core distance in metres. Smaller values mean denser surroundings, so it can be mapped as a simple local density measure.</td></tr>
+    <tr><td><code>cl_order</code>, <code>cl_reach_m</code></td><td>OPTICS order and reachability distance in metres. The first point of every region has no reachability distance and the field is empty.</td></tr>
+    <tr><td><code>cl_depth</code>, <code>cl_reason</code></td><td>How many nested Xi clusters contain the point, and a plain-language reason why it became a member or noise. With Xi extraction the most common surprise is a noise point right next to a cluster point. Such a point lies inside a larger, enclosing cluster but in none of its sub-clusters, and as in scikit-learn only the innermost clusters get a number. With a larger Xi or minimum cluster size these points usually become members.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The layer is styled automatically. Clusters get clearly distinct colours, noise points a smaller, lighter grey symbol drawn below the clusters. Other styles are opacity by membership strength (edge points are faint), membership strength itself, the outlier score and, for OPTICS, the reachability distance. The report diagrams use the same cluster colours as the map.</p>
+<p>The <strong>Cluster hulls</strong> output draws a convex polygon for every cluster with its statistics (points, share, area, density, standard distance, and mean and median of the chosen fields). A convex hull shows the extent of a cluster but includes empty space for stretched or curved clusters, so its area and the density derived from it are indicative only.</p>
+
+<h3>Reading the report diagrams</h3>
+<p><strong>Condensed tree (HDBSCAN).</strong> The vertical axis is distance on a log scale, the largest at the top. Every bar is a candidate cluster. Moving down, the distance threshold shrinks: the bar narrows as points drop out and splits where a cluster falls apart. Coloured bars are the selected clusters, numbered as in the <code>cluster</code> field. A long, wide bar is a stable cluster. Grey branches below a selected cluster show internal structure that a smaller minimum cluster size could turn into separate clusters. Hover over a bar to see its points, stability and the distance at which it appears.</p>
+<p><strong>Reachability plot (OPTICS).</strong> A deep, wide valley is a large dense cluster, a narrow valley a small one, and smaller valleys inside a valley are nested concentrations. Click and drag on the plot to draw a horizontal cut line, and the plot recolours the points live by the DBSCAN-like clusters at that distance, with the number of clusters and the noise share. Scroll to zoom along the order, double-click to see all points, and use the button to return to the clusters of the run. The bars under the plot show the hierarchy of the Xi clusters. A coloured bar is a numbered cluster, a dashed grey bar an enclosing cluster. A point with only grey bars under it counts as noise.</p>
+<p>After a run started from the plugin menu or from Studio, the QGIS message bar shows an <strong>Open report</strong> button. For runs started from the Processing Toolbox the report is listed in the Results Viewer.</p>
+
+<h3>Descriptive statistics by cluster</h3>
+<p>The <strong>Clusters</strong> table of the report gives for every cluster the number and share of points, the centre coordinates, the <strong>standard distance</strong> (root mean square distance from the centre, a measure of spatial spread), the largest distance from the centre, the convex hull area, the point density and, for HDBSCAN, the mean membership strength and outlier score. Noise points have their own row. Numeric fields chosen in <strong>Fields for per-cluster statistics</strong> get a table each (valid values, mean, median, standard deviation, minimum, maximum). These fields do not influence the clustering, they only describe the clusters.</p>
+
+<h3>Parameter sensitivity</h3>
+<p>Density-based clusters depend on the parameters, so the result of a single run should not be interpreted on its own. The sensitivity tool runs HDBSCAN over a grid of minimum cluster sizes and minimum samples, or OPTICS over minimum samples and Xi. With empty lists it uses 0.5, 0.75, 1, 1.5, 2 and 3 times the automatic value. The <strong>reference setting</strong> is always the automatic one, marked with a star in the report.</p>
+<ul>
+  <li>The heat-map tables show for every setting the number of clusters, the noise share, the agreement with the reference and the mean stability of the reference clusters. Switch between them with the buttons.</li>
+  <li>The <strong>adjusted Rand index (ARI)</strong> measures the agreement of two partitions. 1 means identical partitions, values near 0 no better than chance. Noise counts as one group.</li>
+  <li><strong>Stability</strong> (<code>cl_stable</code>) shows for every point how well its reference cluster mates stay together in other settings (Jaccard overlap averaged over the runs, becoming noise counts as 0). <code>cl_clustered</code> is the share of runs in which the point is not noise.</li>
+  <li>A robust cluster keeps a high stability over a broad range of settings. Do not interpret a cluster on its own if it appears only in a narrow band of settings or its stability is below 0.5.</li>
+</ul>
+
+<h3>Interpretation</h3>
+<ul>
+  <li><strong>Population at risk.</strong> Point concentrations often reflect where events have more opportunity to happen. Accidents concentrate where traffic is heavy, crimes where many people are present. A density-based cluster is therefore not a concentration of risk. If risk is the question, relate the events to the population at risk, for example as rates on a grid or with Poisson regression and an exposure.</li>
+  <li><strong>Statistical significance.</strong> HDBSCAN and OPTICS are exploratory, not hypothesis tests. Hot spot or point pattern methods tell whether a concentration is stronger than chance.</li>
+  <li><strong>Edge effects.</strong> Points at the edge of the study area have fewer neighbours, so clusters there break into noise more easily. Use data that extend beyond the study area where possible.</li>
+  <li><strong>Identical coordinates.</strong> Points geocoded to the same location (an address or a junction) create artificial concentrations. Check whether they are real repetitions.</li>
+  <li><strong>Run time.</strong> Both methods take time proportional to the square of the number of points. A few tens of thousands of points take seconds, above 50 000 points a run can take minutes.</li>
+</ul>
+
+<h2 id="cluster-demo">Try clustering on the accident sample</h2>
+<p><strong>Open sample layer (traffic accidents)</strong> loads 766 synthetic accident points in EOV. They include a compact and a looser round group, a band stretched along a road, a small and very dense group, a large sparse group and evenly scattered background noise. The attributes are the number of injured (<code>serultek</code>), material damage in thousand HUF (<code>anyagi_kar_eft</code>) and the hour of the accident (<code>ora</code>).</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Tool</th><th>Settings</th><th>What to observe</th></tr></thead>
+  <tbody>
+    <tr><td>HDBSCAN</td><td>All parameters 0. Tick all three fields for per-cluster statistics and request the Cluster hulls output.</td><td>The stretched band is one cluster and has the highest mean number of injured among the large clusters. A small, loose group forms from the background noise. Its mean from 8 points is even higher, but the sensitivity analysis shows that this cluster is not reliable.</td></tr>
+    <tr><td>HDBSCAN</td><td>Minimum cluster size 15, minimum samples 5, style with opacity by membership strength.</td><td>Points are fainter at the cluster edges. The condensed tree shows which cluster has internal structure.</td></tr>
+    <tr><td>OPTICS</td><td>All parameters 0, Xi extraction.</td><td>The reachability plot has five deep valleys. Xi also returns the smaller concentrations inside the valleys as separate clusters. Dragging the cut line to between 400 and 500 metres gives five large clusters.</td></tr>
+    <tr><td>Parameter sensitivity</td><td>HDBSCAN with empty lists.</td><td>Smaller parameter values give more clusters, larger minimum samples give a stable five. The small group from the background noise has low stability and should not be interpreted.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="point-pattern">Point pattern analysis</h2>
+<p>Four tools describe the overall distribution, directional tendency, scale-dependent structure and continuous intensity of a point pattern. Single-part point geometry and a suitable projected CRS are required. Distances are calculated in metres. For the Hungarian sample use EOV (EPSG:23700). Projection choice affects distances and areas.</p>
+<h3>Average Nearest Neighbor (ANN / NNA)</h3>
+<p><strong>When to use:</strong> To summarise whether points are closer together or farther apart than expected under complete spatial randomness (CSR).</p>
+<p>Specify the actual polygon or rectangular observation window. NNI is observed mean nearest-neighbour distance divided by the homogeneous CSR expectation 0.5√(A/n). NNI &lt; 1 suggests clustering; NNI &gt; 1 suggests dispersion. In addition to the analytical z and p values, the tool simulates fixed-count uniform CSR within the same window. Prefer the Monte Carlo p value because the analytical approximation ignores edge effects. The output field nn_dist_m is nearest-neighbour distance in metres; optional links connect neighbours. Coincident points have zero distance.</p>
+<h3>Standard Deviational Ellipse (SDE)</h3>
+<p><strong>When to use:</strong> To describe mean centre, directional tendency and spread, including comparisons across categories or periods.</p>
+<p>Optionally select a strictly positive weight field and a grouping field. Semi-axes are the square roots of the population covariance eigenvalues multiplied by 1, 2 or 3 standard deviations. Azimuth is clockwise from grid north, modulo 180°; it is undefined for circular ellipses. Groups with fewer than three points or collinear locations are skipped. Mean centres are optional separate output. Semi-axes are in metres, area in km², centre coordinates in the projected CRS units. This is not a confidence ellipse; 1σ does not guarantee 68% coverage. Other software may use different SDE scaling conventions. ArcGIS Pro (Directional Distribution) and CrimeStat multiply the axes by √2, so their 1σ ellipse is about 1.41 times larger than here.</p>
+<h3>Ripley's K / L function</h3>
+<p><strong>When to use:</strong> To identify distance scales where clustering or regularity occurs, rather than only the nearest neighbour.</p>
+<p>The rectangular window uses translation edge correction by default, with pair weight A/[(W−|Δx|)(H−|Δy|)]. Maximum radius is limited to half the shorter window side; automatic selection uses one quarter. K(r) is in m², L(r)=√(K(r)/π) in metres. The theoretical homogeneous CSR reference for L(r)−r is zero. Positive values suggest clustering and negative values regularity. The 95% simulation envelope is pointwise, not simultaneous. A global Monte Carlo p value uses the maximum absolute deviation across radii. The report contains the results table and hoverable curves. Limit: 2,500 points per run, 19–999 simulations.</p>
+<h3>Kernel density estimation (KDE)</h3>
+<p><strong>When to use:</strong> To map continuous spatial event intensity; KDE is not itself a statistical significance test.</p>
+<p>Choose fixed or adaptive Gaussian kernel, cell size and optional bandwidth and extent. For automatic bandwidth, the tool compares 0.5, 0.75, 1, 1.5 and 2 times a Scott-type isotropic rule using leave-one-out log likelihood for up to 4,000 points. Above that it uses the rule directly. Adaptive mode uses Abramson-type pilot-density factors clipped to 0.25–4. Optional fixed h/2 and 2h comparison rasters use the same grid and colour scale. Intensity is in events/km², not population-adjusted risk. Kernels are truncated at four bandwidths; boundary mass is not corrected. GeoTIFF output is capped at one million pixels and 250 million estimated kernel-cell operations per raster. Adaptive mode supports up to 20,000 points.</p>
+<h3>Try it with the traffic accident sample</h3>
+<ol><li>Load the traffic accident sample from the toolbar menu. CRS: EPSG:23700.</li><li>NNA and Ripley: use an illustrative EOV rectangle X 731000–740000, Y 96000–106000, not a real observation boundary. Ripley: 2000 m maximum radius, 20 steps, 99 simulations.</li><li>SDE: try grouping by <code>ora</code>, then without grouping. Only use strictly positive weights.</li><li>KDE: 100 m pixels, automatic bandwidth; try the two comparison rasters and adaptive mode.</li></ol>
+<p><strong>Important:</strong> For NNA and Ripley, the rectangle is appropriate only if it represents the observation window. Irregular administrative boundaries and heterogeneous population or exposure can make homogeneous CSR misleading. Results do not establish causality.</p>
+
+<h2 id="autocorrelation">Spatial autocorrelation</h2>
+<p><strong>Study polygons (NNA and Ripley):</strong> choose a polygon layer instead of a rectangle; the polygon overrides the extent. Features are dissolved, holes and multipart areas retained, and transformed into the analysis CRS. All points must lie inside or on its boundary; clip inputs beforehand if necessary. CSR simulations are uniform over the actual polygon, and the NNA analytical expectation uses its true area. For polygon Ripley, edge correction uses reduced sampling (border correction): at each radius r, only centres at least r from any boundary are eligible. K = A × directed neighbour count / [eligible centres × (n−1)]. If no eligible centre remains in any simulation or observed pattern, reduce the maximum radius. This differs from rectangular translation correction. The homogeneous CSR assumption still applies. KDE remains rectangular.</p>
+<h3>Which tool to use?</h3><table><thead><tr><th>Tool</th><th>When and how to interpret</th></tr></thead><tbody>
+<tr><td>Global Moran I</td><td>Overall similarity of nearby attribute values. Compare I with E[I]=−1/(n−1). Two kinds of inference are reported, as in GeoDa and PySAL esda. The analytical z-score uses the moments under the randomisation assumption and gives a two-sided normal p-value. The permutation pseudo p-value is folded and one-sided, (M+1)/(R+1) counted in the nearer tail, exactly like the local Moran pseudo p-value, so it never exceeds about 0.5. The Moran scatterplot displays z versus Wz.</td></tr>
+<tr><td>Global Geary C</td><td>Overall local differences. C&lt;1 indicates positive autocorrelation, C&gt;1 negative. The same two kinds of inference are reported as for Moran I. When the analytical and the permutation result disagree, prefer the permutation result for skewed data and small samples.</td></tr>
+<tr><td>Local Moran I (LISA)</td><td>Locate High-High and Low-Low clusters and Low-High and High-Low spatial outliers. The calculation follows GeoDa and PySAL esda. Values are standardised with the sample variance, conditional randomisation keeps the focal value fixed and draws the other values without replacement, and the pseudo p-value is folded and one-sided, (M+1)/(R+1), where M counts permutations at least as extreme in the nearer tail. Cluster codes and colours are those of GeoDa: 0 not significant, 1 High-High, 2 Low-Low, 3 Low-High, 4 High-Low, 5 neighbourless. As in GeoDa, the default map uses p ≤ 0.05 without FDR correction, and FDR or a stricter level can be switched on. With the same weights the results differ from GeoDa only by random permutation error, so use 9999 permutations for stable borderline cases.</td></tr>
+<tr><td>Getis–Ord Gi*</td><td>Locate concentrations of high or low values. Analytical normal z and two-sided p, including the focal feature. Output gi_bin ranges −3 to +3 (90/95/99% thresholds). Not an event-density test.</td></tr>
+<tr><td>Spatial weights diagnostics</td><td>Check neighbour counts, islands and connected components before inference; optional directed CSV includes input feature IDs and weights actually used.</td></tr></tbody></table>
+<h3>Weights and settings</h3><p>Queen: polygons sharing an edge or corner; Rook: shared edge only. Requires valid polygon topology. KNN: choose k less than n; symmetric union optional. Fixed distance: equal weights for neighbours in the band. Inverse distance: 1/d within the band; coincident locations are rejected. Automatic band equals the largest nearest-neighbour distance (if positive). Distances are planar metres between points or polygon centroids, with a projected CRS. Row standardisation divides weights by row sums. Gi* adds a self-weight before standardisation: automatic is 1 for binary weights, median link weight for inverse distance. Missing values are excluded before weights construction; islands must be resolved before inference.</p>
+<p>Local tests optionally use Benjamini–Hochberg FDR adjusted p-values, not an exact Esri implementation. With many tests, increase permutations for sufficient p-value resolution. As in esda, one set of random draws is shared by all features, so local Moran handles tens of thousands of features in seconds. Permutation results depend on the random seed and are not identical to analytical ArcGIS statistics.</p>
+<h3>Try it</h3><p>Open the synthetic urban microclimate grid from the toolbar, choose a numeric non-ID field and Queen contiguity. Run weights diagnostics, then global Moran and local Moran or Gi*. Compare Rook and KNN and consider how the neighbourhood changes the conclusions. Export the layer as GeoPackage and the report as HTML.</p>
+<h2 id="multiscale">Multiscale grid analysis (MAUP)</h2>
+<p>Compare spatial patterns of the same point dataset across grid sizes and grid placements. Use this when investigating the sensitivity of hotspots and global autocorrelation to aggregation, for example for urban events.</p>
+<ol><li>Select single points, the actual study polygon and a suitable local projected CRS. Polygons are dissolved; multipart areas and holes are retained. Clip points outside the study area first.</li><li>Enter 2–8 sizes in metres (e.g. 250, 500, 1000). All baseline grids share the lower-left corner of the study bounding box. With the offset option four origins are tested. The legend calls them <em>base grid</em>, <em>½ cell east</em>, <em>½ cell north</em> and <em>½ cell north-east</em>, so the same scale is seen with different cell boundaries, the zoning effect of MAUP. The fields hold the east and north offsets as a share of the cell size (0 or 0.5).</li><li><strong>Cell shape</strong> can be squares, hexagons or both. A hexagon has the same area as the square of the same nominal size (0.0625 km² at 250 m), so counts and densities are comparable, the centre spacing is 1.075 × size. A hexagon has six edge neighbours and no corner neighbours, so it is less sensitive to the grid orientation and its neighbour relations are uniform. With both shapes the scenarios of the two shapes can be compared side by side.</li><li>Choose count or points/km². Positive-area clipped cells, including zero counts, are retained. Each point is counted once per grid. Counts depend on cell area; density can be unstable in tiny edge cells.</li><li>Choose Queen, Rook, symmetrised KNN or fixed distance. Relations refer to the original lattice and grid centres. With hexagons Queen and Rook are identical. Queen/Rook change physical neighbourhood scale with cell size; a fixed distance keeps the physical threshold constant. Isolated cells are excluded from inference.</li><li>Global Moran I and Geary C use permutations; Gi* uses analytical z and p values. Optional local Moran I uses conditional permutations and 95% classes. BH-FDR applies within each scenario. Low permutation counts limit local p-value resolution.</li></ol>
+<h3>Interpretation</h3><p>The grid layer includes all scenarios; enable one scenario at a time in the layer legend. The first is visible initially. The HTML report includes charts, baseline maps and tables; CSV files give summary statistics and 95% Gi* hot/cold areas and counts. Gi* classes range from −3 to +3; optional LISA classes identify HH/LL/HL/LH.</p>
+<p>Jaccard = intersection area / union area. Separate hot and cold Jaccard, combined signed significant Jaccard and opposite-sign intersection in km² are reported. Comparisons are restricted to the common valid Gi* area; empty unions are undefined. Overlap always uses Gi*, including when LISA map styling is selected.</p>
+<p><strong>Limits:</strong> exploratory sensitivity analysis, not a formal test of differences across scales. FDR is not across all scenarios. Maximum 30,000 candidate cells per grid and 100,000 output cells overall. HTML maps are omitted above 3,500 cells, but all grid cells are in the GIS layer. Constant or very small samples have no inference.</p>
+<h3>Try it</h3><p>Load the synthetic traffic accident points, create a study polygon using QGIS bounding geometry or your own boundary, then run 250, 500 and 1000 m grids with Queen weights.</p>
+
+<h2 id="studio">Spatial Statistics Studio – integrated analysis workspace</h2>
+<p>Click the main toolbar icon to open the dockable Studio. The adjacent arrow opens the familiar tools menu. Studio complements the QGIS map and native Processing dialogs.</p>
+<ol><li>The tools follow the methodological path from descriptive and exploratory methods towards inferential and explanatory models. Point pattern analysis, clustering, spatial autocorrelation, multiscale analysis and finally regression, there from exploratory OLS through GLR, spatial autoregression, GWR and MGWR to Random Forest.</li>
+<li>The <strong>⚙</strong> button next to the search box customises the panel. Set the text size, switch to short tool names, hide the help pane or the title bar, and turn groups off. Use the ⚙ menu to choose a colour theme (petrol, midnight blue, graphite and amber, burgundy, forest green, violet, light, the QGIS theme colours or your own title bar and accent colour) and an icon style (colourful with one colour per group, theme colour, monochrome or no icons). Every option reads well on the dark QGIS theme. Right-click a tool to move it up or down, hide it or mark it as a favourite. Studio remembers collapsed groups, the pane split and the group filter. The same menu restores the default order or every setting. Search also finds hidden tools.</li>
+<li>The <strong>Recent</strong> tab lists the 15 tools you opened most recently, with the time and the number of times. Double-click to open one again. The list can be cleared.</li>
+<li>On the Tools tab, search by method name or ID, filter by group, and mark favourites. The selected tool shows its help. A compatible active vector layer is preselected.</li>
+<li>Run the method in the native QGIS dialog. When it closes, the returned outputs, report summary and settings appear on Runs &amp; results. If the same dialog runs several times, only its last returned result is recorded. Runs started directly from the Processing Toolbox or scripts are not automatically collected.</li>
+<li>Double-click an output to open it or activate and zoom to its project layer. Interactive HTML reports open in your browser. History is saved with the QGIS project (up to 200 records).</li>
+<li>Ctrl/Shift-select 2–8 runs to compare. Identical report labels are aligned across runs; export as CSV. Matching labels do not establish statistical comparability. Check the sample, dependent variable, model family, CRS and scale.</li>
+<li>Archive files copies available HTML, CSV and JSON outputs and run metadata to a separate folder. Save map layers separately (e.g. to GeoPackage). Temporary outputs may disappear when QGIS closes. Removing a record does not delete files or layers.</li>
+<li>Run again opens the same tool; previous parameter values are not restored automatically.</li></ol>
+
+<h2 id="large">Large datasets</h2>
+<p>The input dialogs show only the settings most analyses need. Everything else (analysis CRS, row standardisation, number of permutations, random seed, kernel shape, distance type and so on) is in the collapsed <strong>Advanced parameters</strong> group with sensible defaults.</p>
+<p>Before a long run the tool writes a warning to the log with a rough upper estimate of the computing time. The progress bar always moves and <strong>Cancel</strong> stops every tool within a moment. Typical times on a laptop:</p>
+<table><tr><th>Method</th><th>Grows with</th><th>Comfortable up to</th></tr>
+<tr><td>GWR / GWPR with automatic bandwidth</td><td>about n²</td><td>5 000 observations (a manual bandwidth is about seven times faster)</td></tr>
+<tr><td>MGWR</td><td>n², memory too</td><td>1 000 observations, hard limit about 1 800</td></tr>
+<tr><td>HDBSCAN, OPTICS</td><td>n²</td><td>50 000 points</td></tr>
+<tr><td>Spatial autoregression, Moran, Geary, LISA, Gi*</td><td>about n</td><td>100 000 features</td></tr>
+<tr><td>Ripley K / L</td><td>n² per simulation</td><td>hard limit 2 500 points</td></tr></table>
+<p>For a quick first look use a random sample or a coarser aggregation, then run the final analysis on the full data.</p>
+
+<h2 id="self-test">Self-test</h2>
+<p><strong>Diagnostics → Self-test</strong> runs every tool on the bundled sample data and compares the results with stored reference values. Run it after installing or updating QGIS, its Python libraries or the plugin. It takes a few seconds.</p>
+<ul><li>The reference values were produced by this version and checked against statsmodels, mgwr, PySAL (spreg, esda, pointpats), scikit-learn and hdbscan.</li>
+<li>Deterministic outputs (coefficients, local statistics, cluster labels, densities) are compared to a relative tolerance of 10⁻⁶. Outputs that depend on random permutations or on optional libraries are only run, because their random streams may change between library versions.</li>
+<li>The HTML report lists the plugin, QGIS, Python, NumPy, SciPy, scikit-learn and XGBoost versions. If a row says Test failed, send the report to the maintainer.</li>
+<li>From the Python console the same test runs with <code>from spatial_statistics_studio.selftest import run; run()</code>.</li></ul>
+
+<h2 id="limits">Methodological limits</h2>
+<ul>
+  <li>The plugin uses NumPy and SciPy. Regression results may differ from ArcGIS Pro and other tools because of bandwidth definition, optimisation or standard error computation. The clustering results match scikit-learn.</li>
+  <li>MGWR works with dense matrices. Memory grows with the square of the number of observations and with the number of model terms. Local standard errors are conditional on the selected bandwidths.</li>
+  <li>Spatial autoregression fits a Gaussian model by maximum likelihood. The spatial parameters are limited to between −0.99 and 0.99, and standard errors are computed with the estimated spatial parameters fixed.</li>
+  <li>The plugin predicts onto vector layers. Raster values can be attached beforehand with the QGIS sampling tools. The saved GLR model uses the plugin's own JSON format.</li>
+</ul>
+
+<h2 id="references">References</h2>
+<ul>
+  <li>Ankerst, M., Breunig, M. M., Kriegel, H.-P., Sander, J. (1999). OPTICS. Ordering points to identify the clustering structure. <em>ACM SIGMOD Record</em> 28(2), 49–60.</li>
+  <li>Campello, R. J. G. B., Moulavi, D., Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <em>PAKDD 2013</em>, 160–172.</li>
+  <li>Campello, R. J. G. B., Moulavi, D., Zimek, A., Sander, J. (2015). Hierarchical density estimates for data clustering, visualization, and outlier detection. <em>ACM Transactions on Knowledge Discovery from Data</em> 10(1), 5.</li>
+  <li>McInnes, L., Healy, J., Astels, S. (2017). hdbscan. Hierarchical density based clustering. <em>Journal of Open Source Software</em> 2(11), 205.</li>
+  <li>Fotheringham, A. S., Yang, W., Kang, W. (2017). Multiscale geographically weighted regression (MGWR). <em>Annals of the American Association of Geographers</em> 107(6), 1247–1265.</li>
+</ul>
+<p><a href="https://docs.qgis.org/3.40/en/docs/user_manual/plugins/plugins.html#the-install-from-zip-tab">QGIS install from ZIP</a> · <a href="https://hdbscan.readthedocs.io/">hdbscan documentation</a> · <a href="https://scikit-learn.org/stable/modules/clustering.html">scikit-learn clustering</a> · <a href="https://mgwr.readthedocs.io/">PySAL MGWR documentation</a></p>
+</main>
+</body>
+</html>

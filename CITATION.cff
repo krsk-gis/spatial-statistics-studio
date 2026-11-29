@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software in research, please cite it as below."
+title: "Spatial Statistics Studio: a QGIS plugin for spatial statistics"
+type: software
+authors:
+  - family-names: Kriska
+    given-names: Olivér
+    email: gis@krsk.hu
+    orcid: "https://orcid.org/0000-0003-3561-8153"
+    affiliation: "University of Szeged, Department of Human Geography"
+version: 2.3.6
+license: GPL-2.0-or-later
+repository-code: "https://github.com/krsk-gis/spatial-statistics-studio"
+keywords: [QGIS, spatial statistics, GWR, MGWR, HDBSCAN, OPTICS, LISA, MAUP]

@@ -1,0 +1,87 @@
+[general]
+name=Spatial Statistics Studio
+description=Spatial regression, density-based clustering, point pattern analysis, spatial autocorrelation and multiscale grid analysis in the QGIS Processing Toolbox.
+about=Studio: searchable tool catalog, favorites, project run history, report summary, output links, run comparison and report archiving. Regression: GLR (OLS, logistic, Poisson, NB2), GWR, GWPR, logistic GWR, MGWR, spatial autoregression (SAR, SEM, SAC), exploratory regression, Random Forest and XGBoost. Clustering: HDBSCAN and OPTICS on coordinates without standardisation, with automatic styling, membership strength, condensed tree and interactive reachability plot in the HTML report, per-cluster statistics, cluster hulls and parameter sensitivity analysis. Point patterns: nearest neighbour, standard deviational ellipse, Ripley K/L with rectangular or polygon CSR simulations and fixed/adaptive Gaussian KDE. Autocorrelation: global Moran I, Geary C, local Moran I, Getis-Ord Gi*, spatial weights diagnostics and CSV export. Multiscale grid analysis (MAUP): point counts and density, several sizes of square or hexagonal grids and four origin shifts, Moran I, Geary C, Gi*, optional LISA, area-based hotspot overlap and CSV/HTML reports. Built-in self-test against reference values (checked against statsmodels, mgwr, PySAL, scikit-learn and hdbscan). Numerical core uses NumPy and SciPy, which ship with QGIS. Random Forest needs scikit-learn and XGBoost needs the xgboost package, both optional. English and Hungarian interface, reports and methods guide.
+version=2.3.6
+qgisMinimumVersion=3.40
+qgisMaximumVersion=3.99
+author=Olivér Kriska
+email=gis@krsk.hu
+homepage=https://github.com/krsk-gis/spatial-statistics-studio
+tracker=https://github.com/krsk-gis/spatial-statistics-studio/issues
+repository=https://github.com/krsk-gis/spatial-statistics-studio
+category=Analysis
+hasProcessingProvider=yes
+experimental=True
+deprecated=False
+icon=icon.png
+tags=regression,gwr,mgwr,spatial regression,clustering,hdbscan,optics,density,kde,point pattern,spatial autocorrelation,moran,lisa,hotspot,maup,hexagon,processing,statistics
+changelog=2.3.6
+    - Plugin icon in the Studio title bar, the colour theme is chosen in the ⚙ menu
+    2.3.5
+    - KDE tool renamed to Kernel density estimation (KDE), in Hungarian Kernelsűrűség-becslés
+    2.3.4
+    - MAUP: hexagon grid (same area as the square) or both shapes, readable scenario names for the grid offsets
+    - OPTICS: cl_depth and cl_reason fields explain every class, Xi cluster hierarchy shown as bars under the reachability plot
+    - Open report button in the message bar after every run started from the menu or Studio
+    2.3.3
+    - Point tools accept MultiPoint layers, real multipart features are split into single points automatically
+    - Clear message when a polygon or line layer is chosen as the point input
+    - Studio preselects the active layer only if its geometry type fits the tool
+    2.3.2
+    - Studio menus are built once and only updated, avoiding a possible Windows accessibility (UI Automation) crash
+    2.3.1
+    - Colour themes for the Studio panel (seven presets, QGIS theme colours or custom colours)
+    - Own icon set for every group and tool, in four styles (colourful, theme colour, monochrome, none), also in the plugin menu
+    - New Recent tab with the most recently opened tools
+    2.3.0
+    - Tool order follows the methodological path: point pattern, clustering, autocorrelation, multiscale, regression (exploratory OLS to MGWR and Random Forest)
+    - Customisable Studio panel: text size, short names, help pane, title bar, groups, tool order, hidden tools, remembered layout
+    - The compatibility tool for applying saved GLR models no longer appears in Studio
+    2.2.0
+    - Simpler dialogs: expert settings moved into the collapsed Advanced group
+    - Global Moran and Geary report analytical z / two-sided p and the folded permutation pseudo p, consistent with local Moran and GeoDa
+    - Residual Moran with analytical inference, exploratory regression filters on the analytical p
+    - Local Moran about 20 times faster (shared permutation draws as in esda)
+    - Run-time warning for large inputs; new guide section on large datasets
+    - Built-in self-test (Diagnostics) against stored reference values, with environment report
+    2.1.0
+    - One name everywhere: Spatial Statistics Studio
+    - One translation system for every tool, report and the Studio panel
+    - Local Moran I matches GeoDa: (n−1) variance, folded pseudo p-value, GeoDa cluster codes and colours, neighbourless class
+    - Multiscale charts labelled by grid size and origin, no empty field tables in reports
+    2.0.1
+    - Point pattern, autocorrelation and multiscale tools also run from scripts, batch mode and the Python console
+    - Multiscale grid analysis: the default Gi* map style is applied again
+    - Studio: catalogue in menu order, readable run times
+    - The saved GLR model tool stays out of the menu, SDE scaling compared with ArcGIS in the guide
+    2.0.0
+    - Spatial Statistics Studio: dockable tool catalog, search, favorites, contextual help
+    - Project-scoped run history, report summaries/settings, linked outputs and comparison CSV
+    - Report/table/model file archiving, active vector layer preselection
+    1.5.0
+    - Multiscale grid analysis (MAUP): polygon-clipped square grids, counts/density, four origins
+    - Global Moran I, Geary C, Gi*, optional LISA, BH-FDR and area-based Jaccard comparisons
+    - Switchable map scenarios, baseline maps in HTML and two CSV tables
+    1.3.0
+    - Global Moran I, Geary C, Local Moran I, Getis-Ord Gi* and spatial weights diagnostics
+    - Polygon observation windows including multipart features and holes, border correction for Ripley
+    - Permutation tests, BH-FDR correction, styled local results and weights CSV export
+    1.2.0
+    - Point pattern analysis: ANN/NNA, weighted/grouped SDE, Ripley K/L and advanced KDE
+    - Monte Carlo CSR tests, translation edge correction, bandwidth comparison and styled outputs
+    1.1.1
+    - Dedicated Spatial Statistics Lab toolbar with the existing icon and tools menu
+    1.1.0
+    - Renamed to Spatial Statistics Lab, tools in Regression and Clustering groups
+    - New clustering tools: HDBSCAN, OPTICS and clustering parameter sensitivity
+    - Interactive condensed tree, reachability plot and sensitivity heat maps in the HTML report
+    - Per-cluster descriptive statistics and optional cluster hull polygons
+    - Automatic styling with grey noise points, membership strength and outlier score
+    - English interface with Hungarian translation, guide in both languages
+    - Field names no longer depend on the interface language (coef_, se_, t_, p_, p_adj_, sig_, bw_m_)
+    - New synthetic sample layer of traffic accident points
+    1.0.5
+    - Clearer parameter names, step-by-step help panel and Help button
+    - The identifier field (fid) cannot be used as dependent variable
+    - Warning when a manual bandwidth is ignored, more accurate adaptive bandwidth search
