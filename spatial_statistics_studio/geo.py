@@ -1,4 +1,5 @@
 """QGIS input, output and reporting."""
+
 from dataclasses import dataclass
 from html import escape
 import json
@@ -12,11 +13,30 @@ from scipy import sparse
 from qgis.PyQt.QtCore import QMetaType
 from qgis.PyQt.QtGui import QColor
 from qgis.core import (
-    Qgis, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsFeature, QgsFeatureRequest,
-    QgsCategorizedSymbolRenderer, QgsFeatureSink, QgsField, QgsFields, QgsGeometry, QgsGraduatedSymbolRenderer,
-    QgsMapLayer, QgsProcessingFeatureSource, QgsProcessingLayerPostProcessorInterface, QgsProcessingUtils,
-    QgsRendererCategory, QgsRendererRange, QgsSingleSymbolRenderer, QgsSpatialIndex, QgsSymbol,
-    QgsUnitTypes, QgsVariantUtils, QgsVectorLayer, QgsWkbTypes,
+    Qgis,
+    QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
+    QgsFeature,
+    QgsFeatureRequest,
+    QgsCategorizedSymbolRenderer,
+    QgsFeatureSink,
+    QgsField,
+    QgsFields,
+    QgsGeometry,
+    QgsGraduatedSymbolRenderer,
+    QgsMapLayer,
+    QgsProcessingFeatureSource,
+    QgsProcessingLayerPostProcessorInterface,
+    QgsProcessingUtils,
+    QgsRendererCategory,
+    QgsRendererRange,
+    QgsSingleSymbolRenderer,
+    QgsSpatialIndex,
+    QgsSymbol,
+    QgsUnitTypes,
+    QgsVariantUtils,
+    QgsVectorLayer,
+    QgsWkbTypes,
 )
 
 from .core import ModelError, check, normalize_weights
@@ -48,8 +68,8 @@ def numeric(value):
 class CoordinateReader:
     def __init__(self, source, context, target_crs, spherical, surface, fallback_crs=None):
         original = source.sourceCrs()
-        if not original.isValid() or source.wkbType() == QgsWkbTypes.NoGeometry:
-            raise ModelError(tr('Spatial calculations need a vector layer with a valid CRS.'))
+        if not original.isValid() or source.wkbType() == QgsWkbTypes.Type.NoGeometry:
+            raise ModelError(tr("Spatial calculations need a vector layer with a valid CRS."))
         target = target_crs
         if spherical:
             target = QgsCoordinateReferenceSystem("EPSG:4326")
@@ -60,13 +80,18 @@ class CoordinateReader:
                 if project_crs.isValid() and not project_crs.isGeographic():
                     target = project_crs
         if not target.isValid() or (not spherical and target.isGeographic()):
-            raise ModelError(tr('Planar distance needs a projected CRS. For geographic coordinates choose great-circle distance.'))
+            raise ModelError(
+                tr("Planar distance needs a projected CRS. For geographic coordinates choose great-circle distance.")
+            )
         self.crs = target
         self.transform = QgsCoordinateTransform(original, target, context.transformContext())
         self.surface = surface
         self.spherical = spherical
-        self.factor = (1. if spherical else
-                       QgsUnitTypes.fromUnitToUnitFactor(target.mapUnits(), QgsUnitTypes.DistanceMeters))
+        self.factor = (
+            1.0
+            if spherical
+            else QgsUnitTypes.fromUnitToUnitFactor(target.mapUnits(), QgsUnitTypes.DistanceUnit.DistanceMeters)
+        )
 
     def point(self, feature):
         geometry = QgsGeometry(feature.geometry())
@@ -75,9 +100,9 @@ class CoordinateReader:
         try:
             if geometry.transform(self.transform) != Qgis.GeometryOperationResult.Success:
                 return None
-            if geometry.type() == QgsWkbTypes.PolygonGeometry and self.surface:
+            if geometry.type() == QgsWkbTypes.GeometryType.PolygonGeometry and self.surface:
                 point = geometry.pointOnSurface()
-            elif geometry.type() == QgsWkbTypes.PointGeometry and not geometry.isMultipart():
+            elif geometry.type() == QgsWkbTypes.GeometryType.PointGeometry and not geometry.isMultipart():
                 point = geometry
             else:
                 point = geometry.centroid()
@@ -96,22 +121,28 @@ def read_sample(source, predictors, feedback, y_name="", exposure="", reader=Non
     fields = source.fields()
     for name in [*predictors, y_name, exposure, group_field]:
         if name and fields.indexFromName(name) < 0:
-            raise ModelError(tr('Missing field: {0}').format(name))
+            raise ModelError(tr("Missing field: {0}").format(name))
     features, rows, values, y, offset, coords, groups = [], [], [], [], [], [], []
-    for i, feature in enumerate(source.getFeatures(
-            QgsFeatureRequest(), QgsProcessingFeatureSource.FlagSkipGeometryValidityChecks)):
+    for i, feature in enumerate(
+        source.getFeatures(QgsFeatureRequest(), QgsProcessingFeatureSource.Flag.FlagSkipGeometryValidityChecks)
+    ):
         if i % 256 == 0:
             check(feedback)
         features.append(feature)
         value = [numeric(feature[name]) for name in predictors]
-        dependent = numeric(feature[y_name]) if y_name else 0.
-        exposure_value = numeric(feature[exposure]) if exposure else 1.
-        location = reader.point(feature) if reader else (0., 0.)
+        dependent = numeric(feature[y_name]) if y_name else 0.0
+        exposure_value = numeric(feature[exposure]) if exposure else 1.0
+        location = reader.point(feature) if reader else (0.0, 0.0)
         group = feature[group_field] if group_field else ""
         if exposure and np.isfinite(exposure_value) and exposure_value <= 0:
-            raise ModelError(tr('Exposure must be positive. FID of the first affected feature: {0}.').format(feature.id()))
-        if (not np.isfinite([*value, dependent, exposure_value]).all() or location is None
-                or (group_field and QgsVariantUtils.isNull(group))):
+            raise ModelError(
+                tr("Exposure must be positive. FID of the first affected feature: {0}.").format(feature.id())
+            )
+        if (
+            not np.isfinite([*value, dependent, exposure_value]).all()
+            or location is None
+            or (group_field and QgsVariantUtils.isNull(group))
+        ):
             continue
         rows.append(i)
         values.append(value)
@@ -120,15 +151,22 @@ def read_sample(source, predictors, feedback, y_name="", exposure="", reader=Non
         coords.append(location)
         groups.append(str(group))
     if not rows:
-        raise ModelError(tr('No complete records are left after filtering.'))
-    return Sample(features, np.asarray(rows), np.asarray(values), np.asarray(y),
-                  np.asarray(offset), np.asarray(coords) if reader else None,
-                  np.asarray(groups) if group_field else None, len(features) - len(rows))
+        raise ModelError(tr("No complete records are left after filtering."))
+    return Sample(
+        features,
+        np.asarray(rows),
+        np.asarray(values),
+        np.asarray(y),
+        np.asarray(offset),
+        np.asarray(coords) if reader else None,
+        np.asarray(groups) if group_field else None,
+        len(features) - len(rows),
+    )
 
 
 def contiguity(source, sample, rook, feedback):
-    if QgsWkbTypes.geometryType(source.wkbType()) != QgsWkbTypes.PolygonGeometry:
-        raise ModelError(tr('Rook and queen contiguity need a polygon layer.'))
+    if QgsWkbTypes.geometryType(source.wkbType()) != QgsWkbTypes.GeometryType.PolygonGeometry:
+        raise ModelError(tr("Rook and queen contiguity need a polygon layer."))
     index = QgsSpatialIndex()
     boundaries = []
     for i, row in enumerate(sample.rows):
@@ -136,7 +174,7 @@ def contiguity(source, sample, rook, feedback):
             check(feedback)
         geometry = sample.features[row].geometry()
         if geometry.isEmpty() or not geometry.isGeosValid():
-            raise ModelError(tr('The polygon is empty or invalid (FID {0}).').format(sample.features[row].id()))
+            raise ModelError(tr("The polygon is empty or invalid (FID {0}).").format(sample.features[row].id()))
         synthetic = QgsFeature(i)
         synthetic.setGeometry(geometry)
         index.addFeature(synthetic)
@@ -171,10 +209,19 @@ def named_fields(source, names, preferred_names, limit=None, integers=(), texts=
         number = 2
         while candidate.casefold() in used:
             suffix = f"_{number}"
-            stem = preferred if limit is None else preferred[:limit - len(suffix)]
+            stem = preferred if limit is None else preferred[: limit - len(suffix)]
             candidate = stem + suffix
             number += 1
-        fields.append(QgsField(candidate, QMetaType.QString if name in texts else QMetaType.Int if name in integers else QMetaType.Double))
+        fields.append(
+            QgsField(
+                candidate,
+                (
+                    QMetaType.Type.QString
+                    if name in texts
+                    else QMetaType.Type.Int if name in integers else QMetaType.Type.Double
+                ),
+            )
+        )
         used.add(candidate.casefold())
         mapping[name] = candidate
     return fields, mapping
@@ -199,30 +246,39 @@ def write_features(sink, fields, sample, columns, feedback, integers=(), texts=(
         feature = QgsFeature(fields)
         feature.setGeometry(original.geometry())
         feature.setAttributes(original.attributes() + values)
-        if not sink.addFeature(feature, QgsFeatureSink.FastInsert):
-            raise ModelError(tr('An output row could not be written. Choose a writable GeoPackage output.'))
+        if not sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert):
+            raise ModelError(tr("An output row could not be written. Choose a writable GeoPackage output."))
 
 
 FIELD_LABELS = {
-    "srl_fit": tr('Fitted or predicted value'), "srl_resid": tr("Residual (observed − fitted)"),
-    "srl_hat": tr('Weight of the observation in its own fit (leverage)'),
-    "srl_stdres": tr('Standardised residual'), "srl_cook": tr("Cook's distance"),
-    "srl_class": tr('Predicted class'), "srl_devres": tr("Deviance residual"), "srl_pear": tr("Pearson residual"),
-    "srl_bw_m": tr('Local bandwidth (m)'), "srl_nbr": tr('Number of observations in the local fit'),
-    "srl_cond": tr('Local condition number'), "srl_locfit": tr('Local R² or share of deviance explained'),
-    "srl_cvfit": tr('Cross-validated prediction'), "srl_fold": tr('Cross-validation fold'), "srl_innov": tr('Spatially filtered innovation'),
-    "srl_wy": tr('Spatial lag of the dependent variable'), "srl_condfit": tr('Conditional prediction (observed Wy)'),
-    "srl_correct": tr('Correctly classified (0/1)'),
+    "srl_fit": tr("Fitted or predicted value"),
+    "srl_resid": tr("Residual (observed − fitted)"),
+    "srl_hat": tr("Weight of the observation in its own fit (leverage)"),
+    "srl_stdres": tr("Standardised residual"),
+    "srl_cook": tr("Cook's distance"),
+    "srl_class": tr("Predicted class"),
+    "srl_devres": tr("Deviance residual"),
+    "srl_pear": tr("Pearson residual"),
+    "srl_bw_m": tr("Local bandwidth (m)"),
+    "srl_nbr": tr("Number of observations in the local fit"),
+    "srl_cond": tr("Local condition number"),
+    "srl_locfit": tr("Local R² or share of deviance explained"),
+    "srl_cvfit": tr("Cross-validated prediction"),
+    "srl_fold": tr("Cross-validation fold"),
+    "srl_innov": tr("Spatially filtered innovation"),
+    "srl_wy": tr("Spatial lag of the dependent variable"),
+    "srl_condfit": tr("Conditional prediction (observed Wy)"),
+    "srl_correct": tr("Correctly classified (0/1)"),
 }
 
 LOCAL_FIELDS = {
-    "b": ("coef", tr('Local coefficient')),
+    "b": ("coef", tr("Local coefficient")),
     "se": ("se", tr("Standard error")),
-    "t": ("t", tr('t or z statistic')),
-    "p": ("p", tr('Raw p-value')),
-    "q": ("p_adj", tr('p-value with the selected correction')),
-    "sig": ("sig", tr('Sign of the significant coefficient')),
-    "h": ("bw_m", tr('Local bandwidth (m)')),
+    "t": ("t", tr("t or z statistic")),
+    "p": ("p", tr("Raw p-value")),
+    "q": ("p_adj", tr("p-value with the selected correction")),
+    "sig": ("sig", tr("Sign of the significant coefficient")),
+    "h": ("bw_m", tr("Local bandwidth (m)")),
 }
 
 
@@ -334,8 +390,9 @@ def output_map(name, mapping, columns, aliases, style, coefficient):
             if len(finite):
                 diverging = field != "srl_fit"
                 classes = field == "srl_fit" and "srl_prob00" in columns
-                return MapOutput(name, mapping[field], {mapping[k]: aliases[k] for k in mapping},
-                                 finite, diverging, classes)
+                return MapOutput(
+                    name, mapping[field], {mapping[k]: aliases[k] for k in mapping}, finite, diverging, classes
+                )
     return MapOutput(name, "", {mapping[k]: aliases[k] for k in mapping}, np.array([]), False, False)
 
 
@@ -345,20 +402,21 @@ def apply_output_map(context, destination, presentation, feedback):
     # Use the final Processing context on its owner thread. A Python layer
     # postprocessor created on the worker context loses its override when
     # the worker context is destroyed.
-    layer = QgsProcessingUtils.mapLayerFromString(destination, context, load_on_completion or gpkg,
-                                                  QgsProcessingUtils.LayerHint.Vector)
+    layer = QgsProcessingUtils.mapLayerFromString(
+        destination, context, load_on_completion or gpkg, QgsProcessingUtils.LayerHint.Vector
+    )
     styled = presentation.apply(layer)
     presentation.values = None
     if gpkg and styled:
-        categories = QgsMapLayer.Symbology | QgsMapLayer.Fields
+        categories = QgsMapLayer.StyleCategory.Symbology | QgsMapLayer.StyleCategory.Fields
         if hasattr(layer, "saveStyleToDatabaseV2"):
-            _, error = layer.saveStyleToDatabaseV2("Spatial Statistics Studio", tr('Automatic style'),
-                                                   True, "", categories)
+            _, error = layer.saveStyleToDatabaseV2(
+                "Spatial Statistics Studio", tr("Automatic style"), True, "", categories
+            )
         else:
-            error = layer.saveStyleToDatabase("Spatial Statistics Studio", tr('Automatic style'),
-                                              True, "", categories)
+            error = layer.saveStyleToDatabase("Spatial Statistics Studio", tr("Automatic style"), True, "", categories)
         if error:
-            feedback.pushWarning(tr('The GeoPackage style could not be saved. {0}').format(error))
+            feedback.pushWarning(tr("The GeoPackage style could not be saved. {0}").format(error))
     if load_on_completion:
         details = context.layerToLoadOnCompletionDetails(destination)
         details.name = presentation.name
@@ -378,14 +436,15 @@ def display_value(value):
     return str(value)
 
 
-def make_report(title, result, settings, mapping, aliases, prediction_fields, sections=(), script="",
-                field_tables=()):
+def make_report(title, result, settings, mapping, aliases, prediction_fields, sections=(), script="", field_tables=()):
     def cells(tag, values):
         return "".join(f"<{tag}>{escape(display_value(value))}</{tag}>" for value in values)
 
     def table(title, headers, rows):
-        header = (f'<h2>{escape(title)}</h2><div class="table-wrap"><table>'
-                  f"<thead><tr>{cells('th', headers)}</tr></thead><tbody>")
+        header = (
+            f'<h2>{escape(title)}</h2><div class="table-wrap"><table>'
+            f"<thead><tr>{cells('th', headers)}</tr></thead><tbody>"
+        )
         body = "".join(f"<tr>{cells('td', row)}</tr>" for row in rows)
         return header + body + "</tbody></table></div>"
 
@@ -395,21 +454,27 @@ def make_report(title, result, settings, mapping, aliases, prediction_fields, se
 
     notes = "".join(f"<li>{escape(note)}</li>" for note in result.notes)
     # Results first, then field meanings, then the settings used for the run.
-    blocks = [table(tr('Summary'), [tr('Measure'), tr('Value')], present(result.metrics.items()))]
+    blocks = [table(tr("Summary"), [tr("Measure"), tr("Value")], present(result.metrics.items()))]
     for heading, html in sections:
         blocks.append(f"<h2>{escape(heading)}</h2>{html}")
     for heading, (headers, rows) in result.tables.items():
         blocks.append(table(heading, headers, rows))
     if mapping:
-        blocks.append(table(tr('Fields of the output layer'), [tr('Field'), tr('Meaning')],
-                            [(mapped, aliases[key]) for key, mapped in mapping.items()]))
+        blocks.append(
+            table(
+                tr("Fields of the output layer"),
+                [tr("Field"), tr("Meaning")],
+                [(mapped, aliases[key]) for key, mapped in mapping.items()],
+            )
+        )
     for heading, rows in field_tables:
-        blocks.append(table(heading, [tr('Field'), tr('Meaning')], rows))
+        blocks.append(table(heading, [tr("Field"), tr("Meaning")], rows))
     if prediction_fields:
-        blocks.append(table(tr('Fields of the prediction layer'), [tr('Field'), tr('Meaning')], prediction_fields))
-    blocks.append(table(tr('Settings'), [tr('Setting'), tr('Value')], present(settings.items())))
-    subtitle = " · ".join(str(settings[key]) for key in (tr('Dependent variable'), tr('Run started (local time)'))
-                          if settings.get(key))
+        blocks.append(table(tr("Fields of the prediction layer"), [tr("Field"), tr("Meaning")], prediction_fields))
+    blocks.append(table(tr("Settings"), [tr("Setting"), tr("Value")], present(settings.items())))
+    subtitle = " · ".join(
+        str(settings[key]) for key in (tr("Dependent variable"), tr("Run started (local time)")) if settings.get(key)
+    )
     theme = Path(__file__).with_name("theme.css").read_text(encoding="utf-8")
     notes_html = f"<h2>{escape(tr('Methodological notes'))}</h2><ul>{notes}</ul>" if notes else ""
     script_html = f"<script>{script}</script>" if script else ""
@@ -423,8 +488,7 @@ def make_report(title, result, settings, mapping, aliases, prediction_fields, se
 
 def write_text(path, contents):
     target = Path(path)
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=str(target.parent),
-                                     delete=False) as temporary:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=str(target.parent), delete=False) as temporary:
         temp_path = Path(temporary.name)
         temporary.write(contents)
     try:

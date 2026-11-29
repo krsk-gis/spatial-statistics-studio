@@ -6,9 +6,11 @@
 # GNU General Public License as published by the Free Software Foundation, either version 2 of the
 # License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY.
 
+
 def classFactory(iface):
     # The translator must be in place before any tool or label is created.
     from .i18n import install_translator
+
     install_translator()
     from .plugin import Plugin
 

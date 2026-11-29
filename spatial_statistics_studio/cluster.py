@@ -4,6 +4,7 @@ The routines work on projected coordinates in metres or on longitude/latitude
 with great-circle distances. Coordinates are never standardised, because both
 axes already share the same unit. Only NumPy and SciPy are required.
 """
+
 from dataclasses import dataclass, field
 import sys
 
@@ -18,6 +19,7 @@ except ImportError:  # allows the module to be loaded on its own in tests
 
     def tr(text):
         return text
+
 
 EARTH_RADIUS = 6371008.8
 
@@ -296,9 +298,18 @@ def hdbscan(distance, min_cluster_size, min_samples, allow_single=False, feedbac
     core = core_distances(distance, min_samples)
     edges = mutual_reachability_mst(distance, core, feedback, progress)
     tree, stability, birth, selected, labels = hdbscan_from_mst(edges, n, min_cluster_size, allow_single)
-    return Clustering("hdbscan", labels, membership(tree, labels, selected), glosh(tree), core,
-                      tree=tree, selected=selected, stability=stability, birth=birth,
-                      settings={"min_cluster_size": min_cluster_size, "min_samples": min_samples})
+    return Clustering(
+        "hdbscan",
+        labels,
+        membership(tree, labels, selected),
+        glosh(tree),
+        core,
+        tree=tree,
+        selected=selected,
+        stability=stability,
+        birth=birth,
+        settings={"min_cluster_size": min_cluster_size, "min_samples": min_samples},
+    )
 
 
 def optics_order(distance, min_samples, feedback=None, progress=None):
@@ -385,7 +396,7 @@ def xi_clusters(reachability, predecessor, ordering, xi, min_samples, min_cluste
     for steep_index in np.flatnonzero(steep_up | steep_down):
         if steep_index < index:
             continue
-        mib = max(mib, np.max(plot[index:steep_index + 1]))
+        mib = max(mib, np.max(plot[index : steep_index + 1]))
         if steep_down[steep_index]:
             sdas = _update_sdas(sdas, mib, complement, plot)
             d_end = _extend_region(steep_down, up, steep_index, min_samples)
@@ -426,8 +437,8 @@ def xi_labels(ordering, clusters):
     labels = np.full(len(ordering), -1)
     label = 0
     for start, end in clusters:
-        if not np.any(labels[start:end + 1] != -1):
-            labels[start:end + 1] = label
+        if not np.any(labels[start : end + 1] != -1):
+            labels[start : end + 1] = label
             label += 1
     result = np.empty_like(labels)
     result[ordering] = labels
@@ -452,8 +463,7 @@ def relabel_by_size(labels):
     return np.array([mapping.get(v, -1) for v in labels]), mapping
 
 
-def optics(distance, min_samples, extraction, xi=0.05, eps=0.0, min_cluster_size=None,
-           feedback=None, progress=None):
+def optics(distance, min_samples, extraction, xi=0.05, eps=0.0, min_cluster_size=None, feedback=None, progress=None):
     n = len(distance.points)
     if n < 3:
         raise ModelError(tr("Clustering needs at least 3 points."))
@@ -468,10 +478,17 @@ def optics(distance, min_samples, extraction, xi=0.05, eps=0.0, min_cluster_size
         if eps <= 0:
             eps = suggest_eps(reach)
         labels = dbscan_labels(ordering, reach, core, eps)
-    settings = {"min_samples": min_samples, "min_cluster_size": min_cluster_size,
-                "extraction": extraction, "xi": xi, "eps": eps, "intervals": [tuple(map(int, c)) for c in intervals]}
-    return Clustering("optics", labels, core=core, ordering=ordering, reachability=reach,
-                      predecessor=predecessor, settings=settings)
+    settings = {
+        "min_samples": min_samples,
+        "min_cluster_size": min_cluster_size,
+        "extraction": extraction,
+        "xi": xi,
+        "eps": eps,
+        "intervals": [tuple(map(int, c)) for c in intervals],
+    }
+    return Clustering(
+        "optics", labels, core=core, ordering=ordering, reachability=reach, predecessor=predecessor, settings=settings
+    )
 
 
 def suggest_eps(reachability):
@@ -552,9 +569,12 @@ def cluster_summary(coords, labels, spherical, probabilities=None, outlier=None,
                 area = 0.0
         centre_xy = coords[mask].mean(axis=0)
         row = {
-            "cluster": cluster, "count": count, "share": 100 * count / n,
-            "centre_x": float(centre_xy[0]), "centre_y": float(centre_xy[1]),
-            "std_distance": float(np.sqrt(np.mean(radial ** 2))) if cluster >= 0 else np.nan,
+            "cluster": cluster,
+            "count": count,
+            "share": 100 * count / n,
+            "centre_x": float(centre_xy[0]),
+            "centre_y": float(centre_xy[1]),
+            "std_distance": float(np.sqrt(np.mean(radial**2))) if cluster >= 0 else np.nan,
             "max_distance": float(radial.max()) if cluster >= 0 else np.nan,
             "hull_km2": area / 1e6 if np.isfinite(area) else np.nan,
             "density": count / (area / 1e6) if np.isfinite(area) and area > 0 else np.nan,
@@ -565,11 +585,18 @@ def cluster_summary(coords, labels, spherical, probabilities=None, outlier=None,
             for j, name in enumerate(value_names):
                 column = values[mask, j]
                 column = column[np.isfinite(column)]
-                row[name] = ({"mean": column.mean(), "median": np.median(column), "std": column.std(ddof=1)
-                              if len(column) > 1 else np.nan, "min": column.min(), "max": column.max(),
-                              "valid": len(column)} if len(column) else
-                             {"mean": np.nan, "median": np.nan, "std": np.nan, "min": np.nan, "max": np.nan,
-                              "valid": 0})
+                row[name] = (
+                    {
+                        "mean": column.mean(),
+                        "median": np.median(column),
+                        "std": column.std(ddof=1) if len(column) > 1 else np.nan,
+                        "min": column.min(),
+                        "max": column.max(),
+                        "valid": len(column),
+                    }
+                    if len(column)
+                    else {"mean": np.nan, "median": np.nan, "std": np.nan, "min": np.nan, "max": np.nan, "valid": 0}
+                )
         rows.append(row)
     return rows
 
@@ -596,13 +623,18 @@ def tree_plot_data(result):
             else:
                 compact.append((lam_value, w))
         kids = [int(c) for c in tree.child[rows] if c >= tree.n]
-        nodes[int(node)] = {"id": int(node), "children": kids, "steps": compact,
-                            "size": int(tree.size[rows].sum()),
-                            "stability": float(result.stability.get(node, 0.0)),
-                            "birth": float(result.birth.get(node, 0.0))}
+        nodes[int(node)] = {
+            "id": int(node),
+            "children": kids,
+            "steps": compact,
+            "size": int(tree.size[rows].sum()),
+            "stability": float(result.stability.get(node, 0.0)),
+            "birth": float(result.birth.get(node, 0.0)),
+        }
     label_of = {node: i for i, node in enumerate(result.selected)}
     for node, data in nodes.items():
         data["label"] = label_of.get(node, -1)
+
     def place(node, left):
         """Give every node an interval as wide as its size, children centred inside it."""
         data = nodes[node]
@@ -622,4 +654,3 @@ def tree_plot_data(result):
         sys.setrecursionlimit(old)
     total = nodes[tree.root]["size"]
     return {"nodes": list(nodes.values()), "root": int(tree.root), "width": float(total), "top": top}
-

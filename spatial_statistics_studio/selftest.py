@@ -11,6 +11,7 @@ Usage inside QGIS: Processing Toolbox ▸ Spatial Statistics Studio ▸ Diagnost
 or from the Python console:  from spatial_statistics_studio.selftest import run; run()
 Maintainers regenerate the reference file with run(record=True) after a deliberate change.
 """
+
 import json
 import math
 import platform
@@ -20,14 +21,23 @@ from html import escape
 from pathlib import Path
 
 import numpy as np
-from qgis.core import (Qgis, QgsApplication, QgsProcessingContext, QgsProcessingFeedback,
-                       QgsProject, QgsRasterLayer, QgsVectorLayer)
+from qgis.core import (
+    Qgis,
+    QgsApplication,
+    QgsProcessingContext,
+    QgsProcessingFeedback,
+    QgsProject,
+    QgsRasterLayer,
+    QgsVectorLayer,
+)
 
 try:
     from .i18n import tr
 except ImportError:
+
     def tr(text):
         return text
+
 
 HERE = Path(__file__).resolve().parent
 EXPECTED = HERE / "selftest_expected.json"
@@ -44,8 +54,12 @@ CASES = [
     ("glr_poisson", "glr", dict(INPUT=GRID, Y="forro_napok", X=X, FAMILY=2, EXPOSURE="megfigyelt_napok"), True),
     ("glr_logistic", "glr", dict(INPUT=GRID, Y="meleg_ej", X=X, FAMILY=1), True),
     ("gwr_golden", "gwr", dict(INPUT=GRID, Y="felszini_hom", X=X), True),
-    ("gwpr_manual", "gwr", dict(INPUT=GRID, Y="forro_napok", X=X, FAMILY=2, EXPOSURE="megfigyelt_napok",
-                               SEARCH=2, BANDWIDTH=100), True),
+    (
+        "gwpr_manual",
+        "gwr",
+        dict(INPUT=GRID, Y="forro_napok", X=X, FAMILY=2, EXPOSURE="megfigyelt_napok", SEARCH=2, BANDWIDTH=100),
+        True,
+    ),
     ("mgwr_manual", "mgwr", dict(INPUT=GRID, Y="felszini_hom", X=X, SEARCH=2, MANUAL_TERMS="150 65 170"), True),
     ("sar", "spatial", dict(INPUT=GRID, Y="felszini_hom", X=X), True),
     ("sem", "spatial", dict(INPUT=GRID, Y="felszini_hom", X=X, SPATIAL_MODEL=1), True),
@@ -74,16 +88,23 @@ def environment():
             module = __import__(name)
             return getattr(module, "__version__", "?")
         except Exception:
-            return tr('not installed')
+            return tr("not installed")
+
     meta = {}
     for line in (HERE / "metadata.txt").read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.startswith(" "):
             key, value = line.split("=", 1)
             meta.setdefault(key.strip(), value.strip())
-    return [(tr('Plugin version'), meta.get("version", "?")), ("QGIS", Qgis.version()),
-            ("Python", platform.python_version()), (tr('Operating system'), platform.platform()),
-            ("NumPy", version("numpy")), ("SciPy", version("scipy")),
-            ("scikit-learn " + tr('(optional)'), version("sklearn")), ("XGBoost " + tr('(optional)'), version("xgboost"))]
+    return [
+        (tr("Plugin version"), meta.get("version", "?")),
+        ("QGIS", Qgis.version()),
+        ("Python", platform.python_version()),
+        (tr("Operating system"), platform.platform()),
+        ("NumPy", version("numpy")),
+        ("SciPy", version("scipy")),
+        ("scikit-learn " + tr("(optional)"), version("sklearn")),
+        ("XGBoost " + tr("(optional)"), version("xgboost")),
+    ]
 
 
 def fingerprint(path):
@@ -124,6 +145,7 @@ def close(a, b):
 
 def run_cases(feedback=None, record=False, only=None):
     import processing
+
     expected = {} if record or not EXPECTED.exists() else json.loads(EXPECTED.read_text(encoding="utf-8"))
     folder = Path(tempfile.mkdtemp(prefix="sss_selftest_"))
     rows, recorded = [], {}
@@ -133,12 +155,14 @@ def run_cases(feedback=None, record=False, only=None):
             if feedback.isCanceled():
                 break
             feedback.setProgress(100 * number / len(cases))
-            feedback.pushInfo(tr('Testing {0}…').format(name))
+            feedback.pushInfo(tr("Testing {0}…").format(name))
         params = dict(params)
         params.setdefault("OUTPUT", str(folder / (name + (".tif" if alg == "advanced_kde" else ".gpkg"))))
         params["REPORT"] = str(folder / (name + ".html"))
         if alg == "multiscale_grid":
-            params["POLYGON"] = processing.run("native:extenttolayer", {"INPUT": WINDOW, "OUTPUT": "TEMPORARY_OUTPUT"})["OUTPUT"]
+            params["POLYGON"] = processing.run("native:extenttolayer", {"INPUT": WINDOW, "OUTPUT": "TEMPORARY_OUTPUT"})[
+                "OUTPUT"
+            ]
             params["SUMMARY"] = str(folder / (name + "_s.csv"))
             params["OVERLAP"] = str(folder / (name + "_o.csv"))
         context = QgsProcessingContext()
@@ -149,7 +173,7 @@ def run_cases(feedback=None, record=False, only=None):
                 try:
                     import sklearn  # noqa: F401
                 except ImportError:
-                    rows.append((name, "skip", tr('scikit-learn is not installed'), 0.))
+                    rows.append((name, "skip", tr("scikit-learn is not installed"), 0.0))
                     continue
             result = processing.run("sslab:" + alg, params, context=context, feedback=QgsProcessingFeedback())
         except Exception as ex:
@@ -157,20 +181,27 @@ def run_cases(feedback=None, record=False, only=None):
             continue
         seconds = time.time() - started
         if not compare:
-            rows.append((name, "ok", tr('Runs without error (output not compared)'), seconds))
+            rows.append((name, "ok", tr("Runs without error (output not compared)"), seconds))
             continue
         values = fingerprint(result.get("OUTPUT"))
         recorded[name] = values
         reference = expected.get(name)
         if record or reference is None:
-            rows.append((name, "ok" if record else "skip", tr('Reference values recorded') if record else tr('No reference values'), seconds))
+            rows.append(
+                (
+                    name,
+                    "ok" if record else "skip",
+                    tr("Reference values recorded") if record else tr("No reference values"),
+                    seconds,
+                )
+            )
             continue
         bad = [key for key, value in reference.items() if key not in values or not close(values[key], value)]
         if bad:
             detail = "; ".join(f"{key}: {values.get(key, '—')} ≠ {reference[key]}" for key in bad[:4])
-            rows.append((name, "fail", tr('Differs from the reference') + ": " + detail, seconds))
+            rows.append((name, "fail", tr("Differs from the reference") + ": " + detail, seconds))
         else:
-            rows.append((name, "ok", tr('{0} values match the reference').format(len(reference)), seconds))
+            rows.append((name, "ok", tr("{0} values match the reference").format(len(reference)), seconds))
     if record:
         EXPECTED.write_text(json.dumps(recorded, indent=1, sort_keys=True), encoding="utf-8")
     return rows
@@ -193,14 +224,20 @@ def tracker_link():
 
 
 def report(rows, path):
-    labels = {"ok": tr('Passed'), "fail": tr('Test failed'), "skip": tr('Skipped')}
+    labels = {"ok": tr("Passed"), "fail": tr("Test failed"), "skip": tr("Skipped")}
     colours = {"ok": "#087b5c", "fail": "#b2182b", "skip": "#8a8a8a"}
     env = "".join(f"<tr><td>{escape(k)}</td><td>{escape(str(v))}</td></tr>" for k, v in environment())
     body = "".join(
         f"<tr><td>{escape(title(n))}</td><td style='color:{colours[s]};font-weight:600'>{labels[s]}</td>"
-        f"<td>{escape(d)}</td><td>{t:.1f}</td></tr>" for n, s, d, t in rows)
+        f"<td>{escape(d)}</td><td>{t:.1f}</td></tr>"
+        for n, s, d, t in rows
+    )
     failed = sum(r[1] == "fail" for r in rows)
-    verdict = tr('Every test passed.') if not failed else tr('{0} test(s) failed. Send this report to the maintainer.').format(failed)
+    verdict = (
+        tr("Every test passed.")
+        if not failed
+        else tr("{0} test(s) failed. Send this report to the maintainer.").format(failed)
+    )
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{escape(tr('Self-test'))}</title>
 <style>body{{font-family:system-ui,sans-serif;margin:32px;color:#16323a}}table{{border-collapse:collapse;width:100%;margin:12px 0 28px}}
 td,th{{border:1px solid #cfe3dc;padding:6px 10px;text-align:left;font-size:14px}}th{{background:#16323a;color:#fff}}</style></head><body>

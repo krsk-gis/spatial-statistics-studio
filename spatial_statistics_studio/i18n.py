@@ -4,6 +4,7 @@ English is the source language. Translations live in translations/*.qm and are
 installed by install_translator() when the plugin is loaded, before any tool
 is created, so every tr() call already returns the translated text.
 """
+
 from pathlib import Path
 
 CONTEXT = "SpatialStatisticsStudio"
@@ -14,6 +15,7 @@ try:
 
     def tr(text):
         return QCoreApplication.translate(CONTEXT, text)
+
 except ImportError:  # pragma: no cover - used when the numerical modules run without Qt
     QCoreApplication = None
 
@@ -27,6 +29,7 @@ def locale_code():
         return "en"
     try:
         from qgis.core import QgsApplication
+
         code = QgsApplication.locale()
     except (ImportError, AttributeError):
         code = ""

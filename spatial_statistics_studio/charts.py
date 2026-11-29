@@ -3,6 +3,7 @@
 The reports must open offline and stay a single file, so the charts are drawn
 with SVG and canvas from JSON embedded in the page, without external libraries.
 """
+
 from html import escape
 import json
 
@@ -11,8 +12,20 @@ import numpy as np
 from .i18n import tr
 
 # Qualitative palette shared by the map and the charts (cluster 1 uses the first colour).
-PALETTE = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948",
-           "#b07aa1", "#ff9da7", "#9c755f", "#86bcb6", "#d37295", "#a0cbe8"]
+PALETTE = [
+    "#4e79a7",
+    "#f28e2b",
+    "#e15759",
+    "#76b7b2",
+    "#59a14f",
+    "#edc948",
+    "#b07aa1",
+    "#ff9da7",
+    "#9c755f",
+    "#86bcb6",
+    "#d37295",
+    "#a0cbe8",
+]
 NOISE = "#9a9a9a"
 
 
@@ -32,6 +45,7 @@ def _json(data):
         if isinstance(value, np.integer):
             return int(value)
         return value
+
     return json.dumps(clean(data), ensure_ascii=False).replace("</", "<\\/")
 
 
@@ -43,14 +57,20 @@ def condensed_tree(tree_data, output_numbers, distance_unit="m"):
         node["color"] = cluster_color(number) if number > 0 else None
     labels = {
         "distance": tr("Distance (log scale)"),
-        "cluster": tr("Cluster {0}"), "selected": tr("selected"), "candidate": tr("not selected"),
-        "size": tr("points at birth"), "stability": tr("stability"), "birth": tr("appears below distance"),
+        "cluster": tr("Cluster {0}"),
+        "selected": tr("selected"),
+        "candidate": tr("not selected"),
+        "size": tr("points at birth"),
+        "stability": tr("stability"),
+        "birth": tr("appears below distance"),
         "root": tr("all points"),
     }
     data = _json({"tree": tree_data, "labels": labels})
-    html = ('<div class="chart" id="tree-chart"><div class="chart-tip"></div>'
-            '<svg viewBox="0 0 960 520" role="img"></svg>'
-            f'<p class="chart-note">{escape(tr("Each bar is a candidate cluster. Moving down, the distance threshold shrinks: the bar narrows as points drop out and splits where a cluster falls apart. Its width is the number of points still in it. Coloured bars are the selected clusters, in the colours of the map. Grey bars were not selected because their parent or their children formed more stable clusters."))}</p></div>')
+    html = (
+        '<div class="chart" id="tree-chart"><div class="chart-tip"></div>'
+        '<svg viewBox="0 0 960 520" role="img"></svg>'
+        f'<p class="chart-note">{escape(tr("Each bar is a candidate cluster. Moving down, the distance threshold shrinks: the bar narrows as points drop out and splits where a cluster falls apart. Its width is the number of points still in it. Coloured bars are the selected clusters, in the colours of the map. Grey bars were not selected because their parent or their children formed more stable clusters."))}</p></div>'
+    )
     script = f"""
 (function() {{
   const D = {data}, T = D.tree, L = D.labels;
@@ -124,28 +144,41 @@ def reachability(ordering, reach, core, labels, output_numbers, feature_ids, eps
     brackets = []
     for start, end in intervals:
         level = sum(1 for a, b in intervals if a <= start and end <= b and (a, b) != (start, end))
-        inside = set(ordered_numbers[start:end + 1])
+        inside = set(ordered_numbers[start : end + 1])
         brackets.append([int(start), int(end), level, inside.pop() if len(inside) == 1 and 0 not in inside else 0])
     data = {
         "reach": [float(v) if np.isfinite(v) else None for v in np.asarray(reach)[order]],
         "core": [float(v) if np.isfinite(v) else None for v in np.asarray(core)[order]],
         "number": [int(output_numbers.get(int(v), 0)) if v >= 0 else 0 for v in np.asarray(labels)[order]],
         "fid": [int(feature_ids[i]) for i in order],
-        "palette": PALETTE, "noise": NOISE, "eps": eps, "brackets": brackets,
+        "palette": PALETTE,
+        "noise": NOISE,
+        "eps": eps,
+        "brackets": brackets,
         "labels": {
-            "position": tr("position"), "fid": "FID", "reach": tr("reachability ({0})").format(distance_unit),
-            "core": tr("core distance ({0})").format(distance_unit), "cluster": tr("cluster"), "noise": tr("noise"),
-            "cut": tr("Cut at {0} m: {1} clusters, {2}% noise"), "extracted": tr("Clusters of the run"),
-            "reset": tr("Back to the clusters of the run"), "axis": tr("Reachability distance ({0})").format(distance_unit),
-            "order": tr("OPTICS order"), "infinite": tr("not reachable (start of a new region)"),
-            "bracket": tr("Xi cluster {0}"), "outer": tr("enclosing Xi cluster, its own points count as noise"),
+            "position": tr("position"),
+            "fid": "FID",
+            "reach": tr("reachability ({0})").format(distance_unit),
+            "core": tr("core distance ({0})").format(distance_unit),
+            "cluster": tr("cluster"),
+            "noise": tr("noise"),
+            "cut": tr("Cut at {0} m: {1} clusters, {2}% noise"),
+            "extracted": tr("Clusters of the run"),
+            "reset": tr("Back to the clusters of the run"),
+            "axis": tr("Reachability distance ({0})").format(distance_unit),
+            "order": tr("OPTICS order"),
+            "infinite": tr("not reachable (start of a new region)"),
+            "bracket": tr("Xi cluster {0}"),
+            "outer": tr("enclosing Xi cluster, its own points count as noise"),
         },
     }
-    html = ('<div class="chart" id="reach-chart"><div class="chart-tip"></div>'
-            '<div class="chart-bar"><span class="status"></span><button type="button" class="reset">'
-            f'{escape(tr("Back to the clusters of the run"))}</button></div>'
-            '<canvas width="1920" height="760"></canvas>'
-            f'<p class="chart-note">{escape(tr("Points are shown in OPTICS order. Valleys are dense regions, peaks separate them. Drag the horizontal line to see which clusters a DBSCAN-like cut at that distance would give. Scroll to zoom along the order, double-click to show all points."))}{" " + escape(tr("Bars under the plot mark the Xi clusters. Coloured bars are numbered clusters, dashed grey bars are enclosing clusters. Points under a grey bar but under no coloured bar count as noise.")) if len(intervals) else ""}</p></div>')
+    html = (
+        '<div class="chart" id="reach-chart"><div class="chart-tip"></div>'
+        '<div class="chart-bar"><span class="status"></span><button type="button" class="reset">'
+        f'{escape(tr("Back to the clusters of the run"))}</button></div>'
+        '<canvas width="1920" height="760"></canvas>'
+        f'<p class="chart-note">{escape(tr("Points are shown in OPTICS order. Valleys are dense regions, peaks separate them. Drag the horizontal line to see which clusters a DBSCAN-like cut at that distance would give. Scroll to zoom along the order, double-click to show all points."))}{" " + escape(tr("Bars under the plot mark the Xi clusters. Coloured bars are numbered clusters, dashed grey bars are enclosing clusters. Points under a grey bar but under no coloured bar count as noise.")) if len(intervals) else ""}</p></div>'
+    )
     script = f"""
 (function() {{
   const D = {_json(data)}, L = D.labels, n = D.reach.length;
@@ -264,14 +297,25 @@ def heatmaps(tables, row_title, column_title, row_values, column_values, referen
                 else:
                     cells.append("<td>–</td>")
             rows.append("<tr>" + "".join(cells) + "</tr>")
-        head = (f"<tr><th>{escape(row_title)} \\ {escape(column_title)}</th>"
-                + "".join(f"<th>{escape(str(c))}</th>" for c in column_values) + "</tr>")
+        head = (
+            f"<tr><th>{escape(row_title)} \\ {escape(column_title)}</th>"
+            + "".join(f"<th>{escape(str(c))}</th>" for c in column_values)
+            + "</tr>"
+        )
         tabs.append(f'<button type="button" data-k="{k}" class="{"on" if k == 0 else ""}">{escape(title)}</button>')
-        panels.append(f'<div class="table-wrap heat-panel" data-k="{k}" style="display:{"block" if k == 0 else "none"}">'
-                      f'<table class="heat"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>')
-    note = escape(tr("★ marks the reference setting. Darker cells mean higher values, except for the noise share, where darker means less noise."))
-    html = (f'<div class="chart" id="heat-chart"><div class="chart-bar">{"".join(tabs)}</div>{"".join(panels)}'
-            f'<p class="chart-note">{note}</p></div>')
+        panels.append(
+            f'<div class="table-wrap heat-panel" data-k="{k}" style="display:{"block" if k == 0 else "none"}">'
+            f'<table class="heat"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
+        )
+    note = escape(
+        tr(
+            "★ marks the reference setting. Darker cells mean higher values, except for the noise share, where darker means less noise."
+        )
+    )
+    html = (
+        f'<div class="chart" id="heat-chart"><div class="chart-bar">{"".join(tabs)}</div>{"".join(panels)}'
+        f'<p class="chart-note">{note}</p></div>'
+    )
     script = """
 (function() {
   const box = document.getElementById('heat-chart');

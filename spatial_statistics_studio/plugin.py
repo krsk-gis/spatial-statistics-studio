@@ -1,10 +1,11 @@
 """Register Processing tools and their shortcuts in QGIS."""
+
 from pathlib import Path
 
 from qgis.PyQt.QtCore import QUrl, Qt
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import QAction, QMenu, QMessageBox, QToolButton
-from qgis.core import Qgis, QgsApplication
+from qgis.core import Qgis, QgsApplication, QgsMessageLog
 
 from .i18n import guide_path, tr
 from . import icons
@@ -20,10 +21,16 @@ GROUPS = [
     ("diagnostics", ["self_test"]),
 ]
 SAMPLES = [
-    ("varosi_mikroklima.gpkg", tr("Open sample layer (urban microclimate)"),
-     tr("Urban microclimate · synthetic 500 m grid")),
-    ("kozlekedesi_balesetek.gpkg", tr("Open sample layer (traffic accidents)"),
-     tr("Traffic accidents · synthetic points")),
+    (
+        "varosi_mikroklima.gpkg",
+        tr("Open sample layer (urban microclimate)"),
+        tr("Urban microclimate · synthetic 500 m grid"),
+    ),
+    (
+        "kozlekedesi_balesetek.gpkg",
+        tr("Open sample layer (traffic accidents)"),
+        tr("Traffic accidents · synthetic points"),
+    ),
 ]
 
 
@@ -44,11 +51,13 @@ class Plugin:
         try:
             from .processing_provider import Provider
         except ImportError as ex:
-            message = tr("Spatial Statistics Studio needs NumPy and SciPy in the QGIS Python environment. "
-                         "Loading error: {0}").format(ex)
+            message = tr(
+                "Spatial Statistics Studio needs NumPy and SciPy in the QGIS Python environment. " "Loading error: {0}"
+            ).format(ex)
             self.iface.messageBar().pushWarning(TITLE, message)
-            self.add_action(tr("Loading information"),
-                            lambda: QMessageBox.information(self.iface.mainWindow(), TITLE, message))
+            self.add_action(
+                tr("Loading information"), lambda: QMessageBox.information(self.iface.mainWindow(), TITLE, message)
+            )
             self.add_toolbar_menu()
             return
         self.provider = Provider()
@@ -88,9 +97,9 @@ class Plugin:
         button.setAccessibleName(TITLE)
         if self.studio_action is not None:
             button.setDefaultAction(self.studio_action)
-            button.setPopupMode(QToolButton.MenuButtonPopup)
+            button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         else:
-            button.setPopupMode(QToolButton.InstantPopup)
+            button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(button)
         menu.addActions(self.actions)
         button.setMenu(menu)
@@ -104,7 +113,8 @@ class Plugin:
             self.iface.messageBar().pushWarning(TITLE, tr("The sample layer cannot be opened."))
             return
         self.iface.messageBar().pushInfo(
-            TITLE, tr("Sample layer loaded. The Try it section of the user guide lists settings to try."))
+            TITLE, tr("Sample layer loaded. The Try it section of the user guide lists settings to try.")
+        )
 
     def open_guide(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(guide_path())))
@@ -127,8 +137,9 @@ class Plugin:
     def ensure_studio(self):
         if self.studio is None:
             from .studio import Studio
+
             self.studio = Studio(self)
-            self.iface.addDockWidget(Qt.RightDockWidgetArea, self.studio)
+            self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.studio)
             self.studio.hide()
         return self.studio
 
@@ -146,8 +157,8 @@ class Plugin:
         studio = self.ensure_studio()
         try:
             studio.remember_tool(identifier)
-        except Exception:
-            pass
+        except Exception as ex:  # the Recent list is a convenience, it must never block opening a tool
+            QgsMessageLog.logMessage(f"Recent list not updated: {ex}", TITLE, Qgis.MessageLevel.Warning)
         params = studio.input_parameters(identifier) if prefill else {}
         results = execAlgorithmDialog(identifier, params)
         if results:
@@ -167,14 +178,17 @@ class Plugin:
             return
         try:
             from qgis.PyQt.QtWidgets import QPushButton
+
             bar = self.iface.messageBar()
-            item = bar.createMessage(TITLE, tr("The run has finished. The HTML report contains the charts and the explanations."))
+            item = bar.createMessage(
+                TITLE, tr("The run has finished. The HTML report contains the charts and the explanations.")
+            )
             button = QPushButton(tr("Open report"), item)
             button.clicked.connect(lambda _=False, p=str(path): QDesktopServices.openUrl(QUrl.fromLocalFile(p)))
             item.layout().addWidget(button)
             bar.pushWidget(item, Qgis.MessageLevel.Success, 15)
-        except Exception:
-            pass
+        except Exception as ex:  # the report stays available in the Studio history and the Results Viewer
+            QgsMessageLog.logMessage(f"Report button not shown: {ex}", TITLE, Qgis.MessageLevel.Warning)
 
     def unload(self):
         if self.studio is not None:
