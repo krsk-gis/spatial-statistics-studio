@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "spatial_statistics_studio"
 SKIP_DIRS = {"__pycache__", ".pytest_cache"}
-SKIP_SUFFIXES = {".pyc", ".pyo", ".ts"}  # the compiled .qm translations are shipped, the .ts sources are not needed
+SKIP_SUFFIXES = {".pyc", ".pyo"}
 
 meta = configparser.ConfigParser(interpolation=None)
 meta.read(PLUGIN / "metadata.txt", encoding="utf-8")
