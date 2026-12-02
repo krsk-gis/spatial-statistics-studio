@@ -12,7 +12,7 @@
   <img src="icon.png" alt="">
   <div>
     <h1>Spatial Statistics Studio</h1>
-    <p>User and methods guide · QGIS 3.40 or later 3.x · 2.3.7</p>
+    <p>User and methods guide · QGIS 3.40 or later, QGIS 4 · 2.3.8</p>
   </div>
 </header>
 <nav aria-label="Contents">
@@ -33,7 +33,7 @@
 
 <h2 id="start">Installation and start</h2>
 <ol>
-  <li>In QGIS open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong> and choose <code>Spatial_Statistics_Studio_v2.3.7.zip</code>.</li>
+  <li>In QGIS open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong> and choose <code>Spatial_Statistics_Studio_v2.3.8.zip</code>.</li>
   <li>If an earlier version is installed under the name Spatial Statistics Lab or Spatial Regression Lab, uninstall it first. Spatial Statistics Studio installs under a new identifier and replaces both.</li>
   <li>The tools are available from the Spatial Statistics Studio toolbar button, from <strong>Plugins → Spatial Statistics Studio</strong> and from <strong>Processing → Toolbox → Spatial Statistics Studio</strong>. Menu and toolbox have five groups: <strong>Regression</strong>, <strong>Clustering</strong>, <strong>Point pattern analysis</strong>, <strong>Spatial autocorrelation</strong> and <strong>Multiscale analysis</strong>.</li>
   <li>Less frequently needed settings are in the collapsed <strong>Advanced Parameters</strong> group of each tool. To keep the results, save the layer to a GeoPackage and the report to an HTML file.</li>
@@ -292,7 +292,7 @@
 <h2 id="self-test">Self-test</h2>
 <p><strong>Diagnostics → Self-test</strong> runs every tool on the bundled sample data and compares the results with stored reference values. Run it after installing or updating QGIS, its Python libraries or the plugin. It takes a few seconds.</p>
 <ul><li>The reference values were produced by this version and checked against statsmodels, mgwr, PySAL (spreg, esda, pointpats), scikit-learn and hdbscan.</li>
-<li>Deterministic outputs (coefficients, local statistics, cluster labels, densities) are compared to a relative tolerance of 10⁻⁶. Outputs that depend on random permutations or on optional libraries are only run, because their random streams may change between library versions.</li>
+<li>Deterministic outputs (coefficients, local statistics, cluster labels, densities) are compared to a relative tolerance of 10⁻⁶. Outputs that depend on random permutations or on optional libraries are only run, because their random streams may change between library versions. HDBSCAN is compared with minimum samples 2: with the default settings many mutual reachability distances are equal, and their order, so the labels near a split, follows the sorting routine of NumPy on the given processor, exactly as in scikit-learn and hdbscan.</li>
 <li>The HTML report lists the plugin, QGIS, Python, NumPy, SciPy, scikit-learn and XGBoost versions. If a row says Test failed, send the report to the maintainer.</li>
 <li>From the Python console the same test runs with <code>from spatial_statistics_studio.selftest import run; run()</code>.</li></ul>
 

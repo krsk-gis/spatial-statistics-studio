@@ -2,9 +2,9 @@
 name=Spatial Statistics Studio
 description=Spatial regression, density-based clustering, point pattern analysis, spatial autocorrelation and multiscale grid analysis in the QGIS Processing Toolbox.
 about=Studio: searchable tool catalog, favorites, project run history, report summary, output links, run comparison and report archiving. Regression: GLR (OLS, logistic, Poisson, NB2), GWR, GWPR, logistic GWR, MGWR, spatial autoregression (SAR, SEM, SAC), exploratory regression, Random Forest and XGBoost. Clustering: HDBSCAN and OPTICS on coordinates without standardisation, with automatic styling, membership strength, condensed tree and interactive reachability plot in the HTML report, per-cluster statistics, cluster hulls and parameter sensitivity analysis. Point patterns: nearest neighbour, standard deviational ellipse, Ripley K/L with rectangular or polygon CSR simulations and fixed/adaptive Gaussian KDE. Autocorrelation: global Moran I, Geary C, local Moran I, Getis-Ord Gi*, spatial weights diagnostics and CSV export. Multiscale grid analysis (MAUP): point counts and density, several sizes of square or hexagonal grids and four origin shifts, Moran I, Geary C, Gi*, optional LISA, area-based hotspot overlap and CSV/HTML reports. Built-in self-test against reference values (checked against statsmodels, mgwr, PySAL, scikit-learn and hdbscan). Numerical core uses NumPy and SciPy, which ship with QGIS. Random Forest needs scikit-learn and XGBoost needs the xgboost package, both optional. English and Hungarian interface, reports and methods guide.
-version=2.3.7
+version=2.3.8
 qgisMinimumVersion=3.40
-qgisMaximumVersion=3.99
+qgisMaximumVersion=4.99
 author=Olivér Kriska
 email=gis@krsk.hu
 homepage=https://github.com/krsk-gis/spatial-statistics-studio
@@ -16,7 +16,11 @@ experimental=True
 deprecated=False
 icon=icon.png
 tags=regression,gwr,mgwr,spatial regression,clustering,hdbscan,optics,density,kde,point pattern,spatial autocorrelation,moran,lisa,hotspot,maup,hexagon,processing,statistics
-changelog=2.3.7
+changelog=2.3.8
+    - QGIS 4 support: qgisMaximumVersion raised to 4.99, one ZIP for QGIS 3.40 or later and QGIS 4.x
+    - Tested in QGIS 3.40, 3.44 and 4.4 (Qt 6.10): menus, icons, toolbar, Studio panel, every tool dialog, every tool and the self-test. The official PyQGIS 4 checker reports nothing
+    - Self-test: HDBSCAN is compared with a tie-free setting, because with the default settings equal distances are ordered by the NumPy sort of the computer (scikit-learn behaves the same way). The clustering itself is unchanged
+    2.3.7
     - Qt6 / QGIS 4 compatibility: fully scoped enums everywhere
     - Code quality: Bandit and Flake8 findings fixed, Black formatting, failures logged instead of ignored
     2.3.6

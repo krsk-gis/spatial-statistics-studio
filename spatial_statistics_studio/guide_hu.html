@@ -12,7 +12,7 @@
   <img src="icon.png" alt="">
   <div>
     <h1>Spatial Statistics Studio</h1>
-    <p>Használati és módszertani útmutató · QGIS 3.40 vagy újabb 3.x · 2.3.7</p>
+    <p>Használati és módszertani útmutató · QGIS 3.40 vagy újabb, QGIS 4 · 2.3.8</p>
   </div>
 </header>
 <nav aria-label="Tartalom">
@@ -33,7 +33,7 @@
 
 <h2 id="start">Telepítés és indítás</h2>
 <ol>
-  <li>A QGIS-ben válaszd a <strong>Bővítmények → Bővítmények kezelése és telepítése → Telepítés ZIP-fájlból</strong> lapot, és nyisd meg a <code>Spatial_Statistics_Studio_v2.3.7.zip</code> fájlt.</li>
+  <li>A QGIS-ben válaszd a <strong>Bővítmények → Bővítmények kezelése és telepítése → Telepítés ZIP-fájlból</strong> lapot, és nyisd meg a <code>Spatial_Statistics_Studio_v2.3.8.zip</code> fájlt.</li>
   <li>Ha korábbi változat van telepítve Spatial Statistics Lab vagy Spatial Regression Lab néven, előbb azt távolítsd el. A Spatial Statistics Studio új azonosítóval települ, és mindkettőt kiváltja.</li>
   <li>Az eszközök a Spatial Statistics Studio ikonjáról, a <strong>Bővítmények → Spatial Statistics Studio</strong> menüből és a <strong>Feldolgozás → Eszköztár → Spatial Statistics Studio</strong> csoportból érhetők el. A menüben és az eszköztárban öt csoport van: <strong>Regresszió</strong>, <strong>Klaszterezés</strong>, <strong>Pontmintázat-elemzés</strong>, <strong>Térbeli autokorreláció</strong> és <strong>Többléptékű elemzés</strong>.</li>
   <li>A ritkábban szükséges beállításokat az eszközablak összecsukott <strong>Speciális beállítások</strong> csoportjában találod. A réteg és a jelentés tartós mentéséhez adj meg egy GeoPackage-fájlt, illetve egy HTML-fájlt.</li>
@@ -295,7 +295,7 @@
 <h2 id="self-test">Önellenőrzés</h2>
 <p>A <strong>Diagnosztika → Önellenőrzés</strong> eszköz minden eszközt lefuttat a mellékelt mintaadatokon, és az eredményeket tárolt referenciaértékekkel veti össze. A QGIS, a Python-könyvtárak vagy a bővítmény telepítése, illetve frissítése után érdemes futtatni. Néhány másodpercig tart.</p>
 <ul><li>A referenciaértékeket ez a változat állította elő, és ezek egyeznek a statsmodels, az mgwr, a PySAL (spreg, esda, pointpats), a scikit-learn és a hdbscan eredményeivel.</li>
-<li>A determinisztikus kimeneteket (együtthatók, lokális statisztikák, klasztercímkék, sűrűségek) 10⁻⁶ relatív tűréssel veti össze. A véletlen permutációktól vagy választható könyvtáraktól függő kimeneteket csak lefuttatja, mert ezek véletlenszám-sorozata könyvtárverziónként változhat.</li>
+<li>A determinisztikus kimeneteket (együtthatók, lokális statisztikák, klasztercímkék, sűrűségek) 10⁻⁶ relatív tűréssel veti össze. A véletlen permutációktól vagy választható könyvtáraktól függő kimeneteket csak lefuttatja, mert ezek véletlenszám-sorozata könyvtárverziónként változhat. A HDBSCAN-t 2-es minimális mintaszámmal veti össze: az alapbeállításnál sok kölcsönös elérhetőségi távolság egyenlő, és ezek sorrendje, így a szétváláshoz közeli pontok címkéje, a NumPy adott processzoron használt rendezésétől függ, pontosan úgy, mint a scikit-learnben és a hdbscanben.</li>
 <li>A HTML-jelentés felsorolja a bővítmény, a QGIS, a Python, a NumPy, a SciPy, a scikit-learn és az XGBoost verzióját. Ha egy sorban Sikertelen áll, küldd el a jelentést a fejlesztőnek.</li>
 <li>A Python-konzolból ugyanez a teszt így indítható: <code>from spatial_statistics_studio.selftest import run; run()</code>.</li></ul>
 

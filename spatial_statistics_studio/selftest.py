@@ -65,7 +65,11 @@ CASES = [
     ("sem", "spatial", dict(INPUT=GRID, Y="felszini_hom", X=X, SPATIAL_MODEL=1), True),
     ("explore", "explore", dict(INPUT=GRID, Y="felszini_hom", X=X), True),
     ("random_forest", "ensemble", dict(INPUT=GRID, Y="felszini_hom", X=X, TREES=50), False),
-    ("hdbscan", "hdbscan", dict(INPUT=POINTS), True),
+    # With the default minimum samples many mutual reachability distances are equal. Their order, and so the
+    # labels near a split, follows the NumPy sort of the processor (scikit-learn and hdbscan behave the same
+    # way). Minimum samples 2 leaves no relevant ties, so its labels are identical everywhere.
+    ("hdbscan", "hdbscan", dict(INPUT=POINTS, MIN_SAMPLES=2), True),
+    ("hdbscan_default", "hdbscan", dict(INPUT=POINTS), False),
     ("optics", "optics", dict(INPUT=POINTS), True),
     ("sensitivity", "cluster_sensitivity", dict(INPUT=POINTS, SIZES="10 20", SAMPLES="5 10"), False),
     ("nearest_neighbour", "nearest_neighbor", dict(INPUT=POINTS, WINDOW=WINDOW, SIM=19), True),
