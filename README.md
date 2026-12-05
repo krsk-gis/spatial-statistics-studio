@@ -21,7 +21,7 @@ The **Studio** panel lists the tools in methodological order, from descriptive a
 
 Requires QGIS 3.40 or later, including QGIS 4 (Qt6). One ZIP serves both. NumPy and SciPy ship with QGIS. Random Forest needs scikit-learn and XGBoost needs the xgboost package, both optional.
 
-* **From the QGIS plugin repository** (once approved): *Plugins ▸ Manage and Install Plugins*, search for *Spatial Statistics Studio*. While the plugin is experimental, tick *Show also experimental plugins* in the settings.
+* **From the QGIS plugin repository:** *Plugins ▸ Manage and Install Plugins*, search for *Spatial Statistics Studio*.
 * **From a ZIP file:** download `Spatial_Statistics_Studio_vX.Y.Z.zip` from [Releases](https://github.com/krsk-gis/spatial-statistics-studio/releases), then *Plugins ▸ Manage and Install Plugins ▸ Install from ZIP*.
 
 If an earlier version called *Spatial Statistics Lab* or *Spatial Regression Lab* is installed, uninstall it first.
