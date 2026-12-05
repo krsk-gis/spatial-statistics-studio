@@ -38,6 +38,13 @@ print(f"QGIS {Qgis.version()} | Qt {QT_VERSION_STR} | Python {sys.version.split(
 failures = []
 
 
+def require(condition, message=""):
+    """Like assert, but also active when PYTHONOPTIMIZE is set, as in the official QGIS 4 checker image."""
+    if not condition:
+        raise AssertionError(message)
+    return True
+
+
 def check(label, function):
     try:
         value = function()
@@ -115,20 +122,20 @@ print("\n[1] Plugin load")
 plugin = check("classFactory", lambda: package.classFactory(iface))
 check("initGui", plugin.initGui)
 menu = iface.menus.get(plugin.menu, [])
-check("plugin menu has entries", lambda: len(menu) > 10 or (_ for _ in ()).throw(AssertionError(len(menu))))
+check("plugin menu has entries", lambda: require(len(menu) > 10, len(menu)))
 submenus = [a.menu() for a in menu if a.menu() is not None]
 check(
     "group submenus with icons",
     lambda: (len(submenus) == 6 and all(not a.icon().isNull() for a in menu if a.menu()))
-    or (_ for _ in ()).throw(AssertionError(len(submenus))),
+    or require(False, len(submenus)),
 )
 tool_actions = [a for m in submenus for a in m.actions()]
 check(
     "tool actions with icons",
     lambda: (len(tool_actions) == 20 and all(not a.icon().isNull() for a in tool_actions))
-    or (_ for _ in ()).throw(AssertionError(len(tool_actions))),
+    or require(False, len(tool_actions)),
 )
-check("toolbar present", lambda: plugin.toolbar is not None and plugin.toolbar_action is not None or 1 / 0)
+check("toolbar present", lambda: require(plugin.toolbar is not None and plugin.toolbar_action is not None))
 algorithms = QgsApplication.processingRegistry().providerById("sslab").algorithms()
 print(f"  algorithms registered: {len(algorithms)}")
 
@@ -178,7 +185,7 @@ if studio is not None:
 
         def open_dialog(a=alg):
             widget = general.createAlgorithmDialog(a.id(), studio.input_parameters(a.id()))
-            assert widget is not None
+            require(widget is not None, "no dialog")
             widget.close()
             widget.deleteLater()
 
@@ -192,7 +199,7 @@ if studio is not None:
 print("\n[5] Built-in self-test (every tool on the sample data, compared with reference values)")
 from spatial_statistics_studio import selftest  # noqa: E402
 
-check("selftest.run() has no failed case", lambda: selftest.run() == 0 or 1 / 0)
+check("selftest.run() has no failed case", lambda: require(selftest.run() == 0, "failed self-test cases"))
 
 print("\n[6] Extra tool variants not in the self-test")
 out = Path(tempfile.mkdtemp())
@@ -233,10 +240,38 @@ for aid, params in extra:
         params.setdefault(p.name(), "TEMPORARY_OUTPUT")
     check(f"run {aid} {sorted(params)}", lambda a=aid, p=params: processing.run(a, p))
 
+print("\n[6b] Every tool with temporary outputs, as the dialog runs it: returned files must exist")
+
+
+def run_temporary(name, alg_name, params):
+    alg = QgsApplication.processingRegistry().algorithmById("sslab:" + alg_name)
+    params = dict(params)
+    if alg_name == "multiscale_grid":
+        params["POLYGON"] = processing.run(
+            "native:extenttolayer", {"INPUT": selftest.WINDOW, "OUTPUT": "TEMPORARY_OUTPUT"}
+        )["OUTPUT"]
+    files = []
+    for d in alg.destinationParameterDefinitions():
+        params[d.name()] = "TEMPORARY_OUTPUT"
+        if d.type() in ("fileDestination", "rasterDestination"):
+            files.append(d.name())
+    result = processing.run("sslab:" + alg_name, params)
+    missing = [f"{key}={result.get(key)}" for key in files if not result.get(key) or not Path(result[key]).is_file()]
+    require(not missing, "missing output files: " + ", ".join(missing))
+
+
+for case, alg_name, case_params, _ in selftest.CASES:
+    if alg_name == "ensemble":
+        try:
+            import sklearn  # noqa: F401
+        except ImportError:
+            continue
+    check(f"temporary outputs {case}", lambda a=alg_name, c=case, q=case_params: run_temporary(c, a, q))
+
 print("\n[7] Unload")
 check("unload", plugin.unload)
-check("menu emptied", lambda: not iface.menus.get(plugin.menu) or 1 / 0)
-check("dock removed", lambda: not iface.docks or 1 / 0)
+check("menu emptied", lambda: require(not iface.menus.get(plugin.menu)))
+check("dock removed", lambda: require(not iface.docks))
 
 print("\nSUMMARY:", "ALL PASSED" if not failures else f"{len(failures)} FAILED: {failures}")
 QgsProject.instance().clear()

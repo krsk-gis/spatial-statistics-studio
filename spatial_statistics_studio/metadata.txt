@@ -2,7 +2,7 @@
 name=Spatial Statistics Studio
 description=Spatial regression, density-based clustering, point pattern analysis, spatial autocorrelation and multiscale grid analysis in the QGIS Processing Toolbox.
 about=Studio: searchable tool catalog, favorites, project run history, report summary, output links, run comparison and report archiving. Regression: GLR (OLS, logistic, Poisson, NB2), GWR, GWPR, logistic GWR, MGWR, spatial autoregression (SAR, SEM, SAC), exploratory regression, Random Forest and XGBoost. Clustering: HDBSCAN and OPTICS on coordinates without standardisation, with automatic styling, membership strength, condensed tree and interactive reachability plot in the HTML report, per-cluster statistics, cluster hulls and parameter sensitivity analysis. Point patterns: nearest neighbour, standard deviational ellipse, Ripley K/L with rectangular or polygon CSR simulations and fixed/adaptive Gaussian KDE. Autocorrelation: global Moran I, Geary C, local Moran I, Getis-Ord Gi*, spatial weights diagnostics and CSV export. Multiscale grid analysis (MAUP): point counts and density, several sizes of square or hexagonal grids and four origin shifts, Moran I, Geary C, Gi*, optional LISA, area-based hotspot overlap and CSV/HTML reports. Built-in self-test against reference values (checked against statsmodels, mgwr, PySAL, scikit-learn and hdbscan). Numerical core uses NumPy and SciPy, which ship with QGIS. Random Forest needs scikit-learn and XGBoost needs the xgboost package, both optional. English and Hungarian interface, reports and methods guide.
-version=2.3.9
+version=2.3.10
 qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
 author=Olivér Kriska
@@ -16,7 +16,9 @@ experimental=False
 deprecated=False
 icon=icon.png
 tags=regression,gwr,mgwr,spatial regression,clustering,hdbscan,optics,density,kde,point pattern,spatial autocorrelation,moran,lisa,hotspot,maup,hexagon,processing,statistics
-changelog=2.3.9
+changelog=2.3.10
+    - Fix: the HTML report of HDBSCAN, OPTICS and clustering parameter sensitivity did not open when it was saved as a temporary file (the default). The report was written, but the run returned a different temporary path, so the Results Viewer, the Open report button and the Studio history pointed to a missing file
+    2.3.9
     - First stable release: no longer marked experimental, so it is listed without the Show also experimental plugins setting
     - No change in the tools or their results
     2.3.8

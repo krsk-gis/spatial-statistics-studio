@@ -555,6 +555,7 @@ class ClusterTool(Tool):
             [(tr("Fields of the hull layer"), [(name, alias) for name, _, alias in hull_specs])] if hull_specs else []
         )
         html = make_report(title, result, settings, mapping, aliases, [], sections, script, field_tables)
+        # Read the destination once: a temporary output gets a new random path on every call.
         report = self.parameterAsFileOutput(params, "REPORT", context)
         write_text(report, html)
         return report
@@ -797,7 +798,7 @@ class HdbscanTool(ClusterTool):
                 "only clusters that persist across reasonable settings."
             ),
         ]
-        self.finish_report(
+        report = self.finish_report(
             params,
             context,
             tr("HDBSCAN · hierarchical density-based clustering"),
@@ -812,7 +813,7 @@ class HdbscanTool(ClusterTool):
             hull_specs,
         )
         feedback.pushInfo(tr("{0} clusters, {1} noise points.").format(k, noise))
-        outputs = {"OUTPUT": destination, "REPORT": self.parameterAsFileOutput(params, "REPORT", context)}
+        outputs = {"OUTPUT": destination, "REPORT": report}
         if hulls:
             outputs["HULLS"] = hulls
         return outputs
@@ -1046,7 +1047,7 @@ class OpticsTool(ClusterTool):
                 "but in none of its sub-clusters counts as noise. The cl_reason field explains the class of every point."
             ),
         ]
-        self.finish_report(
+        report = self.finish_report(
             params,
             context,
             tr("OPTICS · ordering and reachability clustering"),
@@ -1061,7 +1062,7 @@ class OpticsTool(ClusterTool):
             hull_specs,
         )
         feedback.pushInfo(tr("{0} clusters, {1} noise points.").format(k, noise))
-        outputs = {"OUTPUT": destination, "REPORT": self.parameterAsFileOutput(params, "REPORT", context)}
+        outputs = {"OUTPUT": destination, "REPORT": report}
         if hulls:
             outputs["HULLS"] = hulls
         return outputs
@@ -1301,7 +1302,7 @@ class SensitivityTool(ClusterTool):
                 "a narrow band of settings should not be interpreted on their own."
             ),
         ]
-        self.finish_report(
+        report = self.finish_report(
             params,
             context,
             tr("Clustering parameter sensitivity"),
@@ -1314,4 +1315,4 @@ class SensitivityTool(ClusterTool):
             [(tr("Results by setting"), heat_html)],
             heat_script,
         )
-        return {"OUTPUT": destination, "REPORT": self.parameterAsFileOutput(params, "REPORT", context)}
+        return {"OUTPUT": destination, "REPORT": report}
