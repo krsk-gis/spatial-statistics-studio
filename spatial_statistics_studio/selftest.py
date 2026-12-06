@@ -46,7 +46,7 @@ GRID = str(HERE / "examples" / "varosi_mikroklima.gpkg")
 WINDOW = "731400,739600,96900,105100 [EPSG:23700]"
 X = ["lombkorona_arany", "burkolt_arany"]
 # Outputs that depend on random permutations or on optional libraries.
-RANDOM = {"csr_lo", "csr_hi", "p_raw", "p_fdr", "lisa_cl", "lisa_class", "p_sim", "srl_cvpred", "srl_cvfold"}
+RANDOM = {"csr_lo", "csr_hi", "p_raw", "p_fdr", "lisa_cl", "lisa_class", "p_sim", "srl_cvpred", "srl_cvfold", "cl_prob"}
 
 # (case id, algorithm, parameters, check values?)
 CASES = [
@@ -71,9 +71,12 @@ CASES = [
     ("hdbscan", "hdbscan", dict(INPUT=POINTS, MIN_SAMPLES=2), True),
     ("hdbscan_default", "hdbscan", dict(INPUT=POINTS), False),
     ("optics", "optics", dict(INPUT=POINTS), True),
+    ("scmc", "scmc", dict(INPUT=GRID, FIELDS=X + ["felszini_hom"], CLUSTERS=6, MIN_SIZE=11), True),
+    ("scmc_auto", "scmc", dict(INPUT=GRID, FIELDS=X + ["felszini_hom"], PERMUTATIONS=19), True),
     ("sensitivity", "cluster_sensitivity", dict(INPUT=POINTS, SIZES="10 20", SAMPLES="5 10"), False),
     ("nearest_neighbour", "nearest_neighbor", dict(INPUT=POINTS, WINDOW=WINDOW, SIM=19), True),
     ("ellipse", "standard_deviational_ellipse", dict(INPUT=POINTS), True),
+    ("ellipse_plain", "standard_deviational_ellipse", dict(INPUT=POINTS, SCALING=1), True),
     ("ripley", "ripley_k", dict(INPUT=POINTS, WINDOW=WINDOW, SIM=19), True),
     ("kde", "advanced_kde", dict(INPUT=POINTS, WINDOW=WINDOW), True),
     ("global_moran", "global_moran", dict(INPUT=GRID, FIELD="felszini_hom", WEIGHTS=0, SIM=99), True),

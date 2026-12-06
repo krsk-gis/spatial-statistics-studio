@@ -8,7 +8,7 @@ authors:
     email: gis@krsk.hu
     orcid: "https://orcid.org/0000-0003-3561-8153"
     affiliation: "University of Szeged, Department of Human Geography"
-version: 2.3.10
+version: 2.4.0
 license: GPL-2.0-or-later
 repository-code: "https://github.com/krsk-gis/spatial-statistics-studio"
-keywords: [QGIS, spatial statistics, GWR, MGWR, HDBSCAN, OPTICS, LISA, MAUP]
+keywords: [QGIS, spatial statistics, GWR, MGWR, HDBSCAN, OPTICS, SKATER, regionalization, LISA, MAUP]

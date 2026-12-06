@@ -1,6 +1,6 @@
 # Spatial Statistics Studio
 
-A QGIS plugin for spatial statistics: spatial regression, density-based clustering, point pattern analysis, spatial autocorrelation and multiscale (MAUP) grid analysis. Every tool runs in the QGIS Processing Toolbox, writes styled map layers and an interactive HTML report, and is available in English and Hungarian.
+A QGIS plugin for spatial statistics: spatial regression, density-based and spatially constrained clustering, point pattern analysis, spatial autocorrelation and multiscale (MAUP) grid analysis. Every tool runs in the QGIS Processing Toolbox, writes styled map layers and an interactive HTML report, and is available in English and Hungarian.
 
 ![Studio panel](docs/images/studio.png)
 
@@ -8,8 +8,8 @@ A QGIS plugin for spatial statistics: spatial regression, density-based clusteri
 
 | Group | Tools |
 |---|---|
-| Point pattern analysis | Standard deviational ellipse, kernel density estimation (fixed or adaptive Gaussian), average nearest neighbour, Ripley K / L with CSR envelopes in a rectangle or polygon |
-| Clustering | HDBSCAN with membership strength, GLOSH outlier score and condensed tree, OPTICS with an interactive reachability plot and Xi cluster hierarchy, parameter sensitivity analysis, per-cluster statistics and hulls |
+| Point pattern analysis | Standard deviational ellipse (ArcGIS Pro scaling by default), kernel density estimation (fixed or adaptive Gaussian), average nearest neighbour, Ripley K / L with CSR envelopes in a rectangle or polygon |
+| Clustering | HDBSCAN with membership strength, GLOSH outlier score and condensed tree, OPTICS with an interactive reachability plot and Xi cluster hierarchy, parameter sensitivity analysis, per-cluster statistics and hulls, SCMC spatially constrained multivariate clustering (SKATER regionalisation, as in ArcGIS Pro) with automatic number of clusters, membership probability and box plots |
 | Spatial autocorrelation | Spatial weights diagnostics, global Moran I and Geary C (analytical and permutation inference), local Moran I (LISA, GeoDa conventions), Getis–Ord Gi* |
 | Multiscale analysis | Square or hexagonal grids of several sizes and four origin shifts, Moran I, Geary C, Gi* and LISA per scenario, area-based hot spot overlap |
 | Regression | Exploratory OLS, GLR (OLS, logistic, Poisson, negative binomial), spatial autoregression (SAR, SEM, SAC), GWR / GWPR, MGWR, Random Forest and XGBoost |
@@ -48,6 +48,7 @@ The numerical results were checked against established libraries.
 | GWR, MGWR | mgwr |
 | SAR, SEM, SAC | spreg |
 | HDBSCAN, OPTICS | scikit-learn, hdbscan |
+| SCMC (SKATER) | spopt (PySAL) |
 | Moran I, Geary C, LISA, Gi* | esda (PySAL) |
 | Ripley K / L, nearest neighbour | pointpats (PySAL) |
 

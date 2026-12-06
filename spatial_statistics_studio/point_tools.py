@@ -38,6 +38,9 @@ from .geo import CoordinateReader, read_sample, make_report, write_text, MapOutp
 from .core import ModelError, check, progress
 from . import point_pattern as pp
 
+# ArcGIS Pro and CrimeStat multiply the standard deviations along the ellipse axes by √2.
+SQRT2 = float(np.sqrt(2.0))
+
 
 def chart(x, series, xlabel, ylabel, xlabels=None):
     """Offline SVG with native hover tooltips and keyboard-accessible data table in report."""
@@ -446,10 +449,13 @@ class EllipseTool(PatternTool):
 
     def shortHelpString(self):
         return help_html(
-            tr("Describes centre, dispersion and directional tendency."),
+            tr("Describes the centre, the spread and the main direction of a point set."),
             [
                 tr("Choose points, optional positive weights and a grouping field."),
-                tr("Choose the number of covariance standard deviations."),
+                tr(
+                    "Choose the size: 1, 2 or 3 standard deviations. By default the axes are scaled as in ArcGIS Pro "
+                    "(standard deviation × √2), so the results can be compared directly."
+                ),
             ],
             tr("Ellipses, optional mean centres, report."),
         )
@@ -458,7 +464,29 @@ class EllipseTool(PatternTool):
         self.common()
         self.field("WEIGHT", tr("Positive weight field"), "INPUT", optional=True)
         self.field("GROUP", tr("Group / period field"), "INPUT", optional=True, numeric=False)
-        self.options("SCALE", tr("Ellipse size (covariance standard deviations)"), ["1 σ", "2 σ", "3 σ"])
+        self.options(
+            "SCALE",
+            tr("Ellipse size (standard deviations)"),
+            ["1 σ", "2 σ", "3 σ"],
+            hint=tr(
+                "With normally distributed points and the default ArcGIS scaling, about 63% of the points fall inside "
+                "the 1 σ ellipse, 98% inside 2 σ and 99.99% inside 3 σ."
+            ),
+        )
+        self.options(
+            "SCALING",
+            tr("Axis scaling"),
+            [
+                tr("ArcGIS Pro: standard deviation × √2 (default)"),
+                tr("Plain standard deviation along the axes"),
+            ],
+            advanced=True,
+            hint=tr(
+                "ArcGIS Pro (Directional Distribution) and CrimeStat multiply the standard deviations along the two "
+                "axes by √2 ≈ 1.414. The plain version is √2 times smaller (half the area): there about 39% of normally "
+                "distributed points fall inside 1 σ, 86% inside 2 σ and 99% inside 3 σ."
+            ),
+        )
         self.add(
             QgsProcessingParameterFeatureSink(
                 "OUTPUT", tr("Standard deviational ellipses"), QgsProcessing.SourceType.TypeVectorPolygon
@@ -484,6 +512,9 @@ class EllipseTool(PatternTool):
             raise ModelError(tr("Weights must be strictly positive."))
         groups = s.groups if group else np.repeat(tr("All points"), len(w))
         scale = self.parameterAsEnum(p, "SCALE", c) + 1
+        arcgis = self.parameterAsEnum(p, "SCALING", c) == 0
+        factor = scale * (SQRT2 if arcgis else 1.0)
+        coverage = 1 - np.exp(-(factor**2) / 2)
         spec = [
             ("group_id", QMetaType.Type.QString),
             ("n_points", QMetaType.Type.Int),
@@ -496,6 +527,7 @@ class EllipseTool(PatternTool):
             ("std_dist_m", QMetaType.Type.Double),
             ("area_km2", QMetaType.Type.Double),
             ("sigma", QMetaType.Type.Int),
+            ("axis_mult", QMetaType.Type.Double),
         ]
         fields = fields_of(spec)
         sink, out = self.parameterAsSink(p, "OUTPUT", c, fields, QgsWkbTypes.Type.Polygon, r.crs)
@@ -510,7 +542,7 @@ class EllipseTool(PatternTool):
             if mask.sum() < 3:
                 skipped.append(str(g))
                 continue
-            center, axes, az, ring, sd = pp.ellipse(s.coords[mask], w[mask], scale)
+            center, axes, az, ring, sd = pp.ellipse(s.coords[mask], w[mask], factor)
             ring[-1] = ring[0]
             if axes[0] <= 0 or axes[1] <= axes[0] * 1e-10:
                 skipped.append(str(g))
@@ -528,6 +560,7 @@ class EllipseTool(PatternTool):
                 sd,
                 float(np.pi * np.prod(axes) / 1e6),
                 scale,
+                float(factor),
             ]
             feature_to(sink, fields, QgsGeometry.fromPolygonXY([[QgsPointXY(*v) for v in ring / r.factor]]), attrs)
             if cs is not None:
@@ -555,13 +588,33 @@ class EllipseTool(PatternTool):
             tr("Standard distance (m)"),
             tr("Area (km²)"),
             "σ",
+            tr("Axis multiplier"),
         ]
+        scaling_note = (
+            tr(
+                "Scaling as in ArcGIS Pro: each semi-axis is the standard deviation of the points along that axis, "
+                "multiplied by √2 ≈ 1.414 and by the chosen number of standard deviations. The results can be "
+                "compared directly with the Directional Distribution tool of ArcGIS Pro."
+            )
+            if arcgis
+            else tr(
+                "Plain scaling: each semi-axis is the standard deviation of the points along that axis, multiplied by "
+                "the chosen number of standard deviations. This ellipse is √2 times smaller than the one of ArcGIS Pro "
+                "and has half its area."
+            )
+        )
         notes = [
+            scaling_note,
             tr(
-                "Axes are square roots of population covariance eigenvalues multiplied by σ. The azimuth is clockwise from grid north, modulo 180°. Circular ellipses have no defined orientation."
-            ),
+                "If the points followed a two-dimensional normal distribution, about {0}% of them would lie inside "
+                "this ellipse. In one dimension ±1 standard deviation holds 68% of the values, in two dimensions the "
+                "share is smaller. With real data the share can differ, so the ellipse describes the spread and the "
+                "direction, it is not a confidence region."
+            ).format(f"{100 * coverage:.1f}" if coverage < 0.9995 else f"{100 * coverage:.2f}"),
             tr(
-                "The ellipse is descriptive, not a confidence region; a 1σ covariance ellipse does not imply 68% containment."
+                "The azimuth is the direction of the long axis, measured clockwise from grid north (0–180°). A circular "
+                "ellipse has no direction. The standard distance is not scaled, it equals the Standard Distance of "
+                "ArcGIS Pro at 1 standard deviation."
             ),
         ]
         if skipped:
@@ -580,7 +633,15 @@ class EllipseTool(PatternTool):
                 notes,
                 mapping={a: a for a, _ in spec},
                 aliases=dict(zip([a for a, _ in spec], labels)),
-                extra={tr("Weight field"): wname, tr("Group field"): group},
+                extra={
+                    tr("Weight field"): wname,
+                    tr("Group field"): group,
+                    tr("Axis scaling"): (
+                        tr("ArcGIS Pro: standard deviation × √2 (default)")
+                        if arcgis
+                        else tr("Plain standard deviation along the axes")
+                    ),
+                },
             ),
         }
         if has_centers:

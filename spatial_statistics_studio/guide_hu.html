@@ -12,7 +12,7 @@
   <img src="icon.png" alt="">
   <div>
     <h1>Spatial Statistics Studio</h1>
-    <p>Használati és módszertani útmutató · QGIS 3.40 vagy újabb, QGIS 4 · 2.3.10</p>
+    <p>Használati és módszertani útmutató · QGIS 3.40 vagy újabb, QGIS 4 · 2.4.0</p>
   </div>
 </header>
 <nav aria-label="Tartalom">
@@ -22,6 +22,7 @@
   <a href="#tools">Regresszió</a>
   <a href="#demo">Regresszió kipróbálása</a>
   <a href="#clustering">Klaszterezés</a>
+  <a href="#scmc">SCMC regionalizáció</a>
   <a href="#cluster-demo">Klaszterezés kipróbálása</a>
   <a href="#point-pattern">Pontmintázat-elemzés</a>
   <a href="#autocorrelation">Térbeli autokorreláció</a>
@@ -33,7 +34,7 @@
 
 <h2 id="start">Telepítés és indítás</h2>
 <ol>
-  <li>A QGIS-ben válaszd a <strong>Bővítmények → Bővítmények kezelése és telepítése → Telepítés ZIP-fájlból</strong> lapot, és nyisd meg a <code>Spatial_Statistics_Studio_v2.3.10.zip</code> fájlt.</li>
+  <li>A QGIS-ben válaszd a <strong>Bővítmények → Bővítmények kezelése és telepítése → Telepítés ZIP-fájlból</strong> lapot, és nyisd meg a <code>Spatial_Statistics_Studio_v2.4.0.zip</code> fájlt.</li>
   <li>Ha korábbi változat van telepítve Spatial Statistics Lab vagy Spatial Regression Lab néven, előbb azt távolítsd el. A Spatial Statistics Studio új azonosítóval települ, és mindkettőt kiváltja.</li>
   <li>Az eszközök a Spatial Statistics Studio ikonjáról, a <strong>Bővítmények → Spatial Statistics Studio</strong> menüből és a <strong>Feldolgozás → Eszköztár → Spatial Statistics Studio</strong> csoportból érhetők el. A menüben és az eszköztárban öt csoport van: <strong>Regresszió</strong>, <strong>Klaszterezés</strong>, <strong>Pontmintázat-elemzés</strong>, <strong>Térbeli autokorreláció</strong> és <strong>Többléptékű elemzés</strong>.</li>
   <li>A ritkábban szükséges beállításokat az eszközablak összecsukott <strong>Speciális beállítások</strong> csoportjában találod. A réteg és a jelentés tartós mentéséhez adj meg egy GeoPackage-fájlt, illetve egy HTML-fájlt.</li>
@@ -140,7 +141,7 @@
 
 
 <h2 id="clustering">Klaszterezés · módszertani útmutató</h2>
-<p>A klaszterező eszközök pontok térbeli sűrűsödéseit keresik, kizárólag a koordináták alapján. Sűrűségalapú eljárások, vagyis klaszternek a pontok sűrű, összefüggő tartományát tekintik, amelyet ritkább terület vesz körül. Nem kell előre megadni a klaszterek számát, a klaszterek tetszőleges alakúak lehetnek (például egy útvonal mentén megnyúltak), és az elszigetelt pontokat <strong>zajként</strong> hagyják, ahelyett hogy erőltetve besorolnák őket. Ebben különböznek a k-közép eljárástól, amely minden pontot besorol, és közel kör alakú, hasonló méretű csoportokat feltételez.</p>
+<p>A HDBSCAN és az OPTICS pontok térbeli sűrűsödéseit keresi, kizárólag a koordináták alapján. Az SCMC ettől eltér, a hasonló attribútumértékű szomszédos elemeket csoportosítja (lásd lent az <a href="#scmc">SCMC</a> részt). A HDBSCAN és az OPTICS sűrűségalapú eljárás, vagyis klaszternek a pontok sűrű, összefüggő tartományát tekintik, amelyet ritkább terület vesz körül. Nem kell előre megadni a klaszterek számát, a klaszterek tetszőleges alakúak lehetnek (például egy útvonal mentén megnyúltak), és az elszigetelt pontokat <strong>zajként</strong> hagyják, ahelyett hogy erőltetve besorolnák őket. Ebben különböznek a k-közép eljárástól, amely minden pontot besorol, és közel kör alakú, hasonló méretű csoportokat feltételez.</p>
 
 <h3>Koordináták standardizálás nélkül</h3>
 <p>A klaszterezés az elemzési vetületben, méterben mért koordinátákkal dolgozik, és ezeket szándékosan nem standardizálja. Attribútumok klaszterezésénél a standardizálás azért kell, mert a változók mértékegysége eltér. A két koordinátatengely mértékegysége viszont azonos, a standardizálás pedig eltérő mértékben nyújtaná meg a két tengelyt, ha a vizsgálati terület nem négyzet alakú. Egy 20 km széles és 5 km magas területen így a kelet–nyugati távolságok a negyedükre zsugorodnának, és a klaszterek alakja torzulna. Ezért a távolságtartó vetület választása fontos, Magyarországon az EOV (<code>EPSG:23700</code>) jó választás. Földrajzi koordinátájú réteghez vagy válassz vetületet az <strong>Az elemzés vetülete</strong> mezőben, vagy kapcsold a <strong>Távolságtípus</strong> beállítást gömbi nagykörre. Poligonrétegnél a bővítmény a súlypontot vagy egy, a poligon belsejébe eső pontot használja.</p>
@@ -153,6 +154,7 @@
     <tr><td>HDBSCAN</td><td>Az alapeset. Eltérő sűrűségű klasztereket is megtalál, nem kell távolsági küszöböt megadni, és minden ponthoz tagsági erősséget és kiugrósági pontszámot ad.</td><td>A kondenzált fát, a klaszterenkénti statisztikát, a tagsági erősség térképét és a zajpontokat.</td></tr>
     <tr><td>OPTICS</td><td>Ha a klaszterszerkezetet a távolság függvényében szeretnéd látni, vagy egy meghatározott távolságnál végzett, DBSCAN-szerű vágásra van szükséged. Az elérhetőségi diagram jól mutatja a több szintű, egymásba ágyazott sűrűsödéseket.</td><td>Az elérhetőségi diagram völgyeit és csúcsait. A diagramon húzható vonallal kipróbálhatod a különböző vágási távolságokat.</td></tr>
     <tr><td>Klaszterezési paraméterérzékenység</td><td>Mindig, mielőtt a klasztereket értelmeznéd vagy publikálnád. Paraméterrácson futtatja a HDBSCAN-t vagy az OPTICS-et, és megmutatja, mely klaszterek maradnak meg.</td><td>A klaszterszám és a zajarány változását, a referenciával való egyezést (ARI) és a pontonkénti stabilitást.</td></tr>
+    <tr><td>SCMC · térben korlátozott többváltozós klaszterezés</td><td>Ha régiókat keresel, vagyis szomszédos poligonok vagy pontok összefüggő csoportjait, amelyek több attribútumban hasonlók (például hasonló felszínborítású és hőmérsékletű városrészeket). Minden elem kap klasztert, zaj nincs.</td><td>A mezők dobozdiagramjait és R²-ét, a pszeudo-F diagramot, permutációkkal a tagsági valószínűséget.</td></tr>
   </tbody>
 </table>
 </div>
@@ -208,6 +210,25 @@
   <li>A robusztus klaszter a beállítások széles tartományában magas stabilitású. Ha egy klaszter csak szűk paramétersávban jelenik meg, vagy stabilitása 0,5 alatti, ne értelmezd önmagában.</li>
 </ul>
 
+<h3 id="scmc">SCMC · térben korlátozott többváltozós klaszterezés</h3>
+<p>Az SCMC egy réteget <strong>régiókra</strong> oszt. Két elem akkor kerül ugyanabba a klaszterbe, ha az attribútumértékeik hasonlók, <strong>és</strong> szomszédokon keresztül összefüggnek, így minden klaszter egyetlen összefüggő terület. Ilyen kérdésekre ad választ, mint például „a város mely részei alkotnak hasonló lombkorona-borítású, burkoltságú és hőmérsékletű zónákat?”. Poligonokkal és pontokkal is működik, és ugyanazt a módszert (SKATER) használja, mint az ArcGIS Pro Spatially Constrained Multivariate Clustering eszköze.</p>
+<p><strong>Hogyan működik?</strong></p>
+<ol>
+  <li>A kiválasztott numerikus mezőket z-értékekre standardizálja (átlag 0, szórás 1), így egy °C-ban mért mező és egy 0 és 1 közötti arány egyformán számít.</li>
+  <li>A <strong>térbeli korlát</strong> dönti el, ki számít szomszédnak. Queen: közös élű vagy sarkú poligonok. Rook: csak a közös él számít. K legközelebbi szomszéd vagy távolságsáv: pontokhoz vagy egymással nem érintkező poligonokhoz.</li>
+  <li>Egy minimális feszítőfa minden elemet összeköt a leghasonlóbb szomszédain keresztül (két szomszéd különbsége a z-értékeik távolsága).</li>
+  <li>Az eszköz a fát kapcsolatonként vágja el, mindig ott, ahol a vágás a legjobban csökkenti a klasztereken belüli különbségeket. Minden vágás eggyel több klasztert ad. Olyan vágás nem megengedett, amely után egy klaszter kisebb lenne a <strong>minimális klaszterméretnél</strong>.</li>
+</ol>
+<p><strong>Beállítások</strong></p>
+<ul>
+  <li><strong>Klaszterek száma.</strong> 0 esetén az eszköz 2–30 klasztert próbál ki, és azt tartja meg, amelynél a <strong>pszeudo-F statisztika</strong> a legnagyobb. A pszeudo-F azt veti össze, mennyire különböznek a klaszterek egymástól és mennyire hasonlók az elemek a klasztereken belül. A nagyobb érték a jobb. Az automatikus választás gyakran kevés, nagy klasztert ad. Ha finomabb régiók kellenek, nézd meg a jelentés pszeudo-F diagramját, és add meg magad a számot.</li>
+  <li><strong>Minimális klaszterméret.</strong> Egyik klaszterben sem lehet ennél kevesebb elem. Az 1 azt jelenti, hogy nincs korlát. Nagyobb értékkel elkerülhetők az egy-két elemű klaszterek.</li>
+  <li><strong>Permutációk</strong> (speciális paraméter). Az eszköz a klaszterezést ugyanannak a szomszédságnak véletlen feszítőfáin megismétli. A <strong>tagsági valószínűség</strong> (<code>cl_prob</code>) azoknak a futásoknak az aránya, amelyekben az elem a klasztere magjával marad. A 0,5 alatti érték két klaszter határán lévő elemet jelez. Általában 99 futás elég.</li>
+  <li><strong>Szigetek.</strong> Ha a szomszédsági gráf különálló részekre esik szét (például szigetek miatt), minden rész legalább egy klaszter lesz, mert a klaszternek összefüggőnek kell lennie. A jelentés megadja a részek számát. K legközelebbi szomszéddal minden elem kapcsolódik valamihez.</li>
+</ul>
+<p><strong>Az eredmény olvasása.</strong> Az eredményréteg <code>cl_cluster</code> mezőt kap (az 1-es a legnagyobb klaszter), permutációkkal <code>cl_prob</code> mezőt is. A jelentés klaszterenként megadja az elemszámot és a mezők átlagát, minden mezőhöz klaszterenkénti <strong>dobozdiagramot</strong> és <strong>R²</strong>-et ad. Az R² azt mutatja, hogy egy mező változékonyságából mennyit magyaráznak a klaszterek (0: semmit, 1: mindent). A magas R²-ű mezők teszik különbözővé a klasztereket, az alacsony R²-űek alig számítanak. A hiányzó értékű vagy geometriájú elemek klaszter nélkül maradnak a rétegben.</p>
+<p><strong>Korlátok.</strong> Az eredmény a választott mezőktől és a szomszédságtól függ. Olyan mezőket válassz, amelyek azt írják le, amit össze akarsz hasonlítani, és kerüld az ugyanazt mérő mezőpárokat, mert azok kétszer számítanak. Az eredmény azonos beállításokkal megegyezik a PySAL spopt Skater osztályáéval. Az ArcGIS Pro kissé eltérhet, ha az alapértelmezett szomszédságát másképp építi fel (vágott Delaunay-háromszögelés).</p>
+
 <h3>Értelmezési szempontok</h3>
 <ul>
   <li><strong>Alappopuláció.</strong> A pontok sűrűsödése gyakran egyszerűen azt tükrözi, hol van több lehetőség az eseményre. A balesetek ott sűrűsödnek, ahol nagy a forgalom, a bűncselekmények ott, ahol sok ember tartózkodik. A sűrűségalapú klaszter ezért nem azonos a kockázat sűrűsödésével. Ha a kockázat érdekel, az eseményeket viszonyítsd az alappopulációhoz, például rácsra aggregálva rátát számíts, vagy használj Poisson-regressziót kitettséggel.</li>
@@ -230,6 +251,17 @@
   </tbody>
 </table>
 </div>
+<p><strong>SCMC a városi mikroklíma példáján.</strong> Nyisd meg a városi mikroklíma mintaréteget (196 rácscella), és futtasd az SCMC-t a <code>lombkorona_arany</code>, <code>burkolt_arany</code> és <code>felszini_hom</code> mezőkkel, Queen szomszédsággal.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Beállítás</th><th>Mit érdemes megfigyelni?</th></tr></thead>
+  <tbody>
+    <tr><td>Minden alapértelmezett (automatikus klaszterszám).</td><td>A pszeudo-F statisztika 2 klaszternél a legnagyobb. Egy 22 cellás hűvös, zöld zóna (kb. 50% lombkorona, 27,6 °C) válik el a város többi részétől (31,2 °C).</td></tr>
+    <tr><td>Klaszterek száma 6, minimális klaszterméret 11.</td><td>Finomabb régiók jelennek meg, köztük egy 23 cellás forró, burkolt zóna (40% burkolt felszín, 33,5 °C). A három mező közül a felszíni hőmérséklet R²-e a legnagyobb.</td></tr>
+    <tr><td>Mint fent, 99 permutációval és tagsági valószínűség szerinti halványítással.</td><td>A régiók határán lévő cellák halványabbak, ezek besorolása bizonytalan.</td></tr>
+  </tbody>
+</table>
+</div>
 
 <h2 id="point-pattern">Pontmintázat-elemzés</h2>
 <p>A Pontmintázat-elemzés csoportban négy eszköz található. A klaszterezéssel szemben ezek a pontok teljes eloszlását, irányultságát, távolságfüggő szerkezetét vagy folytonos intenzitását vizsgálják. Az elemzés egyrészes pontgeometriákat és megfelelő vetületi CRS-t igényel; a távolságok méterben értendők. Magyarországi mintán az EOV (EPSG:23700) használható. A vetület megválasztása befolyásolhatja a számított távolságokat és területeket.</p>
@@ -238,7 +270,20 @@
 <p>Add meg a tényleges poligon vagy téglalap alakú megfigyelési területet. Az NNI a megfigyelt átlagos legközelebbi távolság és a homogén CSR alatt várható 0,5√(A/n) hányadosa. NNI &lt; 1: csoportosulás; NNI &gt; 1: szórtság. A z- és analitikus p-érték mellett az eszköz rögzített elemszámú, egyenletes Monte Carlo-szimulációt is végez, így az ablak peremhatása a szimulációban megjelenik. A szimulációs p-értéket részesítsd előnyben. A pontréteg nn_dist_m mezője a méterben mért távolság; opcionálisan vonalréteget kapsz a legközelebbi kapcsolatokról. Azonos helyű pontok távolsága nulla.</p>
 <h3>Szórásellipszis (SDE)</h3>
 <p><strong>Mikor használd?</strong> Ha az eloszlás középpontját, irányultságát és kiterjedését, esetleg különböző kategóriák vagy időszakok eltéréseit szeretnéd bemutatni.</p>
-<p>Válassz opcionális pozitív súlymezőt és csoportosító mezőt. Az ellipszis féltengelyei a súlyozott populációs kovarianciamátrix sajátértékeinek négyzetgyökei, 1, 2 vagy 3 szórással szorozva. Az azimut a vetületi északtól óramutató szerint 0–180° közötti irány. Kör alaknál az irány nem definiált. Háromnál kevesebb pontot tartalmazó vagy kollineáris csoportot az eszköz kihagy. A középpontok külön rétegként kérhetők. A mezőkben a féltengelyek méterben, a terület km²-ben, a középpont koordinátái a vetületi CRS egységében szerepelnek. Ez nem konfidenciaellipszis, és az 1σ ellipszis nem garantál 68%-os lefedettséget. Más szoftverek eltérő SDE-skálázási konvenciót használhatnak. Az ArcGIS Pro (Directional Distribution) és a CrimeStat a tengelyeket √2-vel szorozza, ezért ott az 1σ ellipszis kb. 1,41-szer nagyobb, mint itt.</p>
+<p>Az ellipszis középpontja a pontok átlagos középpontja. A hosszú tengely abba az irányba mutat, amerre a pontok a legjobban szóródnak, a rövid tengely erre merőleges. A tengelyek hossza abból adódik, mennyire szóródnak a pontok az adott irányban (ebben az irányban mért szórásukból).</p>
+<p><strong>Az ellipszis mérete.</strong> 1, 2 vagy 3 szórás (σ) választható. Alapértelmezésben a tengelyek az <strong>ArcGIS Pro</strong> (Directional Distribution) és a CrimeStat szerint skálázódnak, vagyis a tengely menti szórást √2 ≈ 1,414-gyel szorozza az eszköz. Az eredmények így közvetlenül összevethetők az ArcGIS Pro-val. A <em>Speciális paraméterek → Tengelyek skálázása</em> beállításnál az egyszerű szórás is választható. Az az ellipszis mindkét irányban √2-ször kisebb, a területe pedig fele akkora. Az <code>axis_mult</code> mező a ténylegesen használt szorzót rögzíti (például ArcGIS 1σ esetén 1,414).</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Méret</th><th>ArcGIS-skálázás (alapértelmezett)</th><th>Egyszerű szórás</th></tr></thead>
+  <tbody>
+    <tr><td>1σ</td><td>a pontok kb. 63%-a</td><td>a pontok kb. 39%-a</td></tr>
+    <tr><td>2σ</td><td>kb. 98%</td><td>kb. 86%</td></tr>
+    <tr><td>3σ</td><td>kb. 99,99%</td><td>kb. 99%</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A táblázat arányai kétdimenziós normális eloszlású pontokra érvényesek. Egy dimenzióban a ±1σ az értékek 68%-át fogja közre, két dimenzióban ez az arány kisebb, ezért az 1σ ellipszisbe kevesebb pont esik, mint amire elsőre számítanánk. Valódi adatoknál az arány eltérhet, mert a pontok ritkán követnek normális eloszlást. Az ellipszis a szóródást és az irányt írja le, nem az átlagos középpont konfidenciatartománya.</p>
+<p><strong>További beállítások és kimenetek.</strong> Szigorúan pozitív súlymező és csoportosító mező opcionálisan megadható. Az <strong>azimut</strong> a hosszú tengely iránya a vetületi északtól az óramutató járása szerint mérve (0–180°). Kör alakú ellipszisnek nincs iránya. Háromnál kevesebb pontot tartalmazó vagy egy egyenesre eső pontokból álló csoportot az eszköz kihagy. A középpontok külön rétegként kérhetők. A <strong>standard távolság</strong> mező az ArcGIS Pro 1σ-s Standard Distance értéke, nincs skálázva. A féltengelyek méterben, a terület km²-ben, a középpont koordinátái a vetületi CRS egységében szerepelnek.</p>
 <h3>Ripley-féle K / L függvény</h3>
 <p><strong>Mikor használd?</strong> Ha arra keresed a választ, hogy milyen távolsági léptéken jelenik meg csoportosulás vagy szabályos eloszlás. Az NNA csak a legközelebbi pontot veszi figyelembe, a K minden adott sugarú körön belüli párt.</p>
 <p>A téglalap alakú megfigyelési ablakban alapértelmezésben eltolásos peremkorrekció történik: a pontpár súlya A/[(W−|Δx|)(H−|Δy|)]. A maximális sugár legfeljebb a rövidebb ablakoldal fele, automatikus módban a negyede. A K(r) m²-ben, L(r)=√(K(r)/π) méterben számolódik. Homogén CSR esetén L(r)−r elméletileg nulla; pozitív érték csoportosulásra, negatív szabályosságra utal. A 95%-os pontonkénti szimulációs burkoló nem együttes konfidenciasáv. A globális Monte Carlo p-érték a maximális abszolút eltérésen alapul. A távolságtáblázatot és a kurzorral vizsgálható görbéket a jelentés is tartalmazza. A jelenlegi korlát 2500 pont futtatásonként; a szimulációszám 19–999.</p>
@@ -301,14 +346,16 @@
 
 <h2 id="limits">Módszertani határok</h2>
 <ul>
-  <li>A bővítmény NumPy- és SciPy-alapú modelleket használ. A regressziós eredmények az ArcGIS Pro és más eszközök eredményeitől eltérhetnek a sávszélesség meghatározása, az optimalizálás vagy a standard hibák számítása miatt. A klaszterező eljárások eredménye a scikit-learnével megegyezik.</li>
+  <li>A bővítmény NumPy- és SciPy-alapú modelleket használ. A regressziós eredmények az ArcGIS Pro és más eszközök eredményeitől eltérhetnek a sávszélesség meghatározása, az optimalizálás vagy a standard hibák számítása miatt. A HDBSCAN és az OPTICS eredménye a scikit-learnével, az SCMC eredménye a PySAL spopt-éval egyezik meg.</li>
   <li>Az MGWR sűrű mátrixokkal dolgozik. A memóriaigény az elemszám négyzetével és a modellben szereplő tagok számával nő. A helyi standard hibák a kiválasztott sávszélességekre feltételes becslések.</li>
   <li>A térbeli autoregresszió Gauss-modellt illeszt maximum likelihood módszerrel. A térbeli paraméterek megengedett tartománya −0,99 és 0,99 közé esik. A standard hibák számítása a becsült térbeli paraméterek rögzítésével történik.</li>
   <li>A bővítmény vektorrétegre készít becslést. Raszterváltozók adatait előzetesen a QGIS mintavételező eszközeivel kapcsolhatod a vektorréteghez. A mentett GLR-modell a bővítmény saját JSON-formátumát használja.</li>
 </ul>
 <h2 id="references">Hivatkozások</h2>
 <ul>
+  <li>Assunção, R. M., Neves, M. C., Câmara, G., da Costa Freitas, C. (2006). Efficient regionalization techniques for socio-economic geographical units using minimum spanning trees. <em>International Journal of Geographical Information Science</em> 20(7), 797–811.</li>
   <li>Ankerst, M., Breunig, M. M., Kriegel, H.-P., Sander, J. (1999). OPTICS. Ordering points to identify the clustering structure. <em>ACM SIGMOD Record</em> 28(2), 49–60.</li>
+  <li>Caliński, T., Harabasz, J. (1974). A dendrite method for cluster analysis. <em>Communications in Statistics</em> 3(1), 1–27.</li>
   <li>Campello, R. J. G. B., Moulavi, D., Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <em>PAKDD 2013</em>, 160–172.</li>
   <li>Campello, R. J. G. B., Moulavi, D., Zimek, A., Sander, J. (2015). Hierarchical density estimates for data clustering, visualization, and outlier detection. <em>ACM Transactions on Knowledge Discovery from Data</em> 10(1), 5.</li>
   <li>McInnes, L., Healy, J., Astels, S. (2017). hdbscan. Hierarchical density based clustering. <em>Journal of Open Source Software</em> 2(11), 205.</li>

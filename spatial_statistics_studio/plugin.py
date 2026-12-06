@@ -14,7 +14,7 @@ TITLE = "Spatial Statistics Studio"
 # From descriptive and exploratory methods towards inferential and explanatory models.
 GROUPS = [
     ("point_pattern", ["standard_deviational_ellipse", "advanced_kde", "nearest_neighbor", "ripley_k"]),
-    ("clustering", ["hdbscan", "optics", "cluster_sensitivity"]),
+    ("clustering", ["hdbscan", "optics", "scmc", "cluster_sensitivity"]),
     ("autocorrelation", ["spatial_weights", "global_moran", "global_geary", "local_moran", "getis_ord_gi_star"]),
     ("multiscale", ["multiscale_grid"]),
     ("regression", ["explore", "glr", "spatial", "gwr", "mgwr", "ensemble"]),

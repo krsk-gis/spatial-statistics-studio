@@ -234,6 +234,9 @@ class Provider(QgsProcessingProvider):
         self.addAlgorithm(ApplyModel())
         for tool in (HdbscanTool, OpticsTool, SensitivityTool):
             self.addAlgorithm(tool())
+        from .region_tools import ScmcTool
+
+        self.addAlgorithm(ScmcTool())
         from .point_tools import NearestTool, EllipseTool, RipleyTool, KdeTool
 
         for tool in (NearestTool, EllipseTool, RipleyTool, KdeTool):

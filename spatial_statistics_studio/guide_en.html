@@ -12,7 +12,7 @@
   <img src="icon.png" alt="">
   <div>
     <h1>Spatial Statistics Studio</h1>
-    <p>User and methods guide · QGIS 3.40 or later, QGIS 4 · 2.3.10</p>
+    <p>User and methods guide · QGIS 3.40 or later, QGIS 4 · 2.4.0</p>
   </div>
 </header>
 <nav aria-label="Contents">
@@ -22,6 +22,7 @@
   <a href="#tools">Regression</a>
   <a href="#demo">Try regression</a>
   <a href="#clustering">Clustering</a>
+  <a href="#scmc">SCMC regionalisation</a>
   <a href="#cluster-demo">Try clustering</a>
   <a href="#point-pattern">Point pattern analysis</a>
   <a href="#autocorrelation">Spatial autocorrelation</a>
@@ -33,7 +34,7 @@
 
 <h2 id="start">Installation and start</h2>
 <ol>
-  <li>In QGIS open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong> and choose <code>Spatial_Statistics_Studio_v2.3.10.zip</code>.</li>
+  <li>In QGIS open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong> and choose <code>Spatial_Statistics_Studio_v2.4.0.zip</code>.</li>
   <li>If an earlier version is installed under the name Spatial Statistics Lab or Spatial Regression Lab, uninstall it first. Spatial Statistics Studio installs under a new identifier and replaces both.</li>
   <li>The tools are available from the Spatial Statistics Studio toolbar button, from <strong>Plugins → Spatial Statistics Studio</strong> and from <strong>Processing → Toolbox → Spatial Statistics Studio</strong>. Menu and toolbox have five groups: <strong>Regression</strong>, <strong>Clustering</strong>, <strong>Point pattern analysis</strong>, <strong>Spatial autocorrelation</strong> and <strong>Multiscale analysis</strong>.</li>
   <li>Less frequently needed settings are in the collapsed <strong>Advanced Parameters</strong> group of each tool. To keep the results, save the layer to a GeoPackage and the report to an HTML file.</li>
@@ -138,7 +139,7 @@
 <p>To predict at new locations choose a prediction layer. Fields with the same name are matched automatically. For other names enter model_field=target_field pairs separated by commas in the field matching of the Advanced Parameters, for example <code>megfigyelt_napok=napok_2025, lombkorona_arany=lombkorona_2025</code>. JSON also works. To map local coefficients on a separate grid, use a target grid and turn on <strong>local coefficients only</strong>.</p>
 
 <h2 id="clustering">Clustering · methods guide</h2>
-<p>The clustering tools look for spatial concentrations of points from their coordinates alone. They are density-based: a cluster is a dense, connected region of points surrounded by sparser space. The number of clusters is not set in advance, clusters may have any shape (for example stretched along a road), and isolated points are left as <strong>noise</strong> instead of being forced into a group. This differs from k-means, which assigns every point and assumes roughly round groups of similar size.</p>
+<p>HDBSCAN and OPTICS look for spatial concentrations of points from their coordinates alone. SCMC is different: it groups neighbouring features with similar attribute values, see <a href="#scmc">SCMC</a> below. HDBSCAN and OPTICS are density-based: a cluster is a dense, connected region of points surrounded by sparser space. The number of clusters is not set in advance, clusters may have any shape (for example stretched along a road), and isolated points are left as <strong>noise</strong> instead of being forced into a group. This differs from k-means, which assigns every point and assumes roughly round groups of similar size.</p>
 
 <h3>Coordinates without standardisation</h3>
 <p>Clustering uses the coordinates in metres in the analysis CRS and deliberately does not standardise them. Standardisation is needed when clustering attributes because their units differ. Both coordinate axes share the same unit, and standardising would stretch them differently whenever the study area is not square. In an area 20 km wide and 5 km high, east–west distances would shrink to a quarter and cluster shapes would be distorted. Choose a projected CRS that keeps distances, such as EOV (<code>EPSG:23700</code>) in Hungary. For a layer in geographic coordinates either choose a projected CRS in <strong>Analysis CRS</strong> or set <strong>Distance type</strong> to great circle. For polygons the centroid or a point on the surface is used.</p>
@@ -151,6 +152,7 @@
     <tr><td>HDBSCAN</td><td>The default choice. It finds clusters of different density, needs no distance threshold, and gives every point a membership strength and an outlier score.</td><td>The condensed tree, the per-cluster statistics, the membership map and the noise points.</td></tr>
     <tr><td>OPTICS</td><td>When you want to see the cluster structure as a function of distance, or need a DBSCAN-like cut at a given distance. The reachability plot shows nested concentrations well.</td><td>Valleys and peaks of the reachability plot. Drag the line on the plot to try different cut distances.</td></tr>
     <tr><td>Clustering parameter sensitivity</td><td>Always, before you interpret or publish clusters. It runs HDBSCAN or OPTICS over a grid of parameters and shows which clusters persist.</td><td>How the number of clusters and the noise share change, the agreement with the reference (ARI) and the stability of each point.</td></tr>
+    <tr><td>SCMC · spatially constrained multivariate clustering</td><td>When you want regions: connected groups of neighbouring polygons or points that are similar in several attributes, for example districts with similar land cover and temperature. Every feature gets a cluster, there is no noise.</td><td>The box plots and the R² of each field, the pseudo-F chart and, with permutations, the membership probability.</td></tr>
   </tbody>
 </table>
 </div>
@@ -206,6 +208,25 @@
   <li>A robust cluster keeps a high stability over a broad range of settings. Do not interpret a cluster on its own if it appears only in a narrow band of settings or its stability is below 0.5.</li>
 </ul>
 
+<h3 id="scmc">SCMC · spatially constrained multivariate clustering</h3>
+<p>SCMC divides a layer into <strong>regions</strong>. Features end up in the same cluster when their attribute values are similar <strong>and</strong> they are connected through neighbours, so every cluster is one connected area. It answers questions such as “which parts of the city form zones with similar canopy cover, sealed surface and temperature?”. It works with polygons and points, and it is the same method (SKATER) as the Spatially Constrained Multivariate Clustering tool of ArcGIS Pro.</p>
+<p><strong>How it works.</strong></p>
+<ol>
+  <li>The chosen numeric fields are standardised to z-scores (mean 0, standard deviation 1), so a field in °C and a share between 0 and 1 count equally.</li>
+  <li>The <strong>spatial constraint</strong> decides who is a neighbour. Queen: polygons that share an edge or a corner. Rook: only a shared edge. K nearest neighbours or a distance band: for points, or for polygons that do not touch.</li>
+  <li>A minimum spanning tree links all features through their most similar neighbours (the difference of two neighbours is the distance of their z-scores).</li>
+  <li>The tree is cut one link at a time, always where the cut reduces the differences inside the clusters the most. Each cut makes one more cluster. Cuts that would leave a cluster smaller than the <strong>minimum cluster size</strong> are not allowed.</li>
+</ol>
+<p><strong>Settings.</strong></p>
+<ul>
+  <li><strong>Number of clusters.</strong> With 0 the tool tries 2 to 30 clusters and keeps the number with the largest <strong>pseudo-F statistic</strong>. The pseudo-F compares how different the clusters are from each other with how similar the features are within them, a higher value is better. The automatic choice often prefers few, large clusters. If you need finer regions, look at the pseudo-F chart of the report and enter a number yourself.</li>
+  <li><strong>Minimum cluster size.</strong> No cluster may have fewer features. 1 means no limit. A larger value avoids clusters of one or two features.</li>
+  <li><strong>Permutations</strong> (advanced). The clustering is repeated on random spanning trees of the same neighbourhood. The <strong>membership probability</strong> (<code>cl_prob</code>) is the share of runs in which a feature stays with the core of its cluster. Values below 0.5 mark features on the border between two clusters. 99 runs are usually enough.</li>
+  <li><strong>Islands.</strong> If the neighbourhood graph falls into separate parts (for example islands), each part becomes at least one cluster, because a cluster must be connected. The report says how many parts there are. With K nearest neighbours every feature is connected.</li>
+</ul>
+<p><strong>Reading the result.</strong> The output layer gets the <code>cl_cluster</code> field (1 is the largest cluster) and, with permutations, <code>cl_prob</code>. The report shows the size and the mean of every field per cluster, <strong>box plots</strong> of every field by cluster and the <strong>R²</strong> of every field. R² tells how much of the variation of a field the clusters explain (0: none, 1: all). Fields with a high R² make the clusters different, fields with a low R² hardly matter. Features with a missing value or geometry are kept in the layer without a cluster.</p>
+<p><strong>Limits.</strong> The result depends on the chosen fields and the neighbourhood. Choose fields that describe what you want to compare and avoid two fields that measure the same thing, because that counts twice. The result matches the Skater class of PySAL spopt with the same settings. ArcGIS Pro can differ slightly where it builds its default neighbourhood differently (a trimmed Delaunay triangulation).</p>
+
 <h3>Interpretation</h3>
 <ul>
   <li><strong>Population at risk.</strong> Point concentrations often reflect where events have more opportunity to happen. Accidents concentrate where traffic is heavy, crimes where many people are present. A density-based cluster is therefore not a concentration of risk. If risk is the question, relate the events to the population at risk, for example as rates on a grid or with Poisson regression and an exposure.</li>
@@ -228,6 +249,17 @@
   </tbody>
 </table>
 </div>
+<p><strong>SCMC on the urban microclimate sample.</strong> Open the urban microclimate sample (196 grid cells) and run SCMC with the fields <code>lombkorona_arany</code>, <code>burkolt_arany</code> and <code>felszini_hom</code> and Queen contiguity.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Settings</th><th>What to observe</th></tr></thead>
+  <tbody>
+    <tr><td>Everything at the default (automatic number of clusters).</td><td>The pseudo-F statistic is largest at 2 clusters. A cool, green zone of 22 cells (about 50% canopy, 27.6 °C) separates from the rest of the city (31.2 °C).</td></tr>
+    <tr><td>Number of clusters 6, minimum cluster size 11.</td><td>Finer regions appear, among them a hot, sealed zone of 23 cells (40% sealed surface, 33.5 °C). The R² of the surface temperature is the highest of the three fields.</td></tr>
+    <tr><td>As above, Permutations 99, style faded by membership probability.</td><td>Cells on the borders between regions are fainter, their membership is uncertain.</td></tr>
+  </tbody>
+</table>
+</div>
 
 <h2 id="point-pattern">Point pattern analysis</h2>
 <p>Four tools describe the overall distribution, directional tendency, scale-dependent structure and continuous intensity of a point pattern. Single-part point geometry and a suitable projected CRS are required. Distances are calculated in metres. For the Hungarian sample use EOV (EPSG:23700). Projection choice affects distances and areas.</p>
@@ -236,7 +268,20 @@
 <p>Specify the actual polygon or rectangular observation window. NNI is observed mean nearest-neighbour distance divided by the homogeneous CSR expectation 0.5√(A/n). NNI &lt; 1 suggests clustering; NNI &gt; 1 suggests dispersion. In addition to the analytical z and p values, the tool simulates fixed-count uniform CSR within the same window. Prefer the Monte Carlo p value because the analytical approximation ignores edge effects. The output field nn_dist_m is nearest-neighbour distance in metres; optional links connect neighbours. Coincident points have zero distance.</p>
 <h3>Standard Deviational Ellipse (SDE)</h3>
 <p><strong>When to use:</strong> To describe mean centre, directional tendency and spread, including comparisons across categories or periods.</p>
-<p>Optionally select a strictly positive weight field and a grouping field. Semi-axes are the square roots of the population covariance eigenvalues multiplied by 1, 2 or 3 standard deviations. Azimuth is clockwise from grid north, modulo 180°; it is undefined for circular ellipses. Groups with fewer than three points or collinear locations are skipped. Mean centres are optional separate output. Semi-axes are in metres, area in km², centre coordinates in the projected CRS units. This is not a confidence ellipse; 1σ does not guarantee 68% coverage. Other software may use different SDE scaling conventions. ArcGIS Pro (Directional Distribution) and CrimeStat multiply the axes by √2, so their 1σ ellipse is about 1.41 times larger than here.</p>
+<p>The ellipse is centred on the mean centre of the points. Its long axis points in the direction in which the points spread the most, the short axis is perpendicular to it. The length of each axis comes from how widely the points spread along it (their standard deviation in that direction).</p>
+<p><strong>Size of the ellipse.</strong> Choose 1, 2 or 3 standard deviations (σ). By default the axes are scaled as in <strong>ArcGIS Pro</strong> (Directional Distribution) and CrimeStat: the standard deviation along each axis is multiplied by √2 ≈ 1.414. The results can therefore be compared directly with ArcGIS Pro. Under <em>Advanced parameters → Axis scaling</em> you can choose the plain standard deviation instead. That ellipse is √2 times smaller in both directions and has half the area. The output field <code>axis_mult</code> records the multiplier actually used (for example 1.414 for ArcGIS 1σ).</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Size</th><th>ArcGIS scaling (default)</th><th>Plain standard deviation</th></tr></thead>
+  <tbody>
+    <tr><td>1σ</td><td>about 63% of the points</td><td>about 39% of the points</td></tr>
+    <tr><td>2σ</td><td>about 98%</td><td>about 86%</td></tr>
+    <tr><td>3σ</td><td>about 99.99%</td><td>about 99%</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The shares in the table hold for points with a two-dimensional normal distribution. In one dimension ±1σ holds 68% of the values, in two dimensions the share is smaller, so the 1σ ellipse holds fewer points than one might expect. With real data the share can differ, because the points are rarely normally distributed. The ellipse describes the spread and the direction, it is not a confidence region of the mean centre.</p>
+<p><strong>Other settings and outputs.</strong> A strictly positive weight field and a grouping field are optional. The <strong>azimuth</strong> is the direction of the long axis, measured clockwise from grid north (0–180°). A circular ellipse has no direction. Groups with fewer than three points or with points on one line are skipped. Mean centres are an optional separate layer. The <strong>standard distance</strong> field is the Standard Distance of ArcGIS Pro at 1σ and is not scaled. Semi-axes are in metres, the area in km² and the centre coordinates in the units of the projected CRS.</p>
 <h3>Ripley's K / L function</h3>
 <p><strong>When to use:</strong> To identify distance scales where clustering or regularity occurs, rather than only the nearest neighbour.</p>
 <p>The rectangular window uses translation edge correction by default, with pair weight A/[(W−|Δx|)(H−|Δy|)]. Maximum radius is limited to half the shorter window side; automatic selection uses one quarter. K(r) is in m², L(r)=√(K(r)/π) in metres. The theoretical homogeneous CSR reference for L(r)−r is zero. Positive values suggest clustering and negative values regularity. The 95% simulation envelope is pointwise, not simultaneous. A global Monte Carlo p value uses the maximum absolute deviation across radii. The report contains the results table and hoverable curves. Limit: 2,500 points per run, 19–999 simulations.</p>
@@ -298,7 +343,7 @@
 
 <h2 id="limits">Methodological limits</h2>
 <ul>
-  <li>The plugin uses NumPy and SciPy. Regression results may differ from ArcGIS Pro and other tools because of bandwidth definition, optimisation or standard error computation. The clustering results match scikit-learn.</li>
+  <li>The plugin uses NumPy and SciPy. Regression results may differ from ArcGIS Pro and other tools because of bandwidth definition, optimisation or standard error computation. The HDBSCAN and OPTICS results match scikit-learn, the SCMC results match PySAL spopt.</li>
   <li>MGWR works with dense matrices. Memory grows with the square of the number of observations and with the number of model terms. Local standard errors are conditional on the selected bandwidths.</li>
   <li>Spatial autoregression fits a Gaussian model by maximum likelihood. The spatial parameters are limited to between −0.99 and 0.99, and standard errors are computed with the estimated spatial parameters fixed.</li>
   <li>The plugin predicts onto vector layers. Raster values can be attached beforehand with the QGIS sampling tools. The saved GLR model uses the plugin's own JSON format.</li>
@@ -306,7 +351,9 @@
 
 <h2 id="references">References</h2>
 <ul>
+  <li>Assunção, R. M., Neves, M. C., Câmara, G., da Costa Freitas, C. (2006). Efficient regionalization techniques for socio-economic geographical units using minimum spanning trees. <em>International Journal of Geographical Information Science</em> 20(7), 797–811.</li>
   <li>Ankerst, M., Breunig, M. M., Kriegel, H.-P., Sander, J. (1999). OPTICS. Ordering points to identify the clustering structure. <em>ACM SIGMOD Record</em> 28(2), 49–60.</li>
+  <li>Caliński, T., Harabasz, J. (1974). A dendrite method for cluster analysis. <em>Communications in Statistics</em> 3(1), 1–27.</li>
   <li>Campello, R. J. G. B., Moulavi, D., Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <em>PAKDD 2013</em>, 160–172.</li>
   <li>Campello, R. J. G. B., Moulavi, D., Zimek, A., Sander, J. (2015). Hierarchical density estimates for data clustering, visualization, and outlier detection. <em>ACM Transactions on Knowledge Discovery from Data</em> 10(1), 5.</li>
   <li>McInnes, L., Healy, J., Astels, S. (2017). hdbscan. Hierarchical density based clustering. <em>Journal of Open Source Software</em> 2(11), 205.</li>

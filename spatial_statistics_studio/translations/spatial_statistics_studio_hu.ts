@@ -2580,10 +2580,6 @@
         <translation>Az egybeeső események megmaradnak. A homogén CSR egyenletes eseményképződési lehetőséget feltételez.</translation>
     </message>
     <message>
-        <source>Describes centre, dispersion and directional tendency.</source>
-        <translation>A térbeli középpontot, szóródást és irányultságot írja le.</translation>
-    </message>
-    <message>
         <source>Ellipses, optional mean centres, report.</source>
         <translation>Ellipszisek, opcionális átlagos középpontok, jelentés.</translation>
     </message>
@@ -2594,10 +2590,6 @@
     <message>
         <source>Group / period field</source>
         <translation>Csoport / időszak mező</translation>
-    </message>
-    <message>
-        <source>Ellipse size (covariance standard deviations)</source>
-        <translation>Ellipszis mérete (kovariancia szórások)</translation>
     </message>
     <message>
         <source>Group</source>
@@ -2622,14 +2614,6 @@
     <message>
         <source>Area (km²)</source>
         <translation>Terület (km²)</translation>
-    </message>
-    <message>
-        <source>Axes are square roots of population covariance eigenvalues multiplied by σ. The azimuth is clockwise from grid north, modulo 180°. Circular ellipses have no defined orientation.</source>
-        <translation>A féltengelyek a populációs kovarianciamátrix sajátértékeinek négyzetgyökei, σ-val szorozva. Az azimut a vetületi északtól óramutató szerint, 180° szerint értendő. Kör esetén nincs definiált irány.</translation>
-    </message>
-    <message>
-        <source>The ellipse is descriptive, not a confidence region; a 1σ covariance ellipse does not imply 68% containment.</source>
-        <translation>Az ellipszis leíró mutató, nem konfidenciatartomány; az 1σ kovarianciaellipszis nem jelent 68%-os lefedettséget.</translation>
     </message>
     <message>
         <source>Tests point clustering at multiple distances against CSR.</source>
@@ -2758,10 +2742,6 @@
     <message>
         <source>Choose points, optional positive weights and a grouping field.</source>
         <translation>Válassz pontokat, opcionális pozitív súlyokat és csoportosító mezőt.</translation>
-    </message>
-    <message>
-        <source>Choose the number of covariance standard deviations.</source>
-        <translation>Válaszd ki a kovariancia szórásainak számát.</translation>
     </message>
     <message>
         <source>Standard deviational ellipses</source>
@@ -4394,6 +4374,334 @@
     <message>
         <source>about {0} minutes</source>
         <translation>{0} percig</translation>
+    </message>
+    <message>
+        <source>Box: middle half of the values (quartiles). Thick line: median. White dot: mean. Whiskers: the most extreme values within 1.5 × the box width, dots beyond them are outliers. Hover over a box for the numbers.</source>
+        <translation>Doboz: az értékek középső fele (kvartilisek). Vastag vonal: medián. Fehér pont: átlag. Bajusz: a doboz szélességének 1,5-szeresén belüli legszélső értékek, az ezeken túli pontok kiugró értékek. A számokat a doboz fölé víve látod.</translation>
+    </message>
+    <message>
+        <source>Describes the centre, the spread and the main direction of a point set.</source>
+        <translation>Egy ponthalmaz középpontját, szóródását és fő irányát írja le.</translation>
+    </message>
+    <message>
+        <source>Ellipse size (standard deviations)</source>
+        <translation>Az ellipszis mérete (szórásban)</translation>
+    </message>
+    <message>
+        <source>Axis scaling</source>
+        <translation>Tengelyek skálázása</translation>
+    </message>
+    <message>
+        <source>Axis multiplier</source>
+        <translation>Tengelyszorzó</translation>
+    </message>
+    <message>
+        <source>Scaling as in ArcGIS Pro: each semi-axis is the standard deviation of the points along that axis, multiplied by √2 ≈ 1.414 and by the chosen number of standard deviations. The results can be compared directly with the Directional Distribution tool of ArcGIS Pro.</source>
+        <translation>ArcGIS Pro szerinti skálázás. Mindkét féltengely a pontok adott tengely menti szórása, megszorozva √2 ≈ 1,414-gyel és a választott szórásszámmal. Az eredmény közvetlenül összevethető az ArcGIS Pro Directional Distribution eszközével.</translation>
+    </message>
+    <message>
+        <source>Plain scaling: each semi-axis is the standard deviation of the points along that axis, multiplied by the chosen number of standard deviations. This ellipse is √2 times smaller than the one of ArcGIS Pro and has half its area.</source>
+        <translation>Egyszerű skálázás. Mindkét féltengely a pontok adott tengely menti szórása, megszorozva a választott szórásszámmal. Ez az ellipszis √2-ször kisebb, mint az ArcGIS Pro-é, a területe pedig fele akkora.</translation>
+    </message>
+    <message>
+        <source>The azimuth is the direction of the long axis, measured clockwise from grid north (0–180°). A circular ellipse has no direction. The standard distance is not scaled, it equals the Standard Distance of ArcGIS Pro at 1 standard deviation.</source>
+        <translation>Az azimut a hosszú tengely iránya a vetületi északtól az óramutató járása szerint mérve (0–180°). Kör alakú ellipszisnek nincs iránya. A standard távolság nincs skálázva, megegyezik az ArcGIS Pro 1 szórásos Standard Distance értékével.</translation>
+    </message>
+    <message>
+        <source>Choose the size: 1, 2 or 3 standard deviations. By default the axes are scaled as in ArcGIS Pro (standard deviation × √2), so the results can be compared directly.</source>
+        <translation>Válaszd ki a méretet: 1, 2 vagy 3 szórás. Alapértelmezésben a tengelyek az ArcGIS Pro szerint skálázódnak (szórás × √2), így az eredmények közvetlenül összevethetők.</translation>
+    </message>
+    <message>
+        <source>With normally distributed points and the default ArcGIS scaling, about 63% of the points fall inside the 1 σ ellipse, 98% inside 2 σ and 99.99% inside 3 σ.</source>
+        <translation>Normális eloszlású pontoknál és az alapértelmezett ArcGIS-skálázásnál a pontok kb. 63%-a esik az 1 σ ellipszisbe, 98%-a a 2 σ, 99,99%-a a 3 σ ellipszisbe.</translation>
+    </message>
+    <message>
+        <source>ArcGIS Pro: standard deviation × √2 (default)</source>
+        <translation>ArcGIS Pro: szórás × √2 (alapértelmezett)</translation>
+    </message>
+    <message>
+        <source>Plain standard deviation along the axes</source>
+        <translation>Egyszerű szórás a tengelyek mentén</translation>
+    </message>
+    <message>
+        <source>ArcGIS Pro (Directional Distribution) and CrimeStat multiply the standard deviations along the two axes by √2 ≈ 1.414. The plain version is √2 times smaller (half the area): there about 39% of normally distributed points fall inside 1 σ, 86% inside 2 σ and 99% inside 3 σ.</source>
+        <translation>Az ArcGIS Pro (Directional Distribution) és a CrimeStat a két tengely menti szórást √2 ≈ 1,414-gyel szorozza. Az egyszerű változat √2-ször kisebb (fele akkora területű). Ott a normális eloszlású pontok kb. 39%-a esik az 1 σ, 86%-a a 2 σ, 99%-a a 3 σ ellipszisbe.</translation>
+    </message>
+    <message>
+        <source>If the points followed a two-dimensional normal distribution, about {0}% of them would lie inside this ellipse. In one dimension ±1 standard deviation holds 68% of the values, in two dimensions the share is smaller. With real data the share can differ, so the ellipse describes the spread and the direction, it is not a confidence region.</source>
+        <translation>Ha a pontok kétdimenziós normális eloszlást követnének, kb. {0}%-uk esne ebbe az ellipszisbe. Egy dimenzióban a ±1 szórás az értékek 68%-át fogja közre, két dimenzióban ez az arány kisebb. Valódi adatoknál az arány eltérhet, ezért az ellipszis a szóródást és az irányt írja le, nem konfidenciatartomány.</translation>
+    </message>
+    <message>
+        <source>Automatic: Queen for polygons, K nearest neighbours for points</source>
+        <translation>Automatikus: poligonoknál Queen, pontoknál K legközelebbi szomszéd</translation>
+    </message>
+    <message>
+        <source>Queen (shared edges or corners, polygons)</source>
+        <translation>Queen (közös él vagy sarok, poligonok)</translation>
+    </message>
+    <message>
+        <source>Rook (shared edges, polygons)</source>
+        <translation>Rook (közös él, poligonok)</translation>
+    </message>
+    <message>
+        <source>SCMC · spatially constrained multivariate clustering</source>
+        <translation>SCMC · térben korlátozott többváltozós klaszterezés</translation>
+    </message>
+    <message>
+        <source>Groups features with similar attribute values into clusters that are connected in space (regionalisation with the SKATER method, as in ArcGIS Pro).</source>
+        <translation>A hasonló attribútumértékű elemeket térben összefüggő klaszterekbe csoportosítja (regionalizáció a SKATER módszerrel, ahogy az ArcGIS Pro-ban).</translation>
+    </message>
+    <message>
+        <source>Layer with the cluster of every feature, automatic colours, HTML report with box plots.</source>
+        <translation>Réteg minden elem klaszterével, automatikus színekkel, HTML-jelentés dobozdiagramokkal.</translation>
+    </message>
+    <message>
+        <source>Analysis fields</source>
+        <translation>Elemzési mezők</translation>
+    </message>
+    <message>
+        <source>Number of clusters (0 = automatic)</source>
+        <translation>Klaszterek száma (0 = automatikus)</translation>
+    </message>
+    <message>
+        <source>Spatial constraint (who is a neighbour)</source>
+        <translation>Térbeli korlát (ki számít szomszédnak)</translation>
+    </message>
+    <message>
+        <source>Minimum cluster size (features)</source>
+        <translation>Minimális klaszterméret (elem)</translation>
+    </message>
+    <message>
+        <source>Largest number of clusters tried automatically</source>
+        <translation>Automatikusan kipróbált legnagyobb klaszterszám</translation>
+    </message>
+    <message>
+        <source>Permutations for membership probability (0 = off)</source>
+        <translation>Permutációk a tagsági valószínűséghez (0 = ki)</translation>
+    </message>
+    <message>
+        <source>Used for K nearest neighbours and the distance band. Empty: the CRS of the layer or the project.</source>
+        <translation>A K legközelebbi szomszédhoz és a távolságsávhoz kell. Üresen a réteg vagy a projekt CRS-e.</translation>
+    </message>
+    <message>
+        <source>Building the neighbourhood graph.</source>
+        <translation>A szomszédsági gráf felépítése.</translation>
+    </message>
+    <message>
+        <source>Clustering.</source>
+        <translation>Klaszterezés.</translation>
+    </message>
+    <message>
+        <source>Writing the output layer and the report.</source>
+        <translation>Az eredményréteg és a jelentés írása.</translation>
+    </message>
+    <message>
+        <source>Cluster (1 = largest)</source>
+        <translation>Klaszter (1 = a legnagyobb)</translation>
+    </message>
+    <message>
+        <source>Membership probability (0–1)</source>
+        <translation>Tagsági valószínűség (0–1)</translation>
+    </message>
+    <message>
+        <source>Features used</source>
+        <translation>Felhasznált elemek</translation>
+    </message>
+    <message>
+        <source>Pseudo-F statistic</source>
+        <translation>Pszeudo-F statisztika</translation>
+    </message>
+    <message>
+        <source>Share of variation explained (R²)</source>
+        <translation>Megmagyarázott variancia aránya (R²)</translation>
+    </message>
+    <message>
+        <source>Separate parts of the neighbourhood graph</source>
+        <translation>A szomszédsági gráf különálló részei</translation>
+    </message>
+    <message>
+        <source>Neighbour links</source>
+        <translation>Szomszédsági kapcsolatok</translation>
+    </message>
+    <message>
+        <source>Field standardisation</source>
+        <translation>Mezők standardizálása</translation>
+    </message>
+    <message>
+        <source>Spatial constraint</source>
+        <translation>Térbeli korlát</translation>
+    </message>
+    <message>
+        <source>Features with a missing value or geometry</source>
+        <translation>Hiányzó értékű vagy geometriájú elemek</translation>
+    </message>
+    <message>
+        <source>z-scores (mean 0, standard deviation 1)</source>
+        <translation>z-értékek (átlag 0, szórás 1)</translation>
+    </message>
+    <message>
+        <source>Features</source>
+        <translation>Elemek</translation>
+    </message>
+    <message>
+        <source>Analysis fields, ordered by how well the clusters separate them</source>
+        <translation>Elemzési mezők aszerint rendezve, mennyire különítik el őket a klaszterek</translation>
+    </message>
+    <message>
+        <source>Method: SKATER (Assunção et al. 2006), the method of the Spatially Constrained Multivariate Clustering tool of ArcGIS Pro. The fields are standardised, a minimum spanning tree joins the neighbours with the most similar values, and the tree is cut step by step where the cut reduces the differences within the clusters the most. Every cluster is therefore a connected group of neighbours.</source>
+        <translation>Módszer: SKATER (Assunção és mtsai, 2006), az ArcGIS Pro Spatially Constrained Multivariate Clustering eszközének módszere. A mezőket standardizálja, egy minimális feszítőfa köti össze a leghasonlóbb értékű szomszédokat, majd a fát lépésenként ott vágja el, ahol a vágás a legjobban csökkenti a klasztereken belüli különbségeket. Így minden klaszter szomszédos elemek összefüggő csoportja.</translation>
+    </message>
+    <message>
+        <source>The pseudo-F statistic (Calinski–Harabasz) compares the differences between clusters with those within them. Higher is better. With an automatic number of clusters the tool keeps the largest value.</source>
+        <translation>A pszeudo-F statisztika (Calinski–Harabasz) a klaszterek közötti különbségeket veti össze a klasztereken belüliekkel. A nagyobb érték a jobb. Automatikus klaszterszámnál az eszköz a legnagyobb értéket választja.</translation>
+    </message>
+    <message>
+        <source>R² shows how much of the variation of a field the clusters explain (0: none, 1: all). Fields with a high R² separate the clusters best, fields with a low R² hardly matter for the result.</source>
+        <translation>Az R² megmutatja, hogy egy mező változékonyságából mennyit magyaráznak a klaszterek (0: semmit, 1: mindent). A magas R²-ű mezők különítik el legjobban a klasztereket, az alacsony R²-űek alig számítanak az eredményben.</translation>
+    </message>
+    <message>
+        <source>Clusters are numbered by size, 1 is the largest.</source>
+        <translation>A klaszterek számozása méret szerint történik, az 1-es a legnagyobb.</translation>
+    </message>
+    <message>
+        <source>The result matches the Skater class of PySAL spopt with the same standardised fields, neighbourhood and minimum size. ArcGIS Pro can differ slightly when it builds its default neighbourhood differently (trimmed Delaunay triangulation).</source>
+        <translation>Az eredmény megegyezik a PySAL spopt Skater osztályáéval azonos standardizált mezők, szomszédság és minimális méret mellett. Az ArcGIS Pro kissé eltérhet, ha az alapértelmezett szomszédságát másképp építi fel (vágott Delaunay-háromszögelés).</translation>
+    </message>
+    <message>
+        <source>Choose a polygon or point layer and the numeric fields that describe the features.</source>
+        <translation>Válassz egy poligon- vagy pontréteget és az elemeket leíró numerikus mezőket.</translation>
+    </message>
+    <message>
+        <source>Choose who counts as a neighbour. Polygons usually use Queen contiguity, points K nearest neighbours.</source>
+        <translation>Add meg, ki számít szomszédnak. Poligonoknál általában Queen szomszédság, pontoknál K legközelebbi szomszéd.</translation>
+    </message>
+    <message>
+        <source>Leave the number of clusters at 0 to let the pseudo-F statistic choose it, or enter the number you need. A minimum cluster size prevents very small clusters.</source>
+        <translation>Ha a klaszterek számát 0-n hagyod, a pszeudo-F statisztika választ, vagy megadhatod a kívánt számot. A minimális klaszterméret megakadályozza a nagyon kicsi klasztereket.</translation>
+    </message>
+    <message>
+        <source>Optionally set permutations to measure how stable the membership of each feature is.</source>
+        <translation>Permutációkkal opcionálisan mérhető, mennyire stabil az egyes elemek besorolása.</translation>
+    </message>
+    <message>
+        <source>Input layer (polygons or points)</source>
+        <translation>Bemeneti réteg (poligonok vagy pontok)</translation>
+    </message>
+    <message>
+        <source>Numeric fields that describe the features. They are standardised (z-scores), so every field counts equally whatever its unit.</source>
+        <translation>Az elemeket leíró numerikus mezők. Az eszköz standardizálja őket (z-értékek), így minden mező egyformán számít, bármi a mértékegysége.</translation>
+    </message>
+    <message>
+        <source>With 0 the tool tries 2 to 30 clusters and keeps the number with the largest pseudo-F statistic, the best ratio of separation between clusters to similarity within them.</source>
+        <translation>0 esetén az eszköz 2–30 klasztert próbál ki, és azt a számot tartja meg, amelynél a pszeudo-F statisztika a legnagyobb, vagyis a klaszterek közötti elkülönülés és a klasztereken belüli hasonlóság aránya a legjobb.</translation>
+    </message>
+    <message>
+        <source>Only neighbours can end up in the same cluster, so each cluster is a connected area. Queen: polygons sharing an edge or a corner. Rook: only a shared edge. K nearest neighbours and the distance band use the centroids.</source>
+        <translation>Csak szomszédok kerülhetnek ugyanabba a klaszterbe, így minden klaszter összefüggő terület. Queen: közös élű vagy sarkú poligonok. Rook: csak közös él. A K legközelebbi szomszéd és a távolságsáv a középpontokat használja.</translation>
+    </message>
+    <message>
+        <source>No cluster may have fewer features. 1 means no limit, as in ArcGIS Pro.</source>
+        <translation>Egyik klaszterben sem lehet ennél kevesebb elem. Az 1 azt jelenti, hogy nincs korlát, ahogy az ArcGIS Pro-ban.</translation>
+    </message>
+    <message>
+        <source>Repeats the clustering on random spanning trees of the same neighbourhood. The membership probability is the share of runs in which a feature stays with the core of its cluster. 99 runs are usually enough. Larger values take longer.</source>
+        <translation>A klaszterezést ugyanannak a szomszédságnak véletlen feszítőfáin megismétli. A tagsági valószínűség azoknak a futásoknak az aránya, amelyekben az elem a klasztere magjával marad. Általában 99 futás elég, a nagyobb érték tovább tart.</translation>
+    </message>
+    <message>
+        <source>Analysis CRS for distances (empty: layer or project CRS)</source>
+        <translation>Elemzési CRS a távolságokhoz (üresen a réteg vagy a projekt CRS-e)</translation>
+    </message>
+    <message>
+        <source>Clusters, faded where membership is uncertain (needs permutations)</source>
+        <translation>Klaszterek, halványítva ahol a besorolás bizonytalan (permutációk kellenek)</translation>
+    </message>
+    <message>
+        <source>Queen and Rook contiguity need a polygon layer. For points choose K nearest neighbours.</source>
+        <translation>A Queen és a Rook szomszédsághoz poligonréteg kell. Pontoknál válaszd a K legközelebbi szomszédot.</translation>
+    </message>
+    <message>
+        <source>Choose at least one numeric analysis field other than the identifier.</source>
+        <translation>Válassz legalább egy numerikus elemzési mezőt az azonosítón kívül.</translation>
+    </message>
+    <message>
+        <source>Clustering needs at least 3 features.</source>
+        <translation>A klaszterezéshez legalább 3 elem kell.</translation>
+    </message>
+    <message>
+        <source>Mean membership probability</source>
+        <translation>Átlagos tagsági valószínűség</translation>
+    </message>
+    <message>
+        <source>Features with membership probability below 0.5</source>
+        <translation>0,5 alatti tagsági valószínűségű elemek</translation>
+    </message>
+    <message>
+        <source>Values of the analysis fields by cluster</source>
+        <translation>Az elemzési mezők értékei klaszterenként</translation>
+    </message>
+    <message>
+        <source>The faded style needs permutations. The clusters are shown with plain colours.</source>
+        <translation>A halványított stílushoz permutációk kellenek. A klaszterek egyszerű színekkel jelennek meg.</translation>
+    </message>
+    <message>
+        <source>Pseudo-F statistic by number of clusters</source>
+        <translation>Pszeudo-F statisztika a klaszterszám szerint</translation>
+    </message>
+    <message>
+        <source>{0} clusters.</source>
+        <translation>{0} klaszter.</translation>
+    </message>
+    <message>
+        <source>Features with a missing value or geometry: {0}. They are kept in the output without a cluster.</source>
+        <translation>Hiányzó értékű vagy geometriájú elemek: {0}. Az eredményben klaszter nélkül maradnak meg.</translation>
+    </message>
+    <message>
+        <source>{0} clusters of at least {1} features need more features than the {2} available.</source>
+        <translation>{0}, egyenként legalább {1} elemű klaszterhez több elem kell, mint a rendelkezésre álló {2}.</translation>
+    </message>
+    <message>
+        <source>{0} features and {1} permutations: this can take several minutes.</source>
+        <translation>{0} elem és {1} permutáció: ez több percig is tarthat.</translation>
+    </message>
+    <message>
+        <source>automatic, largest pseudo-F between 2 and {0}</source>
+        <translation>automatikus, a legnagyobb pszeudo-F 2 és {0} között</translation>
+    </message>
+    <message>
+        <source>Pseudo-F</source>
+        <translation>Pszeudo-F</translation>
+    </message>
+    <message>
+        <source>Membership probability: the clustering was repeated {0} times on random spanning trees of the same neighbourhood. The value is the share of runs in which the feature stayed with the core of its cluster. Values below 0.5 mark features on the border between clusters.</source>
+        <translation>Tagsági valószínűség: a klaszterezés {0}-szor ismétlődött ugyanannak a szomszédságnak véletlen feszítőfáin. Az érték azoknak a futásoknak az aránya, amelyekben az elem a klasztere magjával maradt. A 0,5 alatti értékek a klaszterek határán lévő elemeket jelzik.</translation>
+    </message>
+    <message>
+        <source>An analysis field is constant. Remove it, it cannot separate clusters.</source>
+        <translation>Az egyik elemzési mező állandó. Hagyd ki, mert nem választhatja szét a klasztereket.</translation>
+    </message>
+    <message>
+        <source>The neighbourhood graph has no links. Choose another spatial relationship.</source>
+        <translation>A szomszédsági gráfban nincs kapcsolat. Válassz másik térbeli viszonyt.</translation>
+    </message>
+    <message>
+        <source>No split into at least two clusters is possible with these settings.</source>
+        <translation>Ezekkel a beállításokkal nem lehet legalább két klaszterre bontani.</translation>
+    </message>
+    <message>
+        <source>The neighbourhood graph falls into {0} separate parts (for example islands). Each part is at least one cluster, because a cluster must be connected.</source>
+        <translation>A szomszédsági gráf {0} különálló részre esik szét (például szigetek). Minden rész legalább egy klaszter, mert a klasztereknek összefüggőnek kell lenniük.</translation>
+    </message>
+    <message>
+        <source>A separate part of the neighbourhood graph has fewer features ({0}) than the minimum cluster size. Lower the minimum size or choose a neighbourhood that connects every feature.</source>
+        <translation>A szomszédsági gráf egyik különálló részében kevesebb elem van ({0}), mint a minimális klaszterméret. Csökkentsd a minimális méretet, vagy válassz olyan szomszédságot, amely minden elemet összeköt.</translation>
+    </message>
+    <message>
+        <source>The neighbourhood graph has {0} separate parts, so at least {0} clusters are needed. Increase the number of clusters or choose a neighbourhood that connects more features (for example K nearest neighbours).</source>
+        <translation>A szomszédsági gráf {0} különálló részből áll, ezért legalább {0} klaszter kell. Növeld a klaszterek számát, vagy válassz olyan szomszédságot, amely több elemet köt össze (például K legközelebbi szomszéd).</translation>
+    </message>
+    <message>
+        <source>Only {0} clusters could be formed with the minimum cluster size, fewer than the {1} requested.</source>
+        <translation>A minimális klaszterméret mellett csak {0} klaszter jöhetett létre, kevesebb a kért {1}-nél.</translation>
     </message>
 </context>
 </TS>

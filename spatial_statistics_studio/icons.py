@@ -26,6 +26,7 @@ TOOL_GROUP = {
     "ripley_k": "point_pattern",
     "hdbscan": "clustering",
     "optics": "clustering",
+    "scmc": "clustering",
     "cluster_sensitivity": "clustering",
     "spatial_weights": "autocorrelation",
     "global_moran": "autocorrelation",
@@ -73,6 +74,8 @@ SHAPES = {
     # clustering
     "hdbscan": f'<path d="M12 3v4M5 7h14M5 7v5M19 7v5M3 12h4M17 12h4M3 12v8M7 12v8M17 12v8M21 12v8" {L}/>',
     "optics": f'<path d="M3 21h18" {L}/><path d="M4 6v15M7 15v6M10 17v4M13 7v14M16 16v5M19 18v3" {L}/>',
+    "scmc": f'<path d="M3 3h10v6h8v12H3z" {L}/><path d="M3 12h10V3M13 12v9" {L} stroke-width="1.2"/>'
+    f'<rect x="3" y="3" width="10" height="9" {D} fill-opacity=".55"/><rect x="13" y="9" width="8" height="12" {D} fill-opacity=".25"/>',
     "cluster_sensitivity": f'<rect x="3" y="3" width="5" height="5" {D}/><rect x="9.5" y="3" width="5" height="5" {D} fill-opacity=".6"/>'
     f'<rect x="16" y="3" width="5" height="5" {D} fill-opacity=".3"/><rect x="3" y="9.5" width="5" height="5" {D} fill-opacity=".6"/>'
     f'<rect x="9.5" y="9.5" width="5" height="5" {D}/><rect x="16" y="9.5" width="5" height="5" {D} fill-opacity=".6"/>'

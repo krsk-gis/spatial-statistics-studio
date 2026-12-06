@@ -132,7 +132,7 @@ check(
 tool_actions = [a for m in submenus for a in m.actions()]
 check(
     "tool actions with icons",
-    lambda: (len(tool_actions) == 20 and all(not a.icon().isNull() for a in tool_actions))
+    lambda: (len(tool_actions) == 21 and all(not a.icon().isNull() for a in tool_actions))
     or require(False, len(tool_actions)),
 )
 check("toolbar present", lambda: require(plugin.toolbar is not None and plugin.toolbar_action is not None))

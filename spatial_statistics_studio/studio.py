@@ -113,7 +113,7 @@ class Studio(QDockWidget):
         banner.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         row = QHBoxLayout(banner)
         row.setContentsMargins(11, 8, 6, 8)
-        self.banner_label = QLabel("Spatial Statistics <b>Studio</b> · 2.3.10")
+        self.banner_label = QLabel("Spatial Statistics <b>Studio</b> · 2.4.0")
         row.addWidget(self.banner_label, 1)
         self.logo = QLabel()
         self.logo.setPixmap(QIcon(str(Path(__file__).with_name("icon.png"))).pixmap(26, 26))

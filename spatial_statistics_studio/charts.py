@@ -326,3 +326,66 @@ def heatmaps(tables, row_title, column_title, row_values, column_values, referen
 })();
 """
     return html, script
+
+
+def box_plots(names, values, labels, numbers):
+    """One horizontal box plot per variable, one box per cluster, in the units of the field.
+
+    Boxes show the quartiles, the whiskers reach the most extreme value within 1.5 × IQR, the dot
+    is the mean. Plain SVG with tooltips, so the report stays a single offline file.
+    """
+    parts = []
+    for v, name in enumerate(names):
+        column = np.asarray(values[:, v], float)
+        finite = column[np.isfinite(column)]
+        if not finite.size:
+            continue
+        low, high = float(finite.min()), float(finite.max())
+        if high <= low:
+            high = low + 1.0
+        rows = len(numbers)
+        height = 46 + 24 * rows
+        X = lambda value: 120 + 600 * (value - low) / (high - low)  # noqa: E731
+        items = [f'<svg viewBox="0 0 760 {height}" role="img" aria-label="{escape(str(name))}">']
+        for tick in np.linspace(low, high, 5):
+            items.append(
+                f'<path d="M{X(tick):.1f} 8 V{height - 30}" stroke="#dce6df"/>'
+                f'<text x="{X(tick):.1f}" y="{height - 14}" text-anchor="middle" font-size="11">{tick:.4g}</text>'
+            )
+        for row, number in enumerate(numbers):
+            data = column[(labels == number) & np.isfinite(column)]
+            y = 20 + 24 * row
+            items.append(
+                f'<text x="112" y="{y + 4}" text-anchor="end" font-size="11">{escape(tr("Cluster {0}").format(number))}</text>'
+            )
+            if not data.size:
+                continue
+            q1, median, q3 = np.quantile(data, [0.25, 0.5, 0.75])
+            reach = 1.5 * (q3 - q1)
+            inside = data[(data >= q1 - reach) & (data <= q3 + reach)]
+            lo, hi = float(inside.min()), float(inside.max())
+            color = cluster_color(number)
+            tip = (
+                f"{tr('Cluster {0}').format(number)} · n={data.size} · {tr('Mean')} {data.mean():.4g} · "
+                f"{tr('Median')} {median:.4g} · Q1 {q1:.4g} · Q3 {q3:.4g}"
+            )
+            items.append(
+                f"<g><title>{escape(tip)}</title>"
+                f'<path d="M{X(lo):.1f} {y} H{X(q1):.1f} M{X(q3):.1f} {y} H{X(hi):.1f} '
+                f'M{X(lo):.1f} {y - 5} V{y + 5} M{X(hi):.1f} {y - 5} V{y + 5}" stroke="{color}" stroke-width="1.5"/>'
+                f'<rect x="{X(q1):.1f}" y="{y - 8}" width="{max(X(q3) - X(q1), 1):.1f}" height="16" '
+                f'fill="{color}" fill-opacity=".35" stroke="{color}"/>'
+                f'<path d="M{X(median):.1f} {y - 8} V{y + 8}" stroke="{color}" stroke-width="2.5"/>'
+                f'<circle cx="{X(data.mean()):.1f}" cy="{y}" r="3" fill="#ffffff" stroke="{color}" stroke-width="1.5"/>'
+                "</g>"
+            )
+            outliers = data[(data < q1 - reach) | (data > q3 + reach)]
+            for value in outliers[:200]:
+                items.append(f'<circle cx="{X(value):.1f}" cy="{y}" r="1.8" fill="{color}" opacity=".7"/>')
+        items.append("</svg>")
+        parts.append(f"<h3>{escape(str(name))}</h3>" + "".join(items))
+    caption = tr(
+        "Box: middle half of the values (quartiles). Thick line: median. White dot: mean. Whiskers: the most extreme "
+        "values within 1.5 × the box width, dots beyond them are outliers. Hover over a box for the numbers."
+    )
+    return "".join(parts) + f"<p>{escape(caption)}</p>"
