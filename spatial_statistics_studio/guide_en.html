@@ -12,7 +12,7 @@
   <img src="icon.png" alt="">
   <div>
     <h1>Spatial Statistics Studio</h1>
-    <p>User and methods guide · QGIS 3.40 or later, QGIS 4 · 2.4.0</p>
+    <p>User and methods guide · QGIS 3.40 or later, QGIS 4 · 2.5.0</p>
   </div>
 </header>
 <nav aria-label="Contents">
@@ -26,6 +26,7 @@
   <a href="#cluster-demo">Try clustering</a>
   <a href="#point-pattern">Point pattern analysis</a>
   <a href="#autocorrelation">Spatial autocorrelation</a>
+  <a href="#geostatistics">Geostatistics</a>
   <a href="#multiscale">Multiscale analysis (MAUP)</a>
   <a href="#large">Large datasets</a>
   <a href="#self-test">Self-test</a>
@@ -34,9 +35,9 @@
 
 <h2 id="start">Installation and start</h2>
 <ol>
-  <li>In QGIS open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong> and choose <code>Spatial_Statistics_Studio_v2.4.0.zip</code>.</li>
+  <li>In QGIS open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong> and choose <code>Spatial_Statistics_Studio_v2.5.0.zip</code>.</li>
   <li>If an earlier version is installed under the name Spatial Statistics Lab or Spatial Regression Lab, uninstall it first. Spatial Statistics Studio installs under a new identifier and replaces both.</li>
-  <li>The tools are available from the Spatial Statistics Studio toolbar button, from <strong>Plugins → Spatial Statistics Studio</strong> and from <strong>Processing → Toolbox → Spatial Statistics Studio</strong>. Menu and toolbox have five groups: <strong>Regression</strong>, <strong>Clustering</strong>, <strong>Point pattern analysis</strong>, <strong>Spatial autocorrelation</strong> and <strong>Multiscale analysis</strong>.</li>
+  <li>The tools are available from the Spatial Statistics Studio toolbar button, from <strong>Plugins → Spatial Statistics Studio</strong> and from <strong>Processing → Toolbox → Spatial Statistics Studio</strong>. Menu and toolbox have six groups: <strong>Regression</strong>, <strong>Clustering</strong>, <strong>Point pattern analysis</strong>, <strong>Spatial autocorrelation</strong>, <strong>Geostatistics</strong> and <strong>Multiscale analysis</strong>.</li>
   <li>Less frequently needed settings are in the collapsed <strong>Advanced Parameters</strong> group of each tool. To keep the results, save the layer to a GeoPackage and the report to an HTML file.</li>
   <li>Every tool dialog has a short description on the right. Hover over a parameter for more detail, and the <strong>Help</strong> button opens this guide.</li>
 </ol>
@@ -303,6 +304,62 @@
 <h3>Weights and settings</h3><p>Queen: polygons sharing an edge or corner; Rook: shared edge only. Requires valid polygon topology. KNN: choose k less than n; symmetric union optional. Fixed distance: equal weights for neighbours in the band. Inverse distance: 1/d within the band; coincident locations are rejected. Automatic band equals the largest nearest-neighbour distance (if positive). Distances are planar metres between points or polygon centroids, with a projected CRS. Row standardisation divides weights by row sums. Gi* adds a self-weight before standardisation: automatic is 1 for binary weights, median link weight for inverse distance. Missing values are excluded before weights construction; islands must be resolved before inference.</p>
 <p>Local tests optionally use Benjamini–Hochberg FDR adjusted p-values, not an exact Esri implementation. With many tests, increase permutations for sufficient p-value resolution. As in esda, one set of random draws is shared by all features, so local Moran handles tens of thousands of features in seconds. Permutation results depend on the random seed and are not identical to analytical ArcGIS statistics.</p>
 <h3>Try it</h3><p>Open the synthetic urban microclimate grid from the toolbar, choose a numeric non-ID field and Queen contiguity. Run weights diagnostics, then global Moran and local Moran or Gi*. Compare Rook and KNN and consider how the neighbourhood changes the conclusions. Export the layer as GeoPackage and the report as HTML.</p>
+<h2 id="geostatistics">Geostatistics · variogram and kriging</h2>
+<p>Geostatistics treats a measured attribute (air temperature, soil moisture, a pollutant concentration) as a continuous surface that was sampled at scattered points. The <strong>variogram</strong> describes how quickly the values grow apart with distance, and <strong>kriging</strong> uses that description to estimate the surface between the points together with a standard error for every pixel. Kriging is the best linear unbiased estimator when the variogram is right, so the variogram step deserves most of the attention.</p>
+<p>Both tools need single points (or polygons, whose centroids are used), a numeric field and a projected CRS in metres. Points at the same location are merged into their mean and reported. The variogram uses all pairs, so it samples 20 000 points at random above that size (seed 42).</p>
+
+<h3>Variogram · empirical variogram and model fitting</h3>
+<p>The semivariance of a pair is half the squared difference of its two values. Pairs are grouped into equal <strong>lag classes</strong> (15 by default) up to the maximum distance, which by default is half the diagonal of the bounding box of the points. The <em>Matheron</em> estimator averages the semivariances. The <em>Cressie–Hawkins</em> estimator averages the square roots of the absolute differences and is much less sensitive to a few outliers. Classes with fewer than 30 pairs are unreliable, the report counts them.</p>
+<p>Four models are fitted by weighted least squares. The default weighting gives each class the weight N/h² (number of pairs over the squared distance), so the first classes, which matter most for kriging, count the most, as in gstat. N/γ² (Cressie 1985), N alone and equal weights are available. <em>Automatic</em> chooses the model with the lowest AIC.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Model</th><th>Shape near the origin</th><th>Typical use</th></tr></thead>
+  <tbody>
+    <tr><td>Spherical</td><td>linear, reaches the sill exactly at the range</td><td>the most common choice, patchy phenomena with a clear zone of influence</td></tr>
+    <tr><td>Exponential</td><td>linear, approaches the sill gradually</td><td>rough surfaces, soil properties, many environmental data</td></tr>
+    <tr><td>Gaussian</td><td>parabolic, very smooth</td><td>smooth, slowly changing surfaces such as temperature or elevation. Without a nugget it can make kriging unstable.</td></tr>
+    <tr><td>Matérn</td><td>controlled by the smoothness ν</td><td>a flexible family between exponential (ν = 0.5) and Gaussian (ν → ∞), ν is fitted between 0.2 and 5</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Three parameters describe every model. The <strong>nugget</strong> is the jump at zero distance (measurement error and variation shorter than the shortest sampling distance). The <strong>partial sill</strong> is the spatially structured variance, nugget plus partial sill is the <strong>sill</strong>. The <strong>range</strong> is the distance beyond which values are practically uncorrelated. For the exponential, Gaussian and Matérn models it is the practical range, where 95% of the partial sill is reached, as in ArcGIS Pro. The report also gives the share of the nugget in the sill. Below 25% the spatial dependence is strong, between 25% and 75% moderate, above 75% weak (Cambardella et al. 1994).</p>
+<p><strong>Directions and anisotropy.</strong> With directional variograms switched on (default) the tool also computes variograms in four directions (0°, 45°, 90° and 135°, ±22.5°, azimuth clockwise from grid north) and a <strong>variogram map</strong>, the semivariance by lag vector. If the variogram reaches its sill at different distances in different directions, the field is anisotropic. The tool fits a model in each direction and suggests the direction of the longest range and the ratio of the shortest to the longest range. Enter these two numbers in the anisotropy parameters of the variogram and of the kriging tool. A ratio of 1 means no anisotropy.</p>
+<p><strong>Trend.</strong> A variogram that keeps rising and never levels off usually means a large-scale trend (values rising towards one side or towards the centre of the area). Under <em>Advanced parameters</em> a linear or quadratic trend surface can be removed by least squares, and the variogram is then computed from the residuals. The report gives the R² of the trend. Use such a residual variogram with universal kriging of the same order.</p>
+<p><strong>Outputs.</strong> The table output holds every lag class (direction, distance, pairs, semivariance and the model value). The optional <strong>model file</strong> (JSON) stores the fitted model with its anisotropy and trend order and can be loaded by the kriging tool. The HTML report shows the variogram with all fitted models, the directional variograms, the variogram map and a comparison table of the models.</p>
+
+<h3>Kriging · ordinary, simple and universal</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Method</th><th>Assumption about the mean</th><th>When to use</th></tr></thead>
+  <tbody>
+    <tr><td>Ordinary kriging</td><td>constant but unknown within each neighbourhood</td><td>the usual choice when there is no clear trend</td></tr>
+    <tr><td>Simple kriging</td><td>known and constant (the mean of the data)</td><td>stationary data with a reliable mean. Far from the points the estimate returns to that mean.</td></tr>
+    <tr><td>Universal kriging, linear or quadratic trend</td><td>a linear or quadratic surface of the coordinates</td><td>a clear large-scale trend. Fit the variogram on the residuals of the same trend (the tool does this automatically).</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Variogram for kriging.</strong> The tool fits its own variogram on the same data (for universal kriging on the trend residuals), with <em>Automatic</em> choosing the model with the lowest leave-one-out cross-validation error. A model file from the Variogram tool can be given instead, or the nugget, partial sill, range and ν can be entered by hand under <em>Advanced parameters</em>.</p>
+<p><strong>Neighbourhood.</strong> By default each pixel uses its 16 nearest points (local kriging), which keeps the run fast for hundreds of thousands of pixels and lets the mean vary across the area. A search radius and a minimum number of points can leave pixels empty where data are too sparse. With 0 neighbours every point is used in one global system (up to 1 500 points). Anisotropy is applied by rotating and stretching the coordinates, so the neighbours are also chosen in the anisotropic distance.</p>
+<p><strong>Outputs.</strong> The estimate raster and the <strong>standard error</strong> raster (square root of the kriging variance) are float GeoTIFFs with an empty value for pixels outside the mask or without enough points. The pixel size is chosen automatically (about 250 pixels along the longer side) unless given. A study area polygon limits the computation to its inside. The standard error depends only on the configuration of the points and the variogram, not on the values, so it shows where new measurements would help most.</p>
+<p><strong>Cross-validation.</strong> Every point is removed in turn and estimated from the others with the same settings. The optional point layer holds the cross-validated estimate, its standard error, the residual (observed − estimate) and the standardised residual. Read the report as follows.</p>
+<ul>
+  <li><strong>Mean residual</strong> close to zero means the estimate is unbiased.</li>
+  <li><strong>RMSE</strong> and MAE are the typical error in the units of the field. Compare them with the standard deviation of the data.</li>
+  <li><strong>Mean standard error</strong> close to the RMSE and <strong>RMS of the standardised residuals</strong> close to 1 mean the standard error raster is realistic. Above 1 the uncertainty is underestimated (often a nugget that is too small), below 1 it is overestimated.</li>
+  <li>Large standardised residuals (above 2.5 in absolute value) mark points that disagree with their neighbours. Check them for measurement errors.</li>
+</ul>
+
+<h3>Try it with the air temperature stations</h3>
+<p>The synthetic sample has 170 stations (EPSG:23700) with air temperature (<code>leghom_c</code>, °C) and relative humidity (<code>rel_para</code>, %). The temperature contains a warm urban heat island in the centre, a spatially correlated component with a range of about 2.6 km, stretched along the 125° direction (ratio 0.45), and measurement noise. Open it from the toolbar menu.</p>
+<ol>
+  <li>Run <strong>Variogram</strong> on <code>leghom_c</code> with the defaults. The variogram keeps rising up to the largest distance, the sign of the heat island trend.</li>
+  <li>Run it again with a <strong>quadratic trend</strong> removed (<em>Advanced parameters</em>). The trend explains about 60% of the variance, and the residual variogram now levels off at a range of about 2.4 km with a nugget share of about 20%. The suggested anisotropy is about 135° and 0.43, close to the 125° and 0.45 used to generate the data.</li>
+  <li>Enter the suggested anisotropy (135°, 0.45), keep the quadratic trend and save the model file.</li>
+  <li>Run <strong>Kriging</strong> on <code>leghom_c</code> with <em>Universal kriging · quadratic trend</em> and the model file, 50 m pixels. The cross-validation RMSE is about 0.50 °C and the RMS of the standardised residuals is close to 1, so the standard error raster is realistic.</li>
+  <li>For comparison run ordinary kriging without a model file. Its automatic variogram has a range at the upper search limit, which the report flags. The estimates are similar inside the station network, but the model does not describe the structure of the field and the trend is not separated from the local variation.</li>
+</ol>
+<p><strong>Limits.</strong> Kriging assumes that the variogram is the same over the whole area (stationarity of the residuals) and that the values are roughly normally distributed. Transform strongly skewed data (for example with a logarithm) before the analysis and keep in mind that the back-transformed estimate is then not the mean. Distances are planar, so use a local projected CRS. Results match PyKrige and GSTools for the same variogram.</p>
+
 <h2 id="multiscale">Multiscale grid analysis (MAUP)</h2>
 <p>Compare spatial patterns of the same point dataset across grid sizes and grid placements. Use this when investigating the sensitivity of hotspots and global autocorrelation to aggregation, for example for urban events.</p>
 <ol><li>Select single points, the actual study polygon and a suitable local projected CRS. Polygons are dissolved; multipart areas and holes are retained. Clip points outside the study area first.</li><li>Enter 2–8 sizes in metres (e.g. 250, 500, 1000). All baseline grids share the lower-left corner of the study bounding box. With the offset option four origins are tested. The legend calls them <em>base grid</em>, <em>½ cell east</em>, <em>½ cell north</em> and <em>½ cell north-east</em>, so the same scale is seen with different cell boundaries, the zoning effect of MAUP. The fields hold the east and north offsets as a share of the cell size (0 or 0.5).</li><li><strong>Cell shape</strong> can be squares, hexagons or both. A hexagon has the same area as the square of the same nominal size (0.0625 km² at 250 m), so counts and densities are comparable, the centre spacing is 1.075 × size. A hexagon has six edge neighbours and no corner neighbours, so it is less sensitive to the grid orientation and its neighbour relations are uniform. With both shapes the scenarios of the two shapes can be compared side by side.</li><li>Choose count or points/km². Positive-area clipped cells, including zero counts, are retained. Each point is counted once per grid. Counts depend on cell area; density can be unstable in tiny edge cells.</li><li>Choose Queen, Rook, symmetrised KNN or fixed distance. Relations refer to the original lattice and grid centres. With hexagons Queen and Rook are identical. Queen/Rook change physical neighbourhood scale with cell size; a fixed distance keeps the physical threshold constant. Isolated cells are excluded from inference.</li><li>Global Moran I and Geary C use permutations; Gi* uses analytical z and p values. Optional local Moran I uses conditional permutations and 95% classes. BH-FDR applies within each scenario. Low permutation counts limit local p-value resolution.</li></ol>
@@ -313,7 +370,7 @@
 
 <h2 id="studio">Spatial Statistics Studio – integrated analysis workspace</h2>
 <p>Click the main toolbar icon to open the dockable Studio. The adjacent arrow opens the familiar tools menu. Studio complements the QGIS map and native Processing dialogs.</p>
-<ol><li>The tools follow the methodological path from descriptive and exploratory methods towards inferential and explanatory models. Point pattern analysis, clustering, spatial autocorrelation, multiscale analysis and finally regression, there from exploratory OLS through GLR, spatial autoregression, GWR and MGWR to Random Forest.</li>
+<ol><li>The tools follow the methodological path from descriptive and exploratory methods towards inferential and explanatory models. Point pattern analysis, clustering, spatial autocorrelation, geostatistics (variogram and kriging), multiscale analysis and finally regression, there from exploratory OLS through GLR, spatial autoregression, GWR and MGWR to Random Forest.</li>
 <li>The <strong>⚙</strong> button next to the search box customises the panel. Set the text size, switch to short tool names, hide the help pane or the title bar, and turn groups off. Use the ⚙ menu to choose a colour theme (petrol, midnight blue, graphite and amber, burgundy, forest green, violet, light, the QGIS theme colours or your own title bar and accent colour) and an icon style (colourful with one colour per group, theme colour, monochrome or no icons). Every option reads well on the dark QGIS theme. Right-click a tool to move it up or down, hide it or mark it as a favourite. Studio remembers collapsed groups, the pane split and the group filter. The same menu restores the default order or every setting. Search also finds hidden tools.</li>
 <li>The <strong>Recent</strong> tab lists the 15 tools you opened most recently, with the time and the number of times. Double-click to open one again. The list can be cleared.</li>
 <li>On the Tools tab, search by method name or ID, filter by group, and mark favourites. The selected tool shows its help. A compatible active vector layer is preselected.</li>
@@ -331,22 +388,25 @@
 <tr><td>MGWR</td><td>n², memory too</td><td>1 000 observations, hard limit about 1 800</td></tr>
 <tr><td>HDBSCAN, OPTICS</td><td>n²</td><td>50 000 points</td></tr>
 <tr><td>Spatial autoregression, Moran, Geary, LISA, Gi*</td><td>about n</td><td>100 000 features</td></tr>
-<tr><td>Ripley K / L</td><td>n² per simulation</td><td>hard limit 2 500 points</td></tr></table>
+<tr><td>Ripley K / L</td><td>n² per simulation</td><td>hard limit 2 500 points</td></tr>
+<tr><td>Variogram</td><td>n² pairs</td><td>20 000 points, above that a random sample</td></tr>
+<tr><td>Kriging</td><td>pixels × neighbours³</td><td>a million pixels with 16 neighbours in about half a minute, global kriging up to 1 500 points</td></tr></table>
 <p>For a quick first look use a random sample or a coarser aggregation, then run the final analysis on the full data.</p>
 
 <h2 id="self-test">Self-test</h2>
 <p><strong>Diagnostics → Self-test</strong> runs every tool on the bundled sample data and compares the results with stored reference values. Run it after installing or updating QGIS, its Python libraries or the plugin. It takes a few seconds.</p>
-<ul><li>The reference values were produced by this version and checked against statsmodels, mgwr, PySAL (spreg, esda, pointpats), scikit-learn and hdbscan.</li>
+<ul><li>The reference values were produced by this version and checked against statsmodels, mgwr, PySAL (spreg, esda, pointpats), scikit-learn, hdbscan, PyKrige and GSTools.</li>
 <li>Deterministic outputs (coefficients, local statistics, cluster labels, densities) are compared to a relative tolerance of 10⁻⁶. Outputs that depend on random permutations or on optional libraries are only run, because their random streams may change between library versions. HDBSCAN is compared with minimum samples 2: with the default settings many mutual reachability distances are equal, and their order, so the labels near a split, follows the sorting routine of NumPy on the given processor, exactly as in scikit-learn and hdbscan.</li>
 <li>The HTML report lists the plugin, QGIS, Python, NumPy, SciPy, scikit-learn and XGBoost versions. If a row says Test failed, send the report to the maintainer.</li>
 <li>From the Python console the same test runs with <code>from spatial_statistics_studio.selftest import run; run()</code>.</li></ul>
 
 <h2 id="limits">Methodological limits</h2>
 <ul>
-  <li>The plugin uses NumPy and SciPy. Regression results may differ from ArcGIS Pro and other tools because of bandwidth definition, optimisation or standard error computation. The HDBSCAN and OPTICS results match scikit-learn, the SCMC results match PySAL spopt.</li>
+  <li>The plugin uses NumPy and SciPy. Regression results may differ from ArcGIS Pro and other tools because of bandwidth definition, optimisation or standard error computation. The HDBSCAN and OPTICS results match scikit-learn, the SCMC results match PySAL spopt, the variograms and kriging estimates match PyKrige and GSTools.</li>
   <li>MGWR works with dense matrices. Memory grows with the square of the number of observations and with the number of model terms. Local standard errors are conditional on the selected bandwidths.</li>
   <li>Spatial autoregression fits a Gaussian model by maximum likelihood. The spatial parameters are limited to between −0.99 and 0.99, and standard errors are computed with the estimated spatial parameters fixed.</li>
-  <li>The plugin predicts onto vector layers. Raster values can be attached beforehand with the QGIS sampling tools. The saved GLR model uses the plugin's own JSON format.</li>
+  <li>Kriging assumes a stationary variogram (after removing the trend) and works with planar distances. Its standard error is conditional on the variogram, the uncertainty of the variogram itself is not included.</li>
+  <li>The regression tools predict onto vector layers. Raster values can be attached beforehand with the QGIS sampling tools. The saved GLR model uses the plugin's own JSON format.</li>
 </ul>
 
 <h2 id="references">References</h2>
@@ -358,8 +418,17 @@
   <li>Campello, R. J. G. B., Moulavi, D., Zimek, A., Sander, J. (2015). Hierarchical density estimates for data clustering, visualization, and outlier detection. <em>ACM Transactions on Knowledge Discovery from Data</em> 10(1), 5.</li>
   <li>McInnes, L., Healy, J., Astels, S. (2017). hdbscan. Hierarchical density based clustering. <em>Journal of Open Source Software</em> 2(11), 205.</li>
   <li>Fotheringham, A. S., Yang, W., Kang, W. (2017). Multiscale geographically weighted regression (MGWR). <em>Annals of the American Association of Geographers</em> 107(6), 1247–1265.</li>
+  <li>Cambardella, C. A., Moorman, T. B., Novak, J. M., Parkin, T. B., Karlen, D. L., Turco, R. F., Konopka, A. E. (1994). Field-scale variability of soil properties in central Iowa soils. <em>Soil Science Society of America Journal</em> 58(5), 1501–1511.</li>
+  <li>Cressie, N. (1985). Fitting variogram models by weighted least squares. <em>Mathematical Geology</em> 17(5), 563–586.</li>
+  <li>Cressie, N. (1993). <em>Statistics for Spatial Data</em>. Revised edition. Wiley, New York.</li>
+  <li>Cressie, N., Hawkins, D. M. (1980). Robust estimation of the variogram. <em>Mathematical Geology</em> 12(2), 115–125.</li>
+  <li>Dubrule, O. (1983). Cross validation of kriging in a unique neighborhood. <em>Mathematical Geology</em> 15(6), 687–699.</li>
+  <li>Isaaks, E. H., Srivastava, R. M. (1989). <em>An Introduction to Applied Geostatistics</em>. Oxford University Press, New York.</li>
+  <li>Journel, A. G., Huijbregts, C. J. (1978). <em>Mining Geostatistics</em>. Academic Press, London.</li>
+  <li>Matheron, G. (1963). Principles of geostatistics. <em>Economic Geology</em> 58(8), 1246–1266.</li>
+  <li>Stein, M. L. (1999). <em>Interpolation of Spatial Data. Some Theory for Kriging</em>. Springer, New York.</li>
 </ul>
-<p><a href="https://docs.qgis.org/3.40/en/docs/user_manual/plugins/plugins.html#the-install-from-zip-tab">QGIS install from ZIP</a> · <a href="https://hdbscan.readthedocs.io/">hdbscan documentation</a> · <a href="https://scikit-learn.org/stable/modules/clustering.html">scikit-learn clustering</a> · <a href="https://mgwr.readthedocs.io/">PySAL MGWR documentation</a></p>
+<p><a href="https://docs.qgis.org/3.40/en/docs/user_manual/plugins/plugins.html#the-install-from-zip-tab">QGIS install from ZIP</a> · <a href="https://hdbscan.readthedocs.io/">hdbscan documentation</a> · <a href="https://scikit-learn.org/stable/modules/clustering.html">scikit-learn clustering</a> · <a href="https://mgwr.readthedocs.io/">PySAL MGWR documentation</a> · <a href="https://geostat-framework.readthedocs.io/projects/pykrige/">PyKrige documentation</a> · <a href="https://geostat-framework.readthedocs.io/projects/gstools/">GSTools documentation</a></p>
 </main>
 </body>
 </html>

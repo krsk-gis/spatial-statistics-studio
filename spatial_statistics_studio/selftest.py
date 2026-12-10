@@ -2,7 +2,7 @@
 with reference values stored in selftest_expected.json.
 
 The reference values were produced by this version and checked against statsmodels, mgwr,
-PySAL (spreg, esda, pointpats), scikit-learn and hdbscan. Only deterministic outputs are
+PySAL (spreg, esda, pointpats), scikit-learn, hdbscan, PyKrige and GSTools. Only deterministic outputs are
 compared to tight tolerances. Results that depend on random permutations or on optional
 libraries are only checked for completing without error, because their random streams may
 change between NumPy or scikit-learn versions.
@@ -43,6 +43,8 @@ HERE = Path(__file__).resolve().parent
 EXPECTED = HERE / "selftest_expected.json"
 POINTS = str(HERE / "examples" / "kozlekedesi_balesetek.gpkg")
 GRID = str(HERE / "examples" / "varosi_mikroklima.gpkg")
+STATIONS = str(HERE / "examples" / "leghomerseklet_allomasok.gpkg")
+RASTER_TOOLS = ("advanced_kde", "kriging")
 WINDOW = "731400,739600,96900,105100 [EPSG:23700]"
 X = ["lombkorona_arany", "burkolt_arany"]
 # Outputs that depend on random permutations or on optional libraries.
@@ -83,6 +85,16 @@ CASES = [
     ("global_geary", "global_geary", dict(INPUT=GRID, FIELD="felszini_hom", WEIGHTS=0, SIM=99), True),
     ("local_moran", "local_moran", dict(INPUT=GRID, FIELD="felszini_hom", WEIGHTS=0, SIM=99), True),
     ("gi_star", "getis_ord_gi_star", dict(INPUT=GRID, FIELD="felszini_hom", WEIGHTS=0), True),
+    ("variogram", "variogram", dict(INPUT=STATIONS, FIELD="leghom_c"), True),
+    ("variogram_trend", "variogram", dict(INPUT=STATIONS, FIELD="leghom_c", MODEL=1, DETREND=2, ESTIMATOR=1), True),
+    ("kriging", "kriging", dict(INPUT=STATIONS, FIELD="leghom_c", MODEL=1, CELL=200), True),
+    ("kriging_universal", "kriging", dict(INPUT=STATIONS, FIELD="leghom_c", METHOD=3, CELL=200), True),
+    (
+        "kriging_global",
+        "kriging",
+        dict(INPUT=STATIONS, FIELD="leghom_c", MODEL=2, NEIGHBOURS=0, ANISO_ANGLE=125, ANISO_RATIO=0.5, CELL=250),
+        True,
+    ),
     ("weights", "spatial_weights", dict(INPUT=POINTS, WEIGHTS=2), True),
     ("multiscale", "multiscale_grid", dict(INPUT=POINTS, SIZES="500, 1000", SHIFT=False, SIM=19), False),
 ]
@@ -164,7 +176,7 @@ def run_cases(feedback=None, record=False, only=None):
             feedback.setProgress(100 * number / len(cases))
             feedback.pushInfo(tr("Testing {0}…").format(name))
         params = dict(params)
-        params.setdefault("OUTPUT", str(folder / (name + (".tif" if alg == "advanced_kde" else ".gpkg"))))
+        params.setdefault("OUTPUT", str(folder / (name + (".tif" if alg in RASTER_TOOLS else ".gpkg"))))
         params["REPORT"] = str(folder / (name + ".html"))
         if alg == "multiscale_grid":
             params["POLYGON"] = processing.run("native:extenttolayer", {"INPUT": WINDOW, "OUTPUT": "TEMPORARY_OUTPUT"})[

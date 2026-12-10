@@ -126,13 +126,13 @@ check("plugin menu has entries", lambda: require(len(menu) > 10, len(menu)))
 submenus = [a.menu() for a in menu if a.menu() is not None]
 check(
     "group submenus with icons",
-    lambda: (len(submenus) == 6 and all(not a.icon().isNull() for a in menu if a.menu()))
+    lambda: (len(submenus) == 7 and all(not a.icon().isNull() for a in menu if a.menu()))
     or require(False, len(submenus)),
 )
 tool_actions = [a for m in submenus for a in m.actions()]
 check(
     "tool actions with icons",
-    lambda: (len(tool_actions) == 21 and all(not a.icon().isNull() for a in tool_actions))
+    lambda: (len(tool_actions) == 23 and all(not a.icon().isNull() for a in tool_actions))
     or require(False, len(tool_actions)),
 )
 check("toolbar present", lambda: require(plugin.toolbar is not None and plugin.toolbar_action is not None))
@@ -205,6 +205,7 @@ print("\n[6] Extra tool variants not in the self-test")
 out = Path(tempfile.mkdtemp())
 GRID = str(Path(package.__file__).with_name("examples") / "varosi_mikroklima.gpkg")
 POINTS = str(Path(package.__file__).with_name("examples") / "kozlekedesi_balesetek.gpkg")
+STATIONS = str(Path(package.__file__).with_name("examples") / "leghomerseklet_allomasok.gpkg")
 X = ["lombkorona_arany", "burkolt_arany"]
 extra = [
     ("sslab:spatial", dict(INPUT=GRID, Y="felszini_hom", X=X, SPATIAL_MODEL=2)),
@@ -217,6 +218,13 @@ extra = [
     ("sslab:ensemble", dict(INPUT=GRID, Y="meleg_ej", X=X, TREES=30, CLASSIFY=True)),
     ("sslab:multiscale_grid", dict(INPUT=POINTS, POLYGON="WINDOW", SIZES="500, 1000", SHAPE=2, SIM=19, LISA=True)),
     ("sslab:hdbscan", dict(INPUT=POINTS, HULLS="memory:")),
+    ("sslab:variogram", dict(INPUT=STATIONS, FIELD="leghom_c", DETREND=1, MODEL_FILE=str(out / "v.json"))),
+    (
+        "sslab:kriging",
+        dict(INPUT=STATIONS, FIELD="leghom_c", METHOD=2, MODEL_FILE=str(out / "v.json"), MASK="WINDOW", RADIUS=1500),
+    ),
+    ("sslab:kriging", dict(INPUT=GRID, FIELD="felszini_hom", MODEL=4, NEIGHBOURS=0, CV=str(out / "cv.shp"))),
+    ("sslab:kriging", dict(INPUT=STATIONS, FIELD="rel_para", METHOD=1, MODEL=1, RANGE=2500, PSILL=4, NUGGET=1)),
 ]
 model_file = None
 for aid, params in extra:
@@ -227,10 +235,11 @@ for aid, params in extra:
         for name in names:
             if "MODEL" in name.upper():
                 params[name] = str(out / "m.json")
-    if params.get("POLYGON") == "WINDOW":
-        params["POLYGON"] = processing.run(
-            "native:extenttolayer", {"INPUT": selftest.WINDOW, "OUTPUT": "TEMPORARY_OUTPUT"}
-        )["OUTPUT"]
+    for key in ("POLYGON", "MASK"):
+        if params.get(key) == "WINDOW":
+            params[key] = processing.run(
+                "native:extenttolayer", {"INPUT": selftest.WINDOW, "OUTPUT": "TEMPORARY_OUTPUT"}
+            )["OUTPUT"]
     names = {p.name() for p in alg.parameterDefinitions()}
     unknown = set(params) - names
     if unknown:

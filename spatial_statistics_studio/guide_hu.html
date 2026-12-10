@@ -12,7 +12,7 @@
   <img src="icon.png" alt="">
   <div>
     <h1>Spatial Statistics Studio</h1>
-    <p>Használati és módszertani útmutató · QGIS 3.40 vagy újabb, QGIS 4 · 2.4.0</p>
+    <p>Használati és módszertani útmutató · QGIS 3.40 vagy újabb, QGIS 4 · 2.5.0</p>
   </div>
 </header>
 <nav aria-label="Tartalom">
@@ -26,6 +26,7 @@
   <a href="#cluster-demo">Klaszterezés kipróbálása</a>
   <a href="#point-pattern">Pontmintázat-elemzés</a>
   <a href="#autocorrelation">Térbeli autokorreláció</a>
+  <a href="#geostatistics">Geostatisztika</a>
   <a href="#multiscale">Többléptékű elemzés (MAUP)</a>
   <a href="#large">Nagy adatállományok</a>
   <a href="#self-test">Önellenőrzés</a>
@@ -34,9 +35,9 @@
 
 <h2 id="start">Telepítés és indítás</h2>
 <ol>
-  <li>A QGIS-ben válaszd a <strong>Bővítmények → Bővítmények kezelése és telepítése → Telepítés ZIP-fájlból</strong> lapot, és nyisd meg a <code>Spatial_Statistics_Studio_v2.4.0.zip</code> fájlt.</li>
+  <li>A QGIS-ben válaszd a <strong>Bővítmények → Bővítmények kezelése és telepítése → Telepítés ZIP-fájlból</strong> lapot, és nyisd meg a <code>Spatial_Statistics_Studio_v2.5.0.zip</code> fájlt.</li>
   <li>Ha korábbi változat van telepítve Spatial Statistics Lab vagy Spatial Regression Lab néven, előbb azt távolítsd el. A Spatial Statistics Studio új azonosítóval települ, és mindkettőt kiváltja.</li>
-  <li>Az eszközök a Spatial Statistics Studio ikonjáról, a <strong>Bővítmények → Spatial Statistics Studio</strong> menüből és a <strong>Feldolgozás → Eszköztár → Spatial Statistics Studio</strong> csoportból érhetők el. A menüben és az eszköztárban öt csoport van: <strong>Regresszió</strong>, <strong>Klaszterezés</strong>, <strong>Pontmintázat-elemzés</strong>, <strong>Térbeli autokorreláció</strong> és <strong>Többléptékű elemzés</strong>.</li>
+  <li>Az eszközök a Spatial Statistics Studio ikonjáról, a <strong>Bővítmények → Spatial Statistics Studio</strong> menüből és a <strong>Feldolgozás → Eszköztár → Spatial Statistics Studio</strong> csoportból érhetők el. A menüben és az eszköztárban hat csoport van: <strong>Regresszió</strong>, <strong>Klaszterezés</strong>, <strong>Pontmintázat-elemzés</strong>, <strong>Térbeli autokorreláció</strong>, <strong>Geostatisztika</strong> és <strong>Többléptékű elemzés</strong>.</li>
   <li>A ritkábban szükséges beállításokat az eszközablak összecsukott <strong>Speciális beállítások</strong> csoportjában találod. A réteg és a jelentés tartós mentéséhez adj meg egy GeoPackage-fájlt, illetve egy HTML-fájlt.</li>
   <li>Minden eszközablak jobb oldalán rövid használati leírás olvasható. A paraméterek nevére állva részletesebb magyarázat jelenik meg, a <strong>Súgó</strong> gomb pedig ezt az útmutatót nyitja meg.</li>
 </ol>
@@ -306,6 +307,62 @@
 <h3>Szomszédság és súlyok</h3><p>Queen: közös él vagy sarok; Rook: közös él. Érvényes poligontopológia szükséges. KNN: k kisebb legyen n-nél; opcionális szimmetrizálás unióval. Fix távolságsáv: egyenlő súlyok a sávon belül. Inverz távolság: 1/d a sávon belül; egybeeső helyek nem megengedettek. Automatikus sáv: a legnagyobb legközelebbi szomszédtávolság (ha pozitív). A távolságok síkbeli méterek pontok vagy poligoncentroidok között, vetületi CRS-ben. A sorstandardizálás a sorösszeggel oszt. Gi* esetén az önsúly standardizálás előtt kerül be: automatikusan bináris súlyoknál 1, inverz távolságnál a kapcsolati súlyok mediánja. Hiányzó értékek kizárása a súlyképzés előtt történik; a szomszéd nélküli elemeket következtetés előtt kezelni kell.</p>
 <p>A lokális próbák opcionális Benjamini–Hochberg-féle FDR-korrekciója nem az Esri eljárásának pontos másolata. Sok próba mellett növeld a permutációszámot, hogy elég finom legyen a p-érték felbontása. Az esda-hoz hasonlóan minden elem ugyanazt a véletlen mintakészletet használja, így a lokális Moran több tízezer elemet is másodpercek alatt feldolgoz. A permutációs eredmények függenek a véletlen kezdőértéktől és nem azonosak az ArcGIS analitikus statisztikáival.</p>
 <h3>Próbáld ki</h3><p>Töltsd be a szintetikus városi mikroklíma-rácsot az ikon menüjéből, válassz egy numerikus, nem azonosító mezőt és Queen-szomszédságot. Előbb futtasd a súlydiagnosztikát, majd a globális Moran-elemzést, végül a lokális Moran vagy a Gi* eszközt. Hasonlítsd össze Rook és KNN szomszédsággal. A réteget GeoPackage-be, a jelentést HTML-be mentheted.</p>
+<h2 id="geostatistics">Geostatisztika · variogram és krigelés</h2>
+<p>A geostatisztika a mért jellemzőt (léghőmérséklet, talajnedvesség, szennyezőanyag-koncentráció) folytonos felületnek tekinti, amelyből szórt pontokban vettünk mintát. A <strong>variogram</strong> azt írja le, milyen gyorsan távolodnak egymástól az értékek a távolsággal, a <strong>krigelés</strong> pedig ennek alapján becsli a felületet a pontok között, minden pixelhez standard hibával együtt. Helyes variogram esetén a krigelés a legjobb lineáris torzítatlan becslés, ezért a variogramra érdemes a legtöbb figyelmet fordítani.</p>
+<p>Mindkét eszköznek egyszerű pontokra (vagy poligonokra, ekkor a középpontjukat használja), egy numerikus mezőre és méterben mérő vetületi koordináta-rendszerre van szüksége. Az azonos helyen álló pontokat az eszköz az átlagukkal vonja össze, és ezt jelzi. A variogram az összes pontpárt használja, ezért 20 000 pont fölött véletlen mintát vesz (kezdőérték 42).</p>
+
+<h3>Variogram · tapasztalati variogram és modellillesztés</h3>
+<p>Egy pontpár szemivarianciája a két érték különbsége négyzetének fele. A párokat az eszköz egyenlő <strong>távolságosztályokba</strong> sorolja (alapértelmezés szerint 15 osztály) a legnagyobb távolságig, amely alapértelmezés szerint a pontok befoglaló téglalapja átlójának fele. A <em>Matheron</em>-féle becslő a szemivarianciák átlaga. A <em>Cressie–Hawkins</em>-féle becslő az abszolút különbségek négyzetgyökét átlagolja, így néhány kiugró érték sokkal kevésbé torzítja. A 30-nál kevesebb párt tartalmazó osztályok megbízhatatlanok, a jelentés megadja a számukat.</p>
+<p>Az eszköz négy modellt illeszt súlyozott legkisebb négyzetekkel. Az alapértelmezett súlyozás minden osztálynak N/h² súlyt ad (a párok száma osztva a távolság négyzetével), így a krigelés szempontjából legfontosabb első osztályok számítanak a legtöbbet, ahogy a gstat programcsomagban is. Választható még az N/γ² (Cressie 1985), a csak N szerinti és az egyenlő súlyozás. Az <em>Automatikus</em> beállítás a legkisebb AIC-ű modellt választja.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Modell</th><th>Alak az origó közelében</th><th>Jellemző alkalmazás</th></tr></thead>
+  <tbody>
+    <tr><td>Gömbi</td><td>lineáris, pontosan a hatástávolságnál éri el a küszöböt</td><td>a leggyakoribb választás, foltszerű jelenségek egyértelmű hatászónával</td></tr>
+    <tr><td>Exponenciális</td><td>lineáris, fokozatosan közelít a küszöbhöz</td><td>érdes felületek, talajtulajdonságok, sok környezeti adat</td></tr>
+    <tr><td>Gauss-féle</td><td>parabolikus, nagyon sima</td><td>sima, lassan változó felületek, például hőmérséklet vagy domborzat. Röghatás nélkül instabillá teheti a krigelést.</td></tr>
+    <tr><td>Matérn</td><td>a ν simasági paraméter szabja meg</td><td>rugalmas modellcsalád az exponenciális (ν = 0,5) és a Gauss-féle (ν → ∞) között, ν értékét 0,2 és 5 között illeszti</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Minden modellt három paraméter ír le. A <strong>röghatás</strong> (nugget) a nulla távolságnál látható ugrás (mérési hiba és a legkisebb pontközönél rövidebb léptékű változékonyság). A <strong>részküszöb</strong> a térben szerveződő variancia, a röghatás és a részküszöb összege a <strong>küszöb</strong>. A <strong>hatástávolság</strong> az a távolság, amelyen túl az értékek gyakorlatilag függetlenek. Az exponenciális, a Gauss-féle és a Matérn-modellnél ez a gyakorlati hatástávolság, ahol a részküszöb 95%-át éri el a görbe, ahogy az ArcGIS Pro is. A jelentés megadja a röghatás arányát a küszöbön belül. 25% alatt erős, 25 és 75% között közepes, 75% fölött gyenge a térbeli függés (Cambardella és mtsai 1994).</p>
+<p><strong>Irányok és anizotrópia.</strong> Ha az irányfüggő variogramok be vannak kapcsolva (ez az alapértelmezés), az eszköz négy irányban (0°, 45°, 90° és 135°, ±22,5°, az azimutot a rácsészaktól az óramutató járásával egyezően mérve) is kiszámítja a variogramot, és elkészíti a <strong>variogramtérképet</strong>, vagyis a szemivarianciát az eltolásvektor szerint. Ha a variogram különböző irányokban különböző távolságnál éri el a küszöböt, a jelenség anizotróp. Az eszköz minden irányban modellt illeszt, és javaslatot tesz a leghosszabb hatástávolság irányára, valamint a legrövidebb és a leghosszabb hatástávolság arányára. Ezt a két számot írd be a variogram és a krigelés anizotrópia-paramétereibe. Az 1-es arány azt jelenti, hogy nincs anizotrópia.</p>
+<p><strong>Trend.</strong> Ha a variogram folyamatosan emelkedik, és sehol sem lapul el, az többnyire nagy léptékű trendre utal (az értékek a terület egyik oldala vagy a közepe felé nőnek). A <em>Speciális paraméterek</em> között lineáris vagy másodfokú trendfelületet lehet eltávolítani legkisebb négyzetekkel, ekkor a variogram a reziduumokból készül. A jelentés megadja a trend R²-ét. Az így kapott reziduum-variogramot azonos fokszámú univerzális krigeléssel használd.</p>
+<p><strong>Kimenetek.</strong> A táblázatos kimenet minden távolságosztályt tartalmaz (irány, távolság, párok száma, szemivariancia és a modellérték). Az opcionális <strong>modellfájl</strong> (JSON) az illesztett modellt az anizotrópiával és a trend fokszámával együtt tárolja, és a krigelő eszköz be tudja tölteni. A HTML-jelentés a variogramot az összes illesztett modellel, az irányfüggő variogramokat, a variogramtérképet és a modellek összehasonlító táblázatát mutatja.</p>
+
+<h3>Krigelés · közönséges, egyszerű és univerzális</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Módszer</th><th>Feltevés az átlagról</th><th>Mikor használd?</th></tr></thead>
+  <tbody>
+    <tr><td>Közönséges krigelés</td><td>minden szomszédságon belül állandó, de ismeretlen</td><td>a szokásos választás, ha nincs egyértelmű trend</td></tr>
+    <tr><td>Egyszerű krigelés</td><td>ismert és állandó (az adatok átlaga)</td><td>stacionárius adatok megbízható átlaggal. A pontoktól távol a becslés ehhez az átlaghoz tér vissza.</td></tr>
+    <tr><td>Univerzális krigelés lineáris vagy másodfokú trenddel</td><td>a koordináták lineáris vagy másodfokú függvénye</td><td>egyértelmű nagy léptékű trend esetén. A variogramot ugyanannak a trendnek a reziduumaira illeszd (az eszköz ezt magától megteszi).</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>A krigelés variogramja.</strong> Az eszköz ugyanazokra az adatokra saját variogramot illeszt (univerzális krigelésnél a trend reziduumaira), és az <em>Automatikus</em> beállítás a legkisebb egy-kihagyásos keresztvalidációs hibájú modellt választja. Helyette megadható a Variogram eszköz modellfájlja, vagy a <em>Speciális paraméterek</em> között kézzel is beírható a röghatás, a részküszöb, a hatástávolság és a ν.</p>
+<p><strong>Szomszédság.</strong> Alapértelmezés szerint minden pixel a 16 legközelebbi pontot használja (lokális krigelés). Így több százezer pixel is gyorsan elkészül, és az átlag a területen belül változhat. Keresési sugár és minimális pontszám megadásával ott, ahol túl ritkák az adatok, a pixelek üresen maradnak. 0 szomszéd esetén az eszköz az összes pontot egyetlen globális egyenletrendszerben használja (legfeljebb 1 500 pontig). Az anizotrópiát a koordináták elforgatása és nyújtása érvényesíti, így a szomszédokat is az anizotróp távolság szerint választja ki.</p>
+<p><strong>Kimenetek.</strong> A becsült értékek és a <strong>standard hiba</strong> (a krigelési variancia négyzetgyöke) lebegőpontos GeoTIFF-raszter. A maszkon kívüli és a kevés pont miatt nem becsülhető pixelek üresek. A pixelméretet az eszköz magától választja (a hosszabb oldal mentén nagyjából 250 pixel), ha nem adod meg. A vizsgálati terület poligonja a számítást a belsejére korlátozza. A standard hiba csak a pontok elhelyezkedésétől és a variogramtól függ, a mért értékektől nem, ezért megmutatja, hol segítenének leginkább új mérések.</p>
+<p><strong>Keresztvalidáció.</strong> Az eszköz sorra kihagy minden pontot, és ugyanazokkal a beállításokkal a többiből becsli. Az opcionális pontréteg tartalmazza a keresztvalidált becslést, annak standard hibáját, a reziduumot (megfigyelt − becsült) és a standardizált reziduumot. A jelentést így olvasd.</p>
+<ul>
+  <li>A nullához közeli <strong>átlagos reziduum</strong> torzítatlan becslést jelez.</li>
+  <li>Az <strong>RMSE</strong> és a MAE a jellemző hiba a mező mértékegységében. Vesd össze az adatok szórásával.</li>
+  <li>Ha az <strong>átlagos standard hiba</strong> közel van az RMSE-hez, és a <strong>standardizált reziduumok négyzetes középértéke</strong> közel van 1-hez, a standardhiba-raszter valósághű. 1 fölött a bizonytalanságot alábecsli (gyakran túl kicsi a röghatás), 1 alatt túlbecsli.</li>
+  <li>A nagy (abszolút értékben 2,5-nél nagyobb) standardizált reziduumú pontok nem illenek a szomszédaikhoz. Ellenőrizd, nincs-e mérési hiba.</li>
+</ul>
+
+<h3>Próbáld ki a léghőmérséklet-mérő állomásokon</h3>
+<p>A szintetikus mintaréteg 170 állomást tartalmaz (EPSG:23700) léghőmérséklettel (<code>leghom_c</code>, °C) és relatív páratartalommal (<code>rel_para</code>, %). A hőmérsékletben van egy meleg városi hősziget a középpontban, egy térben korrelált összetevő nagyjából 2,6 km-es hatástávolsággal, amely a 125°-os irányban megnyúlt (0,45-ös arány), továbbá mérési zaj. Nyisd meg az eszköztár menüjéből.</p>
+<ol>
+  <li>Futtasd a <strong>Variogram</strong> eszközt a <code>leghom_c</code> mezőn alapbeállításokkal. A variogram a legnagyobb távolságig emelkedik, ez a hősziget okozta trend jele.</li>
+  <li>Futtasd újra <strong>másodfokú trend</strong> eltávolításával (<em>Speciális paraméterek</em>). A trend a variancia nagyjából 60%-át magyarázza, a reziduum-variogram pedig már elsimul, nagyjából 2,4 km-es hatástávolsággal és körülbelül 20%-os röghatásaránnyal. A javasolt anizotrópia nagyjából 135° és 0,43, közel az adatok előállításához használt 125°-hoz és 0,45-höz.</li>
+  <li>Írd be a javasolt anizotrópiát (135°, 0,45), hagyd meg a másodfokú trendet, és mentsd el a modellfájlt.</li>
+  <li>Futtasd a <strong>Krigelés</strong> eszközt a <code>leghom_c</code> mezőn <em>Univerzális krigelés · másodfokú trend</em> módszerrel és a modellfájllal, 50 m-es pixelekkel. A keresztvalidációs RMSE nagyjából 0,50 °C, a standardizált reziduumok négyzetes középértéke közel 1, vagyis a standardhiba-raszter valósághű.</li>
+  <li>Összehasonlításképpen futtass közönséges krigelést modellfájl nélkül. Az automatikus variogram hatástávolsága a keresési tartomány felső határára kerül, ezt a jelentés jelzi. Az állomáshálózaton belül a becslések hasonlók, de a modell nem írja le a jelenség szerkezetét, és a trend nem válik el a helyi változékonyságtól.</li>
+</ol>
+<p><strong>Korlátok.</strong> A krigelés feltételezi, hogy a variogram az egész területen ugyanaz (a reziduumok stacionaritása), és hogy az értékek közelítőleg normális eloszlásúak. Az erősen ferde eloszlású adatokat (például logaritmussal) az elemzés előtt transzformáld, és vedd figyelembe, hogy a visszatranszformált becslés ekkor nem az átlag. A távolságok síkbeliek, ezért helyi vetületi rendszert használj. Azonos variogrammal az eredmények megegyeznek a PyKrige és a GSTools eredményeivel.</p>
+
 <h2 id="multiscale">Többléptékű rácselemzés (MAUP)</h2>
 <p>Ugyanazon pontállomány térbeli mintázatának összehasonlítása különböző cellaméretekkel és rácselhelyezésekkel. Akkor használd, ha a hotspotok vagy a globális autokorreláció léptékérzékenységére vagy kíváncsi, például városi események vizsgálatakor.</p>
 <ol><li>Válassz egypontos réteget és a tényleges vizsgálati terület poligonját. A poligonok egyesítése, a lyukak és többrészes területek kezelése automatikus. A területen kívüli pontokat előbb vágd ki. Válassz megfelelő, lehetőleg helyi vetületi CRS-t.</li><li>Add meg a cellaméreteket méterben (2–8 érték, például 250, 500, 1000). A közös alappont a vizsgálati terület befoglaló téglalapjának bal alsó sarka. A rácseltolás bekapcsolásakor négy elhelyezést vizsgál, ezek neve a jelmagyarázatban <em>alaprács</em>, <em>½ cellával keletre</em>, <em>½ cellával északra</em> és <em>½ cellával északkeletre</em>. Így ugyanaz a lépték eltérő cellahatárokkal is látható, ez a MAUP zónázási hatása. A mezőkben a keleti és az északi eltolás a cellaméret hányadaként szerepel (0 vagy 0,5).</li><li>A <strong>Cellaalak</strong> lehet négyzet, hatszög vagy mindkettő. A hatszög területe megegyezik az azonos névleges méretű négyzetével (250 m-nél 0,0625 km²), így a darabszámok és sűrűségek összevethetők, a szomszédos középpontok távolsága 1,075 × méret. A hatszögnek hat élszomszédja van, sarokszomszédja nincs, ezért kevésbé érzékeny a rács irányára, és a szomszédsági kapcsolatok egyformák. Mindkettő választásakor a két alak forgatókönyvei egymás mellett, ugyanazokkal a mutatókkal hasonlíthatók össze.</li><li>Válassz pontszámot vagy pont/km² sűrűséget. A poligonnal metszett, pozitív területű cellák, köztük a nulla pontot tartalmazó cellák is bekerülnek. A pontokat egyszer számolja minden rácsban. A kis peremcellák sűrűsége instabil lehet, a pontszám pedig területfüggő.</li><li>Válassz Queen, Rook, szimmetrizált KNN vagy fix távolságsávot. A szomszédság az eredeti rácsra és a rácsközéppontokra vonatkozik. Hatszögeknél a Queen és a Rook azonos. Queen/Rook mellett a fizikai szomszédság léptéke is változik; fix távolságsávval állandó méterben mért távolság vizsgálható. Szomszéd nélküli cellák kimaradnak a következtetésből.</li><li>A globális Moran I és Geary C permutációs próbát, a Gi* analitikus z- és p-értéket használ; opcionálisan lokális Moran I is számolható (95%-os osztályozás). BH-FDR forgatókönyvenként választható. Kevés permutáció korlátozza a lokális p-értékek felbontását.</li></ol>
@@ -316,7 +373,7 @@
 
 <h2 id="studio">Spatial Statistics Studio – központi elemzőfelület</h2>
 <p>A felső bővítményikon fő részére kattintva nyílik meg a dokkolható Studio; a mellette lévő nyíl a megszokott eszközmenüt nyitja meg. A Studio nem helyettesíti a QGIS térképét vagy a Processing paraméterablakokat.</p>
-<ol><li>Az eszközök a módszertani útnak megfelelő sorrendben állnak, a leíró és feltáró módszerektől a következtető és magyarázó modellek felé. Pontmintázat-elemzés, klaszterezés, térbeli autokorreláció, többléptékű elemzés, végül regresszió, azon belül a feltáró OLS-től a GLR-en, a térbeli autoregresszión, a GWR-en és az MGWR-en át a Random Foresthez.</li>
+<ol><li>Az eszközök a módszertani útnak megfelelő sorrendben állnak, a leíró és feltáró módszerektől a következtető és magyarázó modellek felé. Pontmintázat-elemzés, klaszterezés, térbeli autokorreláció, geostatisztika (variogram és krigelés), többléptékű elemzés, végül regresszió, azon belül a feltáró OLS-től a GLR-en, a térbeli autoregresszión, a GWR-en és az MGWR-en át a Random Foresthez.</li>
 <li>A kereső melletti <strong>⚙</strong> gombbal testreszabható a panel. Állítható a betűméret, választhatók rövid eszköznevek, elrejthető a súgópanel és a fejlécsáv, kikapcsolhatók egyes csoportok. A ⚙ menüben választható színtéma (petróleum, éjkék, grafit és borostyán, bordó, erdőzöld, ibolya, világos, a QGIS-téma színei vagy egyéni fejléc- és kiemelőszín) és ikonstílus (színes, csoportonként saját színnel, a téma színével, egyszínű vagy ikonok nélkül). A sötét QGIS-témán is jól olvasható minden változat. Egy eszközre jobb gombbal kattintva az eszköz felfelé vagy lefelé mozgatható, elrejthető vagy kedvencnek jelölhető. A csoportok összecsukott állapotát, a panel felosztását és a választott csoportszűrőt a Studio megjegyzi. Ugyanebben a menüben visszaállítható az alapsorrend vagy minden beállítás. A keresés a rejtett eszközöket is megtalálja.</li>
 <li>A <strong>Legutóbbi</strong> lap a legutóbb megnyitott 15 eszközt mutatja a megnyitás idejével és számával. Dupla kattintással újra megnyithatók, a lista törölhető.</li>
 <li>Az <strong>Eszközök</strong> lapon keress név vagy algoritmusazonosító alapján, válassz csoportot, vagy jelölj meg kedvenceket. A kijelölt módszerhez megjelenik a használati súgó. Az aktív vektorréteg kompatibilitás esetén előre kiválasztásra kerül.</li>
@@ -334,22 +391,25 @@
 <tr><td>MGWR</td><td>n², a memória is</td><td>1 000 megfigyelés, felső korlát nagyjából 1 800</td></tr>
 <tr><td>HDBSCAN, OPTICS</td><td>n²</td><td>50 000 pont</td></tr>
 <tr><td>Térbeli autoregresszió, Moran, Geary, LISA, Gi*</td><td>nagyjából n</td><td>100 000 elem</td></tr>
-<tr><td>Ripley-féle K / L</td><td>szimulációnként n²</td><td>felső korlát 2 500 pont</td></tr></table>
+<tr><td>Ripley-féle K / L</td><td>szimulációnként n²</td><td>felső korlát 2 500 pont</td></tr>
+<tr><td>Variogram</td><td>n² pár</td><td>20 000 pont, fölötte véletlen minta</td></tr>
+<tr><td>Krigelés</td><td>pixelek × szomszédok³</td><td>egymillió pixel 16 szomszéddal nagyjából fél perc, globális krigelés legfeljebb 1 500 pontig</td></tr></table>
 <p>Gyors első áttekintéshez használj véletlen mintát vagy durvább aggregálást, a végleges elemzést pedig a teljes adaton futtasd.</p>
 
 <h2 id="self-test">Önellenőrzés</h2>
 <p>A <strong>Diagnosztika → Önellenőrzés</strong> eszköz minden eszközt lefuttat a mellékelt mintaadatokon, és az eredményeket tárolt referenciaértékekkel veti össze. A QGIS, a Python-könyvtárak vagy a bővítmény telepítése, illetve frissítése után érdemes futtatni. Néhány másodpercig tart.</p>
-<ul><li>A referenciaértékeket ez a változat állította elő, és ezek egyeznek a statsmodels, az mgwr, a PySAL (spreg, esda, pointpats), a scikit-learn és a hdbscan eredményeivel.</li>
+<ul><li>A referenciaértékeket ez a változat állította elő, és ezek egyeznek a statsmodels, az mgwr, a PySAL (spreg, esda, pointpats), a scikit-learn, a hdbscan, a PyKrige és a GSTools eredményeivel.</li>
 <li>A determinisztikus kimeneteket (együtthatók, lokális statisztikák, klasztercímkék, sűrűségek) 10⁻⁶ relatív tűréssel veti össze. A véletlen permutációktól vagy választható könyvtáraktól függő kimeneteket csak lefuttatja, mert ezek véletlenszám-sorozata könyvtárverziónként változhat. A HDBSCAN-t 2-es minimális mintaszámmal veti össze: az alapbeállításnál sok kölcsönös elérhetőségi távolság egyenlő, és ezek sorrendje, így a szétváláshoz közeli pontok címkéje, a NumPy adott processzoron használt rendezésétől függ, pontosan úgy, mint a scikit-learnben és a hdbscanben.</li>
 <li>A HTML-jelentés felsorolja a bővítmény, a QGIS, a Python, a NumPy, a SciPy, a scikit-learn és az XGBoost verzióját. Ha egy sorban Sikertelen áll, küldd el a jelentést a fejlesztőnek.</li>
 <li>A Python-konzolból ugyanez a teszt így indítható: <code>from spatial_statistics_studio.selftest import run; run()</code>.</li></ul>
 
 <h2 id="limits">Módszertani határok</h2>
 <ul>
-  <li>A bővítmény NumPy- és SciPy-alapú modelleket használ. A regressziós eredmények az ArcGIS Pro és más eszközök eredményeitől eltérhetnek a sávszélesség meghatározása, az optimalizálás vagy a standard hibák számítása miatt. A HDBSCAN és az OPTICS eredménye a scikit-learnével, az SCMC eredménye a PySAL spopt-éval egyezik meg.</li>
+  <li>A bővítmény NumPy- és SciPy-alapú modelleket használ. A regressziós eredmények az ArcGIS Pro és más eszközök eredményeitől eltérhetnek a sávszélesség meghatározása, az optimalizálás vagy a standard hibák számítása miatt. A HDBSCAN és az OPTICS eredménye a scikit-learnével, az SCMC eredménye a PySAL spopt-éval, a variogramok és a krigelt becslések a PyKrige és a GSTools eredményeivel egyeznek meg.</li>
   <li>Az MGWR sűrű mátrixokkal dolgozik. A memóriaigény az elemszám négyzetével és a modellben szereplő tagok számával nő. A helyi standard hibák a kiválasztott sávszélességekre feltételes becslések.</li>
   <li>A térbeli autoregresszió Gauss-modellt illeszt maximum likelihood módszerrel. A térbeli paraméterek megengedett tartománya −0,99 és 0,99 közé esik. A standard hibák számítása a becsült térbeli paraméterek rögzítésével történik.</li>
-  <li>A bővítmény vektorrétegre készít becslést. Raszterváltozók adatait előzetesen a QGIS mintavételező eszközeivel kapcsolhatod a vektorréteghez. A mentett GLR-modell a bővítmény saját JSON-formátumát használja.</li>
+  <li>A krigelés stacionárius variogramot feltételez (a trend eltávolítása után), és síkbeli távolságokkal számol. A standard hiba a variogramra feltételes, magának a variogramnak a bizonytalanságát nem tartalmazza.</li>
+  <li>A regressziós eszközök vektorrétegre készítenek becslést. Raszterváltozók adatait előzetesen a QGIS mintavételező eszközeivel kapcsolhatod a vektorréteghez. A mentett GLR-modell a bővítmény saját JSON-formátumát használja.</li>
 </ul>
 <h2 id="references">Hivatkozások</h2>
 <ul>
@@ -360,8 +420,17 @@
   <li>Campello, R. J. G. B., Moulavi, D., Zimek, A., Sander, J. (2015). Hierarchical density estimates for data clustering, visualization, and outlier detection. <em>ACM Transactions on Knowledge Discovery from Data</em> 10(1), 5.</li>
   <li>McInnes, L., Healy, J., Astels, S. (2017). hdbscan. Hierarchical density based clustering. <em>Journal of Open Source Software</em> 2(11), 205.</li>
   <li>Fotheringham, A. S., Yang, W., Kang, W. (2017). Multiscale geographically weighted regression (MGWR). <em>Annals of the American Association of Geographers</em> 107(6), 1247–1265.</li>
+  <li>Cambardella, C. A., Moorman, T. B., Novak, J. M., Parkin, T. B., Karlen, D. L., Turco, R. F., Konopka, A. E. (1994). Field-scale variability of soil properties in central Iowa soils. <em>Soil Science Society of America Journal</em> 58(5), 1501–1511.</li>
+  <li>Cressie, N. (1985). Fitting variogram models by weighted least squares. <em>Mathematical Geology</em> 17(5), 563–586.</li>
+  <li>Cressie, N. (1993). <em>Statistics for Spatial Data</em>. Revised edition. Wiley, New York.</li>
+  <li>Cressie, N., Hawkins, D. M. (1980). Robust estimation of the variogram. <em>Mathematical Geology</em> 12(2), 115–125.</li>
+  <li>Dubrule, O. (1983). Cross validation of kriging in a unique neighborhood. <em>Mathematical Geology</em> 15(6), 687–699.</li>
+  <li>Isaaks, E. H., Srivastava, R. M. (1989). <em>An Introduction to Applied Geostatistics</em>. Oxford University Press, New York.</li>
+  <li>Journel, A. G., Huijbregts, C. J. (1978). <em>Mining Geostatistics</em>. Academic Press, London.</li>
+  <li>Matheron, G. (1963). Principles of geostatistics. <em>Economic Geology</em> 58(8), 1246–1266.</li>
+  <li>Stein, M. L. (1999). <em>Interpolation of Spatial Data. Some Theory for Kriging</em>. Springer, New York.</li>
 </ul>
-<p><a href="https://docs.qgis.org/3.40/en/docs/user_manual/plugins/plugins.html#the-install-from-zip-tab">QGIS ZIP-telepítés</a> · <a href="https://hdbscan.readthedocs.io/">hdbscan dokumentáció</a> · <a href="https://scikit-learn.org/stable/modules/clustering.html">scikit-learn klaszterezés</a> · <a href="https://mgwr.readthedocs.io/">PySAL MGWR dokumentáció</a></p>
+<p><a href="https://docs.qgis.org/3.40/en/docs/user_manual/plugins/plugins.html#the-install-from-zip-tab">QGIS ZIP-telepítés</a> · <a href="https://hdbscan.readthedocs.io/">hdbscan dokumentáció</a> · <a href="https://scikit-learn.org/stable/modules/clustering.html">scikit-learn klaszterezés</a> · <a href="https://mgwr.readthedocs.io/">PySAL MGWR dokumentáció</a> · <a href="https://geostat-framework.readthedocs.io/projects/pykrige/">PyKrige dokumentáció</a> · <a href="https://geostat-framework.readthedocs.io/projects/gstools/">GSTools dokumentáció</a></p>
 </main>
 </body>
 </html>

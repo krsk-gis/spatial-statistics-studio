@@ -4703,5 +4703,849 @@
         <source>Only {0} clusters could be formed with the minimum cluster size, fewer than the {1} requested.</source>
         <translation>A minimális klaszterméret mellett csak {0} klaszter jöhetett létre, kevesebb a kért {1}-nél.</translation>
     </message>
+    <message>
+        <source>pairs</source>
+        <translation>pár</translation>
+    </message>
+    <message>
+        <source>Variogram map</source>
+        <translation>Variogramtérkép</translation>
+    </message>
+    <message>
+        <source>East–west lag</source>
+        <translation>Kelet–nyugati eltolás</translation>
+    </message>
+    <message>
+        <source>North–south lag</source>
+        <translation>Észak–déli eltolás</translation>
+    </message>
+    <message>
+        <source>Sill</source>
+        <translation>Küszöb</translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation>Hatástávolság</translation>
+    </message>
+    <message>
+        <source>no pairs</source>
+        <translation>nincs pontpár</translation>
+    </message>
+    <message>
+        <source>Spherical</source>
+        <translation>Gömbi</translation>
+    </message>
+    <message>
+        <source>Matérn</source>
+        <translation>Matérn</translation>
+    </message>
+    <message>
+        <source>Too few points for the chosen trend surface.</source>
+        <translation>A választott trendfelülethez túl kevés a pont.</translation>
+    </message>
+    <message>
+        <source>At least three points with a value are required.</source>
+        <translation>Legalább három értékkel rendelkező pont szükséges.</translation>
+    </message>
+    <message>
+        <source>The maximum distance and the number of lags must be positive.</source>
+        <translation>A legnagyobb távolságnak és a távolságosztályok számának pozitívnak kell lennie.</translation>
+    </message>
+    <message>
+        <source>Too few lag classes with point pairs to fit a variogram model. Increase the maximum distance or the number of lags.</source>
+        <translation>Túl kevés távolságosztályban van pontpár a variogrammodell illesztéséhez. Növeld a legnagyobb távolságot vagy a távolságosztályok számát.</translation>
+    </message>
+    <message>
+        <source>The variogram model could not be fitted.</source>
+        <translation>A variogrammodellt nem sikerült illeszteni.</translation>
+    </message>
+    <message>
+        <source>No variogram model could be fitted.</source>
+        <translation>Egyik variogrammodellt sem sikerült illeszteni.</translation>
+    </message>
+    <message>
+        <source>Invalid variogram parameters. The nugget and the partial sill must not be negative and not both zero, the range must be positive and the anisotropy ratio between 0 and 1.</source>
+        <translation>Érvénytelen variogramparaméterek. A röghatás és a részküszöb nem lehet negatív, és nem lehet egyszerre nulla. A hatástávolságnak pozitívnak, az anizotrópia arányának 0 és 1 közöttinek kell lennie.</translation>
+    </message>
+    <message>
+        <source>Too few points or neighbours for the chosen kriging method. Increase the number of neighbours.</source>
+        <translation>A választott krigelési módszerhez túl kevés a pont vagy a szomszéd. Növeld a szomszédos pontok számát.</translation>
+    </message>
+    <message>
+        <source>The variogram compares every pair of points, so it supports at most {0} points. Use a sample of the layer (for example Random selection) or aggregate the points.</source>
+        <translation>A variogram minden pontpárt összevet, ezért legfeljebb {0} pontot kezel. Használj mintát a rétegből (például véletlen kijelöléssel), vagy vond össze a pontokat.</translation>
+    </message>
+    <message>
+        <source>Unknown variogram model: {0}.</source>
+        <translation>Ismeretlen variogrammodell: {0}.</translation>
+    </message>
+    <message>
+        <source>Kriging with all points in one system supports at most {0} points. Choose a number of neighbours (for example 16).</source>
+        <translation>Az összes pontot egy egyenletrendszerben használó krigelés legfeljebb {0} pontot kezel. Adj meg szomszédszámot (például 16).</translation>
+    </message>
+    <message>
+        <source>The kriging system is singular. Check for duplicated locations.</source>
+        <translation>A krigelési egyenletrendszer szinguláris. Ellenőrizd, vannak-e ismétlődő helyek.</translation>
+    </message>
+    <message>
+        <source>The variogram model file is incomplete or invalid ({0}).</source>
+        <translation>A variogrammodell-fájl hiányos vagy érvénytelen ({0}).</translation>
+    </message>
+    <message>
+        <source>weak (nugget above 75% of the sill)</source>
+        <translation>gyenge (a röghatás a küszöb 75%-a fölött)</translation>
+    </message>
+    <message>
+        <source>N/h² · number of pairs over squared distance (gstat default)</source>
+        <translation>N/h² · párok száma osztva a távolság négyzetével (a gstat alapbeállítása)</translation>
+    </message>
+    <message>
+        <source>N/γ² · Cressie weights</source>
+        <translation>N/γ² · Cressie-féle súlyok</translation>
+    </message>
+    <message>
+        <source>N · number of pairs</source>
+        <translation>N · párok száma</translation>
+    </message>
+    <message>
+        <source>Equal weights</source>
+        <translation>Egyenlő súlyok</translation>
+    </message>
+    <message>
+        <source>Linear trend (first order)</source>
+        <translation>Lineáris trend (elsőfokú)</translation>
+    </message>
+    <message>
+        <source>Quadratic trend (second order)</source>
+        <translation>Másodfokú trend</translation>
+    </message>
+    <message>
+        <source>Ordinary kriging</source>
+        <translation>Közönséges krigelés (ordinary kriging)</translation>
+    </message>
+    <message>
+        <source>Simple kriging (known mean: the mean of the data)</source>
+        <translation>Egyszerű krigelés (ismert átlag, az adatok átlaga)</translation>
+    </message>
+    <message>
+        <source>Universal kriging · linear trend</source>
+        <translation>Univerzális krigelés · lineáris trend</translation>
+    </message>
+    <message>
+        <source>Universal kriging · quadratic trend</source>
+        <translation>Univerzális krigelés · másodfokú trend</translation>
+    </message>
+    <message>
+        <source>strong (nugget below 25% of the sill)</source>
+        <translation>erős (a röghatás a küszöb 25%-a alatt)</translation>
+    </message>
+    <message>
+        <source>moderate (nugget 25–75% of the sill)</source>
+        <translation>közepes (a röghatás a küszöb 25–75%-a)</translation>
+    </message>
+    <message>
+        <source>Geostatistics</source>
+        <translation>Geostatisztika</translation>
+    </message>
+    <message>
+        <source>Variogram · empirical variogram and model fitting</source>
+        <translation>Variogram · tapasztalati variogram és modellillesztés</translation>
+    </message>
+    <message>
+        <source>Kriging · ordinary, simple and universal</source>
+        <translation>Krigelés · közönséges, egyszerű és univerzális</translation>
+    </message>
+    <message>
+        <source>Value field</source>
+        <translation>Értékmező</translation>
+    </message>
+    <message>
+        <source>Number of lag classes</source>
+        <translation>Távolságosztályok száma</translation>
+    </message>
+    <message>
+        <source>Maximum distance (m; 0 = half of the diagonal of the points)</source>
+        <translation>Legnagyobb távolság (m; 0 = a pontok befoglaló téglalapja átlójának fele)</translation>
+    </message>
+    <message>
+        <source>Anisotropy: direction of the longest range (azimuth, degrees)</source>
+        <translation>Anizotrópia: a leghosszabb hatástávolság iránya (azimut, fok)</translation>
+    </message>
+    <message>
+        <source>Anisotropy: ratio of the shortest to the longest range (1 = none)</source>
+        <translation>Anizotrópia: a legrövidebb és a leghosszabb hatástávolság aránya (1 = nincs)</translation>
+    </message>
+    <message>
+        <source>Weights of the lag classes in the model fit</source>
+        <translation>A távolságosztályok súlya a modellillesztésben</translation>
+    </message>
+    <message>
+        <source>Semivariance γ(h)</source>
+        <translation>Szemivariancia γ(h)</translation>
+    </message>
+    <message>
+        <source>Dots: empirical semivariance of the lag classes, their size grows with the number of point pairs. Line: fitted model. Hover over a dot for the numbers.</source>
+        <translation>A pontok a távolságosztályok tapasztalati szemivarianciáját mutatják, méretük a pontpárok számával nő. A vonal az illesztett modell. A számokért vidd az egeret egy pont fölé.</translation>
+    </message>
+    <message>
+        <source>Shows how the difference between measured values grows with distance, and fits a spherical, exponential, Gaussian or Matérn model. The nugget, the sill and the range describe the spatial structure, and the model can be saved for kriging.</source>
+        <translation>Megmutatja, hogyan nő a mért értékek különbsége a távolsággal, és gömbi, exponenciális, Gauss- vagy Matérn-modellt illeszt rá. A röghatás, a küszöb és a hatástávolság írja le a térbeli szerkezetet, a modell pedig elmenthető a krigeléshez.</translation>
+    </message>
+    <message>
+        <source>Table of the lag classes, optional model file (JSON) and HTML report with the variogram charts.</source>
+        <translation>A távolságosztályok táblázata, opcionális modellfájl (JSON) és HTML-jelentés a variogramdiagramokkal.</translation>
+    </message>
+    <message>
+        <source>Variogram model</source>
+        <translation>Variogrammodell</translation>
+    </message>
+    <message>
+        <source>Directional variograms and variogram map</source>
+        <translation>Irányfüggő variogramok és variogramtérkép</translation>
+    </message>
+    <message>
+        <source>Trend removed before the variogram</source>
+        <translation>A variogram előtt eltávolított trend</translation>
+    </message>
+    <message>
+        <source>Semivariance estimator</source>
+        <translation>Szemivariancia-becslő</translation>
+    </message>
+    <message>
+        <source>Angular tolerance of the directions (± degrees)</source>
+        <translation>Az irányok szögtűrése (± fok)</translation>
+    </message>
+    <message>
+        <source>Computing the empirical variogram.</source>
+        <translation>A tapasztalati variogram számítása.</translation>
+    </message>
+    <message>
+        <source>Fitting the variogram models.</source>
+        <translation>A variogrammodellek illesztése.</translation>
+    </message>
+    <message>
+        <source>Chosen model</source>
+        <translation>Választott modell</translation>
+    </message>
+    <message>
+        <source>Nugget</source>
+        <translation>Röghatás (nugget)</translation>
+    </message>
+    <message>
+        <source>Partial sill</source>
+        <translation>Részküszöb (partial sill)</translation>
+    </message>
+    <message>
+        <source>Sill (nugget + partial sill)</source>
+        <translation>Küszöb (röghatás + részküszöb)</translation>
+    </message>
+    <message>
+        <source>Range (m)</source>
+        <translation>Hatástávolság (m)</translation>
+    </message>
+    <message>
+        <source>Matérn smoothness ν</source>
+        <translation>Matérn-simasági paraméter ν</translation>
+    </message>
+    <message>
+        <source>Nugget share of the sill (%)</source>
+        <translation>A röghatás aránya a küszöbből (%)</translation>
+    </message>
+    <message>
+        <source>Spatial dependence</source>
+        <translation>Térbeli függés</translation>
+    </message>
+    <message>
+        <source>Sample variance of the values</source>
+        <translation>Az értékek mintabeli varianciája</translation>
+    </message>
+    <message>
+        <source>Trend R²</source>
+        <translation>A trend R²-e</translation>
+    </message>
+    <message>
+        <source>Point pairs within the maximum distance</source>
+        <translation>Pontpárok a legnagyobb távolságon belül</translation>
+    </message>
+    <message>
+        <source>Suggested anisotropy: direction of the longest range (°)</source>
+        <translation>Javasolt anizotrópia: a leghosszabb hatástávolság iránya (°)</translation>
+    </message>
+    <message>
+        <source>Suggested anisotropy: ratio of the ranges</source>
+        <translation>Javasolt anizotrópia: a hatástávolságok aránya</translation>
+    </message>
+    <message>
+        <source>Variogram models</source>
+        <translation>Variogrammodellek</translation>
+    </message>
+    <message>
+        <source>Lag classes (omnidirectional)</source>
+        <translation>Távolságosztályok (minden irány)</translation>
+    </message>
+    <message>
+        <source>Semivariance γ(h) is half the mean squared difference of the values of point pairs about h apart. It is small where nearby values are similar and levels off at the sill where the values no longer depend on each other.</source>
+        <translation>A γ(h) szemivariancia az egymástól nagyjából h távolságra lévő pontpárok értékkülönbsége négyzetének átlagos fele. Kicsi, ha a közeli értékek hasonlók, és a küszöbnél ellaposodik, ahol az értékek már nem függenek egymástól.</translation>
+    </message>
+    <message>
+        <source>Nugget: semivariance at a very short distance (measurement error and variation below the smallest point spacing). Range: the distance beyond which values are practically independent. For the exponential, Gaussian and Matérn models it is the practical range, where 95% of the partial sill is reached, as in ArcGIS Pro.</source>
+        <translation>A röghatás a nagyon rövid távolsághoz tartozó szemivariancia, vagyis a mérési hiba és a legkisebb pontköznél kisebb léptékű változékonyság. A hatástávolság az a távolság, amelyen túl az értékek gyakorlatilag függetlenek. Az exponenciális, a Gauss- és a Matérn-modellnél ez a gyakorlati hatástávolság, ahol a részküszöb 95%-a teljesül, ahogy az ArcGIS Pro-ban is.</translation>
+    </message>
+    <message>
+        <source>The models are fitted by weighted least squares. AIC compares the fits with the same weights, a difference below 2 is not meaningful. Look at the chart too: the fit at short distances matters most for kriging.</source>
+        <translation>A modelleket súlyozott legkisebb négyzetek módszerével illeszti. Az AIC azonos súlyozás mellett hasonlítja össze az illesztéseket, a 2-nél kisebb különbség nem érdemi. Nézd meg a diagramot is, mert a krigeléshez a rövid távolságokon mutatott illeszkedés a legfontosabb.</translation>
+    </message>
+    <message>
+        <source>Spatial dependence by the nugget share of the sill: below 25% strong, 25–75% moderate, above 75% weak (Cambardella et al. 1994).</source>
+        <translation>A térbeli függés erőssége a röghatás küszöbhöz viszonyított arányából adódik. 25% alatt erős, 25 és 75% között közepes, 75% fölött gyenge (Cambardella és mtsai 1994).</translation>
+    </message>
+    <message>
+        <source>Interpolates measured values onto a raster with the best linear unbiased predictor. The variogram model sets the weights of the neighbouring points, and a second raster gives the standard error of every prediction.</source>
+        <translation>A mért értékeket a legjobb lineáris torzítatlan becslővel interpolálja raszterre. A szomszédos pontok súlyát a variogrammodell határozza meg, egy második raszter pedig minden becslés standard hibáját adja meg.</translation>
+    </message>
+    <message>
+        <source>Prediction raster, standard error raster, cross-validation layer and HTML report with the variogram and cross-validation statistics.</source>
+        <translation>Becslési raszter, standardhiba-raszter, keresztvalidációs réteg és HTML-jelentés a variogrammal és a keresztvalidáció mutatóival.</translation>
+    </message>
+    <message>
+        <source>Kriging method</source>
+        <translation>Krigelési módszer</translation>
+    </message>
+    <message>
+        <source>Pixel size (m; 0 = automatic)</source>
+        <translation>Pixelméret (m; 0 = automatikus)</translation>
+    </message>
+    <message>
+        <source>Number of neighbouring points (0 = all points)</source>
+        <translation>Szomszédos pontok száma (0 = az összes pont)</translation>
+    </message>
+    <message>
+        <source>Search radius (m; 0 = unlimited)</source>
+        <translation>Keresési sugár (m; 0 = korlátlan)</translation>
+    </message>
+    <message>
+        <source>Minimum number of points within the search radius</source>
+        <translation>Legalább ennyi pont a keresési sugáron belül</translation>
+    </message>
+    <message>
+        <source>Manual variogram: range (m; 0 = fitted)</source>
+        <translation>Kézi variogram: hatástávolság (m; 0 = illesztett)</translation>
+    </message>
+    <message>
+        <source>Manual variogram: nugget</source>
+        <translation>Kézi variogram: röghatás</translation>
+    </message>
+    <message>
+        <source>Manual variogram: partial sill</source>
+        <translation>Kézi variogram: részküszöb</translation>
+    </message>
+    <message>
+        <source>Manual variogram: Matérn smoothness ν</source>
+        <translation>Kézi variogram: Matérn-simasági paraméter ν</translation>
+    </message>
+    <message>
+        <source>Model file</source>
+        <translation>Modellfájl</translation>
+    </message>
+    <message>
+        <source>Writing the report.</source>
+        <translation>A jelentés írása.</translation>
+    </message>
+    <message>
+        <source>Cross-validation RMSE</source>
+        <translation>Keresztvalidációs RMSE</translation>
+    </message>
+    <message>
+        <source>Cross-validation mean residual (observed − predicted)</source>
+        <translation>Keresztvalidációs átlagos reziduum (megfigyelt − becsült)</translation>
+    </message>
+    <message>
+        <source>Cross-validation MAE</source>
+        <translation>Keresztvalidációs MAE</translation>
+    </message>
+    <message>
+        <source>Cross-validation R²</source>
+        <translation>Keresztvalidációs R²</translation>
+    </message>
+    <message>
+        <source>Mean standard error</source>
+        <translation>Átlagos standard hiba</translation>
+    </message>
+    <message>
+        <source>Mean standardised residual</source>
+        <translation>Átlagos standardizált reziduum</translation>
+    </message>
+    <message>
+        <source>RMS of the standardised residuals (ideal 1)</source>
+        <translation>A standardizált reziduumok négyzetes átlaga (RMS, ideálisan 1)</translation>
+    </message>
+    <message>
+        <source>Predicted minimum</source>
+        <translation>Becsült minimum</translation>
+    </message>
+    <message>
+        <source>Predicted maximum</source>
+        <translation>Becsült maximum</translation>
+    </message>
+    <message>
+        <source>Pixels predicted</source>
+        <translation>Becsült pixelek</translation>
+    </message>
+    <message>
+        <source>Variogram source</source>
+        <translation>A variogram forrása</translation>
+    </message>
+    <message>
+        <source>Search radius (m)</source>
+        <translation>Keresési sugár (m)</translation>
+    </message>
+    <message>
+        <source>Raster size (columns × rows)</source>
+        <translation>Raszterméret (oszlop × sor)</translation>
+    </message>
+    <message>
+        <source>Study area polygon</source>
+        <translation>Vizsgálati terület poligonja</translation>
+    </message>
+    <message>
+        <source>Anisotropy (azimuth °, ratio)</source>
+        <translation>Anizotrópia (azimut °, arány)</translation>
+    </message>
+    <message>
+        <source>Maximum distance (m)</source>
+        <translation>Legnagyobb távolság (m)</translation>
+    </message>
+    <message>
+        <source>Duplicated locations merged</source>
+        <translation>Összevont ismétlődő helyek</translation>
+    </message>
+    <message>
+        <source>Measurement points (polygons use their centroids)</source>
+        <translation>Mérési pontok (poligonoknál a középpontjuk)</translation>
+    </message>
+    <message>
+        <source>The measured quantity, for example temperature, soil moisture or a concentration.</source>
+        <translation>A mért mennyiség, például hőmérséklet, talajnedvesség vagy koncentráció.</translation>
+    </message>
+    <message>
+        <source>The distances up to the maximum are split into this many equal classes. 10–20 is usual.</source>
+        <translation>A legnagyobb távolságig ennyi egyenlő osztályra bontja a távolságokat. Szokásos érték a 10–20.</translation>
+    </message>
+    <message>
+        <source>Pairs farther apart are left out. Pairs at large distances are few and describe only the edges of the area, so about half of the largest distance is the usual limit.</source>
+        <translation>A távolabbi párokat kihagyja. Nagy távolságra kevés pár van, és ezek csak a terület széleit írják le, ezért a legnagyobb távolság nagyjából fele a szokásos határ.</translation>
+    </message>
+    <message>
+        <source>Degrees clockwise from grid north. Only used when the ratio below is less than 1. The variogram report suggests a value.</source>
+        <translation>Fokban, a hálózati északtól az óramutató járásával egyezően. Csak akkor számít, ha a lenti arány 1-nél kisebb. A variogram jelentése javasol értéket.</translation>
+    </message>
+    <message>
+        <source>For example 0.5 when the values stay similar twice as far along the main direction.</source>
+        <translation>Például 0,5, ha a fő irányban kétszer olyan messzire maradnak hasonlók az értékek.</translation>
+    </message>
+    <message>
+        <source>Weighted least squares. N/h² trusts short distances with many pairs most, which matters most for kriging. Cressie weights also favour classes with a small semivariance.</source>
+        <translation>Súlyozott legkisebb négyzetek. Az N/h² a sok párt tartalmazó rövid távolságokra támaszkodik leginkább, ez a legfontosabb a krigeléshez. A Cressie-féle súlyok a kis szemivarianciájú osztályokat is előnyben részesítik.</translation>
+    </message>
+    <message>
+        <source>Choose the value field.</source>
+        <translation>Válaszd ki az értékmezőt.</translation>
+    </message>
+    <message>
+        <source>At least five points with a value are required.</source>
+        <translation>Legalább öt értékkel rendelkező pont szükséges.</translation>
+    </message>
+    <message>
+        <source>The field has the same value everywhere, its variogram is zero.</source>
+        <translation>A mező értéke mindenhol ugyanaz, így a variogramja nulla.</translation>
+    </message>
+    <message>
+        <source>The variogram was computed from a random sample of {0} of the {1} points (seed {2}), because it compares every pair of points.</source>
+        <translation>A variogram a(z) {1} pont közül véletlenszerűen kiválasztott {0} pontból készült (kezdőérték {2}), mert minden pontpárt összevet.</translation>
+    </message>
+    <message>
+        <source>The Matérn smoothness reached its upper limit (5): the surface is very smooth and the model behaves like the Gaussian model.</source>
+        <translation>A Matérn-simasági paraméter elérte a felső határát (5). A felület nagyon sima, a modell a Gauss-modellhez hasonlóan viselkedik.</translation>
+    </message>
+    <message>
+        <source>Choose the measurement points and the value field, in a projected CRS.</source>
+        <translation>Válaszd ki a mérési pontokat és az értékmezőt, vetületi koordináta-rendszerben.</translation>
+    </message>
+    <message>
+        <source>Keep the automatic model choice or pick a model. The lowest AIC is chosen automatically.</source>
+        <translation>Hagyd meg az automatikus modellválasztást, vagy válassz modellt. Automatikusan a legkisebb AIC-jű modell kerül kiválasztásra.</translation>
+    </message>
+    <message>
+        <source>Look at the directional variograms and the variogram map in the report. If the range depends on the direction, enter the suggested anisotropy under Advanced parameters.</source>
+        <translation>Nézd meg a jelentésben az irányfüggő variogramokat és a variogramtérképet. Ha a hatástávolság függ az iránytól, add meg a javasolt anizotrópiát a speciális beállítások között.</translation>
+    </message>
+    <message>
+        <source>Save the model to a JSON file to use exactly these parameters in the Kriging tool.</source>
+        <translation>Mentsd a modellt JSON-fájlba, hogy a Krigelés eszköz pontosan ezekkel a paraméterekkel dolgozzon.</translation>
+    </message>
+    <message>
+        <source>Automatic (lowest AIC)</source>
+        <translation>Automatikus (legkisebb AIC)</translation>
+    </message>
+    <message>
+        <source>Matérn (smoothness fitted)</source>
+        <translation>Matérn (illesztett simasággal)</translation>
+    </message>
+    <message>
+        <source>Variograms in four directions (0°, 45°, 90°, 135°) and a map of semivariance by lag vector.</source>
+        <translation>Variogramok négy irányban (0°, 45°, 90°, 135°) és a szemivariancia térképe eltolásvektorok szerint.</translation>
+    </message>
+    <message>
+        <source>A large-scale trend (for example values rising towards one side of the area) makes the variogram grow without a sill. For universal kriging remove the same trend here.</source>
+        <translation>A nagy léptékű trend (például a terület egyik széle felé növekvő értékek) miatt a variogram küszöb nélkül nő tovább. Univerzális krigeléshez itt is ugyanazt a trendet távolítsd el.</translation>
+    </message>
+    <message>
+        <source>Matheron (classical)</source>
+        <translation>Matheron (klasszikus)</translation>
+    </message>
+    <message>
+        <source>Cressie–Hawkins (robust to outliers)</source>
+        <translation>Cressie–Hawkins (kiugró értékekre robusztus)</translation>
+    </message>
+    <message>
+        <source>Variogram table (lag classes)</source>
+        <translation>Variogramtáblázat (távolságosztályok)</translation>
+    </message>
+    <message>
+        <source>Variogram model file for kriging (JSON)</source>
+        <translation>Variogrammodell-fájl a krigeléshez (JSON)</translation>
+    </message>
+    <message>
+        <source>Variogram</source>
+        <translation>Variogram</translation>
+    </message>
+    <message>
+        <source>Range by direction (nugget and sill of the omnidirectional model)</source>
+        <translation>Hatástávolság irányonként (a mindenirányú modell röghatásával és küszöbével)</translation>
+    </message>
+    <message>
+        <source>Lag width (m)</source>
+        <translation>Távolságosztály szélessége (m)</translation>
+    </message>
+    <message>
+        <source>Ordinary kriging suits most data. With a clear large-scale trend choose universal kriging with a linear or quadratic trend.</source>
+        <translation>A legtöbb adathoz a közönséges krigelés illik. Egyértelmű nagy léptékű trend esetén válassz univerzális krigelést lineáris vagy másodfokú trenddel.</translation>
+    </message>
+    <message>
+        <source>Keep the automatic variogram (the model with the lowest cross-validation error), pick a model, or load a model file saved by the Variogram tool.</source>
+        <translation>Hagyd meg az automatikus variogramot (a legkisebb keresztvalidációs hibájú modellt), válassz modellt, vagy töltsd be a Variogram eszközzel mentett modellfájlt.</translation>
+    </message>
+    <message>
+        <source>Set the pixel size and optionally an extent or a study area polygon that masks the raster.</source>
+        <translation>Add meg a pixelméretet, és ha kell, a kiterjedést vagy a rasztert maszkoló vizsgálati poligont.</translation>
+    </message>
+    <message>
+        <source>Automatic (lowest cross-validation error)</source>
+        <translation>Automatikus (legkisebb keresztvalidációs hiba)</translation>
+    </message>
+    <message>
+        <source>Variogram model file (optional, from the Variogram tool)</source>
+        <translation>Variogrammodell-fájl (opcionális, a Variogram eszközből)</translation>
+    </message>
+    <message>
+        <source>When given, its model and anisotropy are used as they are and the model choice above is ignored.</source>
+        <translation>Ha megadod, a benne lévő modellt és anizotrópiát változatlanul használja, a fenti modellválasztást pedig figyelmen kívül hagyja.</translation>
+    </message>
+    <message>
+        <source>Raster extent (empty: the points or the mask)</source>
+        <translation>Raszter kiterjedése (üresen: a pontok vagy a maszk)</translation>
+    </message>
+    <message>
+        <source>Study area polygon (optional; pixels outside stay empty)</source>
+        <translation>Vizsgálati terület poligonja (opcionális; a kívül eső pixelek üresek maradnak)</translation>
+    </message>
+    <message>
+        <source>Only points within this distance are used. Pixels with too few points stay empty.</source>
+        <translation>Csak az ezen a távolságon belüli pontokat használja. A túl kevés ponttal rendelkező pixelek üresek maradnak.</translation>
+    </message>
+    <message>
+        <source>With a positive range the nugget, partial sill and range below are used with the chosen model.</source>
+        <translation>Pozitív hatástávolság esetén a választott modellt a lenti röghatással, részküszöbbel és hatástávolsággal használja.</translation>
+    </message>
+    <message>
+        <source>Prediction raster (GeoTIFF)</source>
+        <translation>Becslési raszter (GeoTIFF)</translation>
+    </message>
+    <message>
+        <source>Standard error raster (GeoTIFF)</source>
+        <translation>Standardhiba-raszter (GeoTIFF)</translation>
+    </message>
+    <message>
+        <source>Cross-validation points</source>
+        <translation>Keresztvalidációs pontok</translation>
+    </message>
+    <message>
+        <source>Choose a nonempty rectangular extent.</source>
+        <translation>Válassz nem üres téglalap alakú kiterjedést.</translation>
+    </message>
+    <message>
+        <source>With all points in one system the search radius is not used.</source>
+        <translation>Ha az összes pont egy egyenletrendszerben szerepel, a keresési sugár nem számít.</translation>
+    </message>
+    <message>
+        <source>Manual parameters</source>
+        <translation>Kézi paraméterek</translation>
+    </message>
+    <message>
+        <source>Cross-validation.</source>
+        <translation>Keresztvalidáció.</translation>
+    </message>
+    <message>
+        <source>No pixel could be predicted. Increase the search radius or the number of neighbours.</source>
+        <translation>Egyetlen pixel értékét sem sikerült megbecsülni. Növeld a keresési sugarat vagy a szomszédok számát.</translation>
+    </message>
+    <message>
+        <source>Cross-validated prediction (leave-one-out)</source>
+        <translation>Keresztvalidált becslés (egy pont kihagyásával)</translation>
+    </message>
+    <message>
+        <source>Standard error of the cross-validated prediction</source>
+        <translation>A keresztvalidált becslés standard hibája</translation>
+    </message>
+    <message>
+        <source>Residual (observed − predicted)</source>
+        <translation>Reziduum (megfigyelt − becsült)</translation>
+    </message>
+    <message>
+        <source>Variogram models compared by leave-one-out cross-validation</source>
+        <translation>Variogrammodellek összevetése egy-kihagyásos keresztvalidációval</translation>
+    </message>
+    <message>
+        <source>Cross-validation · observed and predicted values</source>
+        <translation>Keresztvalidáció · megfigyelt és becsült értékek</translation>
+    </message>
+    <message>
+        <source>Kriging predicts every pixel as a weighted mean of the neighbouring measurements. The weights follow from the variogram model: close points and points in sparsely sampled directions get more weight, clustered points share their weight. The predictor is unbiased and has the smallest error variance under the model.</source>
+        <translation>A krigelés minden pixelt a szomszédos mérések súlyozott átlagaként becsül. A súlyok a variogrammodellből adódnak. A közeli és a ritkán mintázott irányokban lévő pontok nagyobb súlyt kapnak, a csoportosuló pontok pedig megosztoznak a súlyukon. A becslő torzítatlan, és a modell mellett a legkisebb a hibavarianciája.</translation>
+    </message>
+    <message>
+        <source>Standard error: the square root of the kriging variance. It depends on the variogram and the distance to the points, not on the local values. Under a normal distribution the true value lies within ±1.96 standard errors of the prediction with about 95% probability.</source>
+        <translation>A standard hiba a krigelési variancia négyzetgyöke. A variogramtól és a pontoktól mért távolságtól függ, a helyi értékektől nem. Normális eloszlás esetén a valódi érték körülbelül 95%-os valószínűséggel a becslés ±1,96 standard hibányi környezetében van.</translation>
+    </message>
+    <message>
+        <source>Cross-validation (leave-one-out): every point is predicted from the others with the same settings. A good model has a mean residual near 0, a small RMSE, a mean standard error close to the RMSE and standardised residuals with an RMS near 1. Above 1 the standard errors are too small, below 1 too large.</source>
+        <translation>Az egy-kihagyásos keresztvalidáció minden pontot a többiből becsül, ugyanazokkal a beállításokkal. Jó modellnél az átlagos reziduum 0 közeli, az RMSE kicsi, az átlagos standard hiba közel van az RMSE-hez, a standardizált reziduumok négyzetes átlaga pedig 1 körüli. Ha ez 1 fölött van, a standard hibák túl kicsik, ha 1 alatt, túl nagyok.</translation>
+    </message>
+    <message>
+        <source>The prediction at a measured location equals the measured value (exact interpolator). The nugget counts as small-scale variation, so the standard error jumps to at least √nugget next to a point.</source>
+        <translation>Mért helyen a becslés megegyezik a mért értékkel (egzakt interpolátor). A röghatás kis léptékű változékonyságnak számít, ezért egy pont mellett a standard hiba legalább a röghatás négyzetgyökére ugrik.</translation>
+    </message>
+    <message>
+        <source>Validated against PyKrige (ordinary and universal kriging, anisotropy, moving neighbourhood) and GSTools (empirical variogram, Matérn model, model fit).</source>
+        <translation>Ellenőrizve a PyKrige (közönséges és univerzális krigelés, anizotrópia, mozgó szomszédság) és a GSTools (tapasztalati variogram, Matérn-modell, modellillesztés) eredményeivel.</translation>
+    </message>
+    <message>
+        <source>Omnidirectional model</source>
+        <translation>Mindenirányú modell</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>Weighted SSE</source>
+        <translation>Súlyozott hibanégyzetösszeg</translation>
+    </message>
+    <message>
+        <source>From (m)</source>
+        <translation>Ettől (m)</translation>
+    </message>
+    <message>
+        <source>To (m)</source>
+        <translation>Eddig (m)</translation>
+    </message>
+    <message>
+        <source>Mean distance (m)</source>
+        <translation>Átlagos távolság (m)</translation>
+    </message>
+    <message>
+        <source>Pairs</source>
+        <translation>Párok</translation>
+    </message>
+    <message>
+        <source>Semivariance</source>
+        <translation>Szemivariancia</translation>
+    </message>
+    <message>
+        <source>Direction (azimuth, °)</source>
+        <translation>Irány (azimut, °)</translation>
+    </message>
+    <message>
+        <source>Empirical</source>
+        <translation>Tapasztalati</translation>
+    </message>
+    <message>
+        <source>Directional variograms</source>
+        <translation>Irányfüggő variogramok</translation>
+    </message>
+    <message>
+        <source>Lag classes with fewer than 30 pairs are unreliable (Journel and Huijbregts 1978). Lag classes in this run with fewer than 30 pairs: {0}.</source>
+        <translation>A 30-nál kevesebb párt tartalmazó távolságosztályok megbízhatatlanok (Journel és Huijbregts 1978). Ebben a futásban {0} ilyen távolságosztály volt.</translation>
+    </message>
+    <message>
+        <source>Variogram model from the file {0}.</source>
+        <translation>Variogrammodell ebből a fájlból: {0}.</translation>
+    </message>
+    <message>
+        <source>Fitted, lowest cross-validation RMSE</source>
+        <translation>Illesztett, legkisebb keresztvalidációs RMSE</translation>
+    </message>
+    <message>
+        <source>Fitted to the empirical variogram</source>
+        <translation>A tapasztalati variogramra illesztve</translation>
+    </message>
+    <message>
+        <source>No pixel centre lies inside the study polygon. Use a smaller pixel size.</source>
+        <translation>Egyetlen pixel középpontja sem esik a vizsgálati poligonba. Használj kisebb pixelméretet.</translation>
+    </message>
+    <message>
+        <source>Predicting {0} pixels.</source>
+        <translation>{0} pixel becslése.</translation>
+    </message>
+    <message>
+        <source>Kriging cross-validation</source>
+        <translation>Krigelés keresztvalidációja</translation>
+    </message>
+    <message>
+        <source>Mean residual</source>
+        <translation>Átlagos reziduum</translation>
+    </message>
+    <message>
+        <source>RMS of the standardised residuals</source>
+        <translation>A standardizált reziduumok négyzetes átlaga</translation>
+    </message>
+    <message>
+        <source>Predicted (leave-one-out)</source>
+        <translation>Becsült (egy pont kihagyásával)</translation>
+    </message>
+    <message>
+        <source>Every point was predicted from its neighbours without its own value. Points near the dashed 1:1 line were predicted well. Kriging smooths: high values tend to be underestimated and low values overestimated, so the cloud is usually flatter than the line. Hover for the feature id.</source>
+        <translation>Minden pontot a szomszédaiból becsült, a saját értéke nélkül. A szaggatott 1:1 vonal közelében lévő pontok becslése jó. A krigelés simít, a magas értékeket általában alá-, az alacsonyakat túlbecsüli, ezért a pontfelhő többnyire laposabb a vonalnál. Az elem azonosítójáért vidd fölé az egeret.</translation>
+    </message>
+    <message>
+        <source>The value field is the identifier field "{0}". Choose the measured field.</source>
+        <translation>Az értékmező a(z) „{0}” azonosító mező. Válaszd a mért mezőt.</translation>
+    </message>
+    <message>
+        <source>{0} model: the range reached the upper limit of the search ({1} m, four times the maximum distance), the variogram keeps rising without levelling off. A large-scale trend is likely. Remove a trend (Advanced parameters) and use universal kriging, or reduce the maximum distance.</source>
+        <translation>{0} modell: a hatástávolság elérte a keresés felső határát ({1} m, a legnagyobb távolság négyszerese), a variogram ellaposodás nélkül nő tovább. Valószínűleg nagy léptékű trend van az adatokban. Távolíts el trendet (speciális beállítások), és használj univerzális krigelést, vagy csökkentsd a legnagyobb távolságot.</translation>
+    </message>
+    <message>
+        <source>Every cell is a lag vector (east–west and north–south distance from the centre). Light cells: similar values at that offset, dark cells: different values. An elongated light band shows the direction in which the values stay similar the farthest (anisotropy).</source>
+        <translation>Minden cella egy eltolásvektor (kelet–nyugati és észak–déli távolság a középponttól). A világos cellák az adott eltolásnál hasonló, a sötétek eltérő értékeket jelölnek. Egy megnyúlt világos sáv azt az irányt mutatja, amerre az értékek a legmesszebb maradnak hasonlók (anizotrópia).</translation>
+    </message>
+    <message>
+        <source>The omnidirectional variogram was computed with the anisotropy entered (azimuth {0}°, ratio {1}): distances across the main direction count 1/ratio times longer. The range is the range along the main direction.</source>
+        <translation>A mindenirányú variogram a megadott anizotrópiával készült (azimut {0}°, arány {1}). A fő irányra merőleges távolságok 1/arány-szor hosszabbnak számítanak, a hatástávolság pedig a fő irány menti hatástávolság.</translation>
+    </message>
+    <message>
+        <source>The suggested anisotropy compares the ranges of the chosen model in the four directions (± {0}°). A ratio near 1 means no notable anisotropy. Ratios below about 0.7 are worth entering in the Kriging tool, after checking the directional chart.</source>
+        <translation>A javasolt anizotrópia a választott modell hatástávolságait veti össze a négy irányban (± {0}°). Az 1 közeli arány azt jelenti, hogy nincs számottevő anizotrópia. Nagyjából 0,7 alatti arányt érdemes megadni a Krigelés eszközben, miután az irányfüggő diagramot is megnézted.</translation>
+    </message>
+    <message>
+        <source>Trend removed by least squares before the variogram: {0}. The variogram therefore describes the residuals. Use universal kriging with the same trend.</source>
+        <translation>A variogram előtt legkisebb négyzetekkel eltávolított trend: {0}. A variogram ezért a reziduumokat írja le. Használj univerzális krigelést ugyanezzel a trenddel.</translation>
+    </message>
+    <message>
+        <source>The model was saved to {0}. Choose this file in the Kriging tool to use it.</source>
+        <translation>A modell mentési helye: {0}. Válaszd ki ezt a fájlt a Krigelés eszközben.</translation>
+    </message>
+    <message>
+        <source>Every pixel is predicted from this many nearest points. 12–24 is usual. 0 uses every point in one system, possible up to {0} points.</source>
+        <translation>Minden pixelt ennyi legközelebbi pontból becsül. Szokásos érték a 12–24. A 0 az összes pontot egy egyenletrendszerben használja, ez legfeljebb {0} pontig lehetséges.</translation>
+    </message>
+    <message>
+        <source>The model was fitted in {0}, the analysis runs in {1}. Ranges are in metres in both, but the anisotropy direction may differ.</source>
+        <translation>A modell illesztése {0} rendszerben történt, az elemzés {1} rendszerben fut. A hatástávolság mindkettőben méterben értendő, de az anizotrópia iránya eltérhet.</translation>
+    </message>
+    <message>
+        <source>The model was fitted after removing: {0}. The chosen kriging method expects: {1}. Use the matching trend in the Variogram tool.</source>
+        <translation>A modell illesztése előtt eltávolított trend: {0}. A választott krigelési módszerhez ez kellene: {1}. Használd a megfelelő trendet a Variogram eszközben.</translation>
+    </message>
+    <message>
+        <source>The raster would have {0} pixels, at most {1} are allowed. Increase the pixel size or reduce the extent.</source>
+        <translation>A raszter {0} pixelből állna, legfeljebb {1} megengedett. Növeld a pixelméretet vagy csökkentsd a kiterjedést.</translation>
+    </message>
+    <message>
+        <source>{0} points share their location with another point. Values at the same location were averaged, {1} locations remain.</source>
+        <translation>{0} pont egy másik ponttal azonos helyen van. Az azonos helyű értékek átlagát használja, így {1} hely marad.</translation>
+    </message>
+    <message>
+        <source>For a manual variogram choose a model (not Automatic).</source>
+        <translation>Kézi variogramhoz válassz modellt (ne az automatikusat).</translation>
+    </message>
+    <message>
+        <source>Every pixel lies farther than the range ({0} m) from the points, so the prediction is close to the mean everywhere. Check the extent, the study area polygon and their CRS.</source>
+        <translation>Minden pixel messzebb van a pontoktól a hatástávolságnál ({0} m), ezért a becslés mindenhol az átlag közelében van. Ellenőrizd a kiterjedést, a vizsgálati poligont és a koordináta-rendszerüket.</translation>
+    </message>
+    <message>
+        <source>{0} pixels have fewer than {1} points within the search radius and stay empty.</source>
+        <translation>{0} pixel keresési sugarán belül {1} pontnál kevesebb van, ezek üresek maradnak.</translation>
+    </message>
+    <message>
+        <source>Ordinary kriging assumes a constant but unknown mean within each neighbourhood. It is the usual choice.</source>
+        <translation>A közönséges krigelés minden szomszédságon belül állandó, de ismeretlen átlagot feltételez. Ez a szokásos választás.</translation>
+    </message>
+    <message>
+        <source>Universal kriging with a linear trend: the mean changes linearly with the coordinates. The variogram was fitted to the residuals of the trend. Beyond the points the trend is extrapolated, so be careful near the edges.</source>
+        <translation>Univerzális krigelés lineáris trenddel. Az átlag a koordináták lineáris függvénye. A variogram a trend reziduumaira illeszkedik. A pontokon túl a trendet extrapolálja, ezért a szélek közelében légy óvatos.</translation>
+    </message>
+    <message>
+        <source>Universal kriging with a quadratic trend: the mean is a second-order surface of the coordinates (for example a dome). The variogram was fitted to the residuals of the trend. Beyond the points the trend is extrapolated, so be careful near the edges.</source>
+        <translation>Univerzális krigelés másodfokú trenddel. Az átlag a koordináták másodfokú felülete (például egy kupola). A variogram a trend reziduumaira illeszkedik. A pontokon túl a trendet extrapolálja, ezért a szélek közelében légy óvatos.</translation>
+    </message>
+    <message>
+        <source>Trend R² of the values (share of the variance explained by the trend surface): {0}.</source>
+        <translation>A trend R²-e (a trendfelület által megmagyarázott varianciahányad): {0}.</translation>
+    </message>
+    <message>
+        <source>all {0} points</source>
+        <translation>az összes pont ({0})</translation>
+    </message>
+    <message>
+        <source>{0} nearest points</source>
+        <translation>{0} legközelebbi pont</translation>
+    </message>
+    <message>
+        <source>The variogram model file cannot be read ({0}).</source>
+        <translation>A variogrammodell-fájl nem olvasható ({0}).</translation>
+    </message>
+    <message>
+        <source>{0}% of the pixels lie farther than the range ({1} m) from every point. There the prediction is close to the mean (or the trend) and the standard error is close to its maximum.</source>
+        <translation>A pixelek {0}%-a minden ponttól messzebb van a hatástávolságnál ({1} m). Ott a becslés az átlaghoz (vagy a trendhez) közeli, a standard hiba pedig a maximumához közeli.</translation>
+    </message>
+    <message>
+        <source>Kriging</source>
+        <translation>Krigelés</translation>
+    </message>
+    <message>
+        <source>residuals of the trend</source>
+        <translation>a trend reziduumai</translation>
+    </message>
+    <message>
+        <source>The standardised residuals differ markedly from 1 ({0}). Check the variogram fit, the anisotropy and the trend.</source>
+        <translation>A standardizált reziduumok négyzetes átlaga jelentősen eltér 1-től ({0}). Ellenőrizd a variogram illesztését, az anizotrópiát és a trendet.</translation>
+    </message>
+    <message>
+        <source>Kriging standard error</source>
+        <translation>Krigelés standard hibája</translation>
+    </message>
+    <message>
+        <source>Simple kriging assumes a known mean over the whole area, here the mean of the data ({0}). Far from the points the prediction returns to this mean.</source>
+        <translation>Az egyszerű krigelés az egész területen ismert átlagot feltételez, itt az adatok átlagát ({0}). A pontoktól távol a becslés ehhez az átlaghoz tér vissza.</translation>
+    </message>
+    <message>
+        <source>Open sample layer (air temperature stations)</source>
+        <translation>Mintaréteg megnyitása (léghőmérséklet-mérő állomások)</translation>
+    </message>
+    <message>
+        <source>Air temperature stations · synthetic points</source>
+        <translation>Léghőmérséklet-mérő állomások · szintetikus pontok</translation>
+    </message>
 </context>
 </TS>

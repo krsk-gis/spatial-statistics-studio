@@ -15,6 +15,7 @@ GROUP_COLOURS = {
     "point_pattern": "#e07b39",
     "clustering": "#9b6ad8",
     "autocorrelation": "#d9534f",
+    "geostatistics": "#c39a1f",
     "multiscale": "#2b9bb8",
     "regression": "#2f9e62",
     "diagnostics": "#8a98a3",
@@ -33,6 +34,8 @@ TOOL_GROUP = {
     "global_geary": "autocorrelation",
     "local_moran": "autocorrelation",
     "getis_ord_gi_star": "autocorrelation",
+    "variogram": "geostatistics",
+    "kriging": "geostatistics",
     "multiscale_grid": "multiscale",
     "explore": "regression",
     "glr": "regression",
@@ -57,6 +60,9 @@ SHAPES = {
     "autocorrelation": f'<rect x="3" y="3" width="18" height="18" rx="2" {L}/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" {L}/>'
     f'<rect x="3" y="3" width="6" height="6" {D} fill-opacity=".9"/><rect x="9" y="9" width="6" height="6" {D} fill-opacity=".6"/>'
     f'<rect x="3" y="9" width="6" height="6" {D} fill-opacity=".6"/>',
+    "geostatistics": f'<path d="M3.5 16c3-6 6-1.5 9-5.5s5.5-4 8-2" {L}/>'
+    f'<path d="M3.5 21c3.5-4.5 7-1 10.5-4.5s4.5-3 7-2" {L} stroke-width="1.2"/>'
+    f'<circle cx="6" cy="6" r="1.8" {D}/><circle cx="17" cy="5" r="1.8" {D}/><circle cx="11" cy="15.5" r="1.8" {D}/>',
     "multiscale": f'<rect x="3" y="3" width="18" height="18" rx="1.5" {L}/><path d="M12 3v18M3 12h18" {L}/>'
     f'<path d="M7.5 12v9M3 16.5h9" {L} stroke-width="1.1"/>',
     "regression": f'<path d="M3 21h18M3 21V3" {L}/><path d="M5 18L20 6" {L}/>'
@@ -93,6 +99,15 @@ SHAPES = {
     f'<rect x="4" y="13" width="7" height="7" {D} fill-opacity=".18"/>',
     "getis_ord_gi_star": f'<circle cx="12" cy="12" r="9" {L}/><circle cx="12" cy="12" r="5.5" {D} fill-opacity=".35"/>'
     f'<circle cx="12" cy="12" r="2.6" {D}/>',
+    # geostatistics
+    "variogram": f'<path d="M3 21h18M3 21V3" {L}/><path d="M4 19.5C8 10 11 7 15 6.2S19 6 21 6" {L}/>'
+    f'<path d="M4 6h17" {L} stroke-width="1" stroke-dasharray="2 2"/><circle cx="6.5" cy="15" r="1.5" {D}/>'
+    f'<circle cx="10" cy="10" r="1.5" {D}/><circle cx="14" cy="8" r="1.5" {D}/>'
+    f'<circle cx="18.5" cy="6.8" r="1.5" {D}/>',
+    "kriging": f'<rect x="3" y="3" width="18" height="18" rx="1.5" {L}/>'
+    f'<path d="M3 9c4 0 6-3 9-3s5 3 9 2M3 15c5 0 6-4 10-4s5 3 8 3" {L} stroke-width="1.2"/>'
+    f'<path d="M8 21c1-2.5 3-3 6-3s4 1.5 7 0" {L} stroke-width="1.2"/>'
+    f'<circle cx="7" cy="12" r="1.8" {D}/><circle cx="16" cy="6" r="1.8" {D}/><circle cx="15" cy="16" r="1.8" {D}/>',
     # multiscale
     "multiscale_grid": f'<rect x="3" y="3" width="18" height="18" rx="1.5" {L}/><path d="M12 3v18M3 12h18" {L}/>'
     f'<path d="M7.5 12v9M3 16.5h9" {L} stroke-width="1.1"/><rect x="12" y="3" width="9" height="9" {D} fill-opacity=".35"/>',

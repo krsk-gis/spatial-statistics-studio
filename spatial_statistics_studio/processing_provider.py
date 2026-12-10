@@ -246,6 +246,10 @@ class Provider(QgsProcessingProvider):
         for tool in (GlobalMoranTool, GlobalGearyTool, LocalMoranTool, GiStarTool, WeightsTool):
             self.addAlgorithm(tool())
 
+        from .geostat_tools import VariogramTool, KrigingTool
+
+        for tool in (VariogramTool, KrigingTool):
+            self.addAlgorithm(tool())
         from .multiscale_tools import MultiscaleTool
 
         self.addAlgorithm(MultiscaleTool())

@@ -389,3 +389,193 @@ def box_plots(names, values, labels, numbers):
         "values within 1.5 × the box width, dots beyond them are outliers. Hover over a box for the numbers."
     )
     return "".join(parts) + f"<p>{escape(caption)}</p>"
+
+
+def _axis_ticks(low, high, count=5):
+    """Round tick values between low and high."""
+    span = high - low
+    if span <= 0:
+        return [low]
+    raw = span / count
+    power = 10 ** np.floor(np.log10(raw))
+    step = next(s * power for s in (1, 2, 2.5, 5, 10) if s * power >= raw)
+    first = np.ceil(low / step) * step
+    return [float(v) for v in np.arange(first, high + step * 1e-9, step)]
+
+
+def variogram(series, curves, xmax, xlabel, ylabel, sill=None, range_=None, caption=""):
+    """Semivariogram chart in plain SVG with tooltips.
+
+    series: list of (label, colour, lag, gamma, pairs); point area grows with the number of pairs.
+    curves: list of (label, colour, h, gamma, dashed).
+    """
+    values = [np.asarray(g, float) for _, _, _, g, _ in series] + [np.asarray(g, float) for _, _, _, g, _ in curves]
+    finite = np.concatenate([v[np.isfinite(v)] for v in values] or [np.array([1.0])])
+    ymax = max(float(finite.max()) if finite.size else 1.0, float(sill or 0)) * 1.08 or 1.0
+    xmax = float(xmax) or 1.0
+    X = lambda v: 78 + 650 * v / xmax  # noqa: E731
+    Y = lambda v: 260 - 230 * v / ymax  # noqa: E731
+    items = [f'<svg viewBox="0 0 760 320" role="img" aria-label="{escape(ylabel)}">']
+    for tick in _axis_ticks(0, ymax):
+        items.append(
+            f'<path d="M78 {Y(tick):.1f} H728" stroke="#dce6df"/>'
+            f'<text x="70" y="{Y(tick) + 4:.1f}" text-anchor="end" font-size="11">{tick:.4g}</text>'
+        )
+    for tick in _axis_ticks(0, xmax):
+        items.append(
+            f'<path d="M{X(tick):.1f} 30 V260" stroke="#eef3f0"/>'
+            f'<text x="{X(tick):.1f}" y="278" text-anchor="middle" font-size="11">{tick:.5g}</text>'
+        )
+    items.append('<path d="M78 30 V260 H728" stroke="#153d45" fill="none"/>')
+    if sill is not None and np.isfinite(sill):
+        items.append(
+            f'<path d="M78 {Y(sill):.1f} H728" stroke="#af9164" stroke-dasharray="5 4"/>'
+            f'<text x="726" y="{Y(sill) - 5:.1f}" text-anchor="end" font-size="11" fill="#7d6440">'
+            f'{escape(tr("Sill"))} {sill:.4g}</text>'
+        )
+    if range_ is not None and np.isfinite(range_) and range_ <= xmax:
+        items.append(
+            f'<path d="M{X(range_):.1f} 30 V260" stroke="#af9164" stroke-dasharray="5 4"/>'
+            f'<text x="{X(range_) - 4:.1f}" y="252" text-anchor="end" font-size="11" fill="#7d6440">'
+            f'{escape(tr("Range"))} {range_:.4g}</text>'
+        )
+    for label, colour, h, g, dashed in curves:
+        h, g = np.asarray(h, float), np.asarray(g, float)
+        ok = np.isfinite(h) & np.isfinite(g)
+        points = " ".join(f"{X(a):.2f},{Y(b):.2f}" for a, b in zip(h[ok], g[ok]))
+        dash = ' stroke-dasharray="6 4"' if dashed else ""
+        items.append(f'<polyline points="{points}" fill="none" stroke="{colour}" stroke-width="2"{dash}/>')
+    largest = max([int(np.nanmax(p)) for _, _, _, _, p in series if len(p) and np.nanmax(p) > 0] or [1])
+    for label, colour, lag, gamma, pairs in series:
+        for a, b, n in zip(lag, gamma, pairs):
+            if not (np.isfinite(a) and np.isfinite(b)) or n <= 0:
+                continue
+            radius = 2.5 + 4.5 * np.sqrt(n / largest)
+            tip = f"{label} · {xlabel}: {a:.5g} · γ: {b:.5g} · {tr('pairs')}: {int(n)}"
+            items.append(
+                f'<circle cx="{X(a):.2f}" cy="{Y(b):.2f}" r="{radius:.2f}" fill="{colour}" fill-opacity=".75" '
+                f'stroke="#fff"><title>{escape(tip)}</title></circle>'
+            )
+    items.append(f'<text x="403" y="306" text-anchor="middle" font-size="13">{escape(xlabel)}</text></svg>')
+    legend = " · ".join(
+        [f'<span style="color:{c}">● {escape(label)}</span>' for label, c, *_ in series]
+        + [f'<span style="color:{c}">— {escape(label)}</span>' for label, c, *_ in curves]
+    )
+    note = f'<p class="chart-note">{escape(caption)}</p>' if caption else ""
+    return f'<div class="chart"><p>{escape(ylabel)}</p>{"".join(items)}{legend}{note}</div>'
+
+
+def _ramp(share):
+    """Light to dark sequential colour for a share between 0 and 1 (the colours of the plugin)."""
+    stops = [(255, 253, 247), (189, 245, 220), (88, 225, 178), (22, 141, 112), (21, 61, 69)]
+    share = min(max(float(share), 0.0), 1.0) * (len(stops) - 1)
+    i = min(int(share), len(stops) - 2)
+    t = share - i
+    rgb = [round(a + (b - a) * t) for a, b in zip(stops[i], stops[i + 1])]
+    return "rgb({},{},{})".format(*rgb)
+
+
+def variogram_map(gamma, pairs, half, axis_label, caption=""):
+    """Variogram map: semivariance by lag vector (east–west and north–south components), north up."""
+    gamma = np.asarray(gamma, float)
+    cells = gamma.shape[0]
+    finite = gamma[np.isfinite(gamma)]
+    low, high = (float(finite.min()), float(finite.max())) if finite.size else (0.0, 1.0)
+    size = 420 / cells
+    X = lambda v: 70 + 420 * (v + half) / (2 * half)  # noqa: E731
+    Y = lambda v: 450 - 420 * (v + half) / (2 * half)  # noqa: E731
+    items = [
+        f'<svg viewBox="0 0 640 500" role="img" aria-label="{escape(tr("Variogram map"))}" style="max-width:640px">'
+    ]
+    for row in range(cells):
+        for col in range(cells):
+            value = gamma[row, col]
+            x0 = 70 + col * size
+            y0 = 450 - (row + 1) * size
+            dx = -half + (col + 0.5) * 2 * half / cells
+            dy = -half + (row + 0.5) * 2 * half / cells
+            if np.isfinite(value):
+                share = 0.5 if high == low else (value - low) / (high - low)
+                fill = _ramp(share)
+                tip = f"Δx {dx:.4g} · Δy {dy:.4g} · γ {value:.4g} · {tr('pairs')}: {int(pairs[row, col])}"
+            else:
+                fill = "#eeeeee"
+                tip = f"Δx {dx:.4g} · Δy {dy:.4g} · {tr('no pairs')}"
+            items.append(
+                f'<rect x="{x0:.2f}" y="{y0:.2f}" width="{size + 0.3:.2f}" height="{size + 0.3:.2f}" fill="{fill}">'
+                f"<title>{escape(tip)}</title></rect>"
+            )
+    items.append('<rect x="70" y="30" width="420" height="420" fill="none" stroke="#153d45"/>')
+    items.append(f'<path d="M{X(0):.1f} 30 V450 M70 {Y(0):.1f} H490" stroke="#153d45" stroke-opacity=".35"/>')
+    for tick in _axis_ticks(-half, half, 4):
+        items.append(
+            f'<text x="{X(tick):.1f}" y="468" text-anchor="middle" font-size="11">{tick:.4g}</text>'
+            f'<text x="62" y="{Y(tick) + 4:.1f}" text-anchor="end" font-size="11">{tick:.4g}</text>'
+        )
+    items.append(
+        f'<text x="280" y="492" text-anchor="middle" font-size="12">'
+        f'{escape(tr("East–west lag"))} ({escape(axis_label)})</text>'
+        f'<text x="16" y="240" transform="rotate(-90 16 240)" text-anchor="middle" font-size="12">'
+        f'{escape(tr("North–south lag"))} ({escape(axis_label)})</text>'
+        f'<text x="{X(0):.1f}" y="22" text-anchor="middle" font-size="12" font-weight="700">N</text>'
+    )
+    stops = "".join(f'<stop offset="{i / 8:.3f}" stop-color="{_ramp(1 - i / 8)}"/>' for i in range(9))
+    items.append(
+        f'<defs><linearGradient id="vmap-ramp" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient></defs>'
+        '<rect x="520" y="60" width="22" height="350" fill="url(#vmap-ramp)" stroke="#bfd5cd"/>'
+    )
+    for i in range(5):
+        share = i / 4
+        y = 410 - 350 * share
+        items.append(
+            f'<path d="M542 {y:.1f} h5" stroke="#153d45"/>'
+            f'<text x="551" y="{y + 4:.1f}" font-size="11">{(low + share * (high - low)):.4g}</text>'
+        )
+    items.append('<text x="520" y="50" font-size="12">γ</text></svg>')
+    note = f'<p class="chart-note">{escape(caption)}</p>' if caption else ""
+    return f'<div class="chart">{"".join(items)}{note}</div>'
+
+
+def scatter(observed, predicted, xlabel, ylabel, labels=None, caption="", limit=3000):
+    """Observed against predicted values with the 1:1 line."""
+    o, p = np.asarray(observed, float), np.asarray(predicted, float)
+    ok = np.isfinite(o) & np.isfinite(p)
+    index = np.flatnonzero(ok)
+    if len(index) > limit:
+        index = index[np.linspace(0, len(index) - 1, limit).astype(int)]
+    if not len(index):
+        return ""
+    low = float(min(o[index].min(), p[index].min()))
+    high = float(max(o[index].max(), p[index].max()))
+    if high <= low:
+        high = low + 1.0
+    pad = 0.04 * (high - low)
+    low, high = low - pad, high + pad
+    X = lambda v: 78 + 420 * (v - low) / (high - low)  # noqa: E731
+    Y = lambda v: 450 - 420 * (v - low) / (high - low)  # noqa: E731
+    items = [f'<svg viewBox="0 0 540 500" role="img" aria-label="{escape(ylabel)}" style="max-width:560px">']
+    for tick in _axis_ticks(low, high, 5):
+        items.append(
+            f'<path d="M78 {Y(tick):.1f} H498 M{X(tick):.1f} 30 V450" stroke="#eef3f0"/>'
+            f'<text x="70" y="{Y(tick) + 4:.1f}" text-anchor="end" font-size="11">{tick:.4g}</text>'
+            f'<text x="{X(tick):.1f}" y="468" text-anchor="middle" font-size="11">{tick:.4g}</text>'
+        )
+    items.append(
+        f'<rect x="78" y="30" width="420" height="420" fill="none" stroke="#153d45"/>'
+        f'<path d="M{X(low):.1f} {Y(low):.1f} L{X(high):.1f} {Y(high):.1f}" stroke="#af9164" stroke-dasharray="6 4"/>'
+    )
+    for i in index:
+        name = f"{labels[i]} · " if labels is not None else ""
+        tip = f"{name}{xlabel}: {o[i]:.5g} · {ylabel}: {p[i]:.5g}"
+        items.append(
+            f'<circle cx="{X(o[i]):.2f}" cy="{Y(p[i]):.2f}" r="3.2" fill="#087b5c" fill-opacity=".7">'
+            f"<title>{escape(tip)}</title></circle>"
+        )
+    items.append(
+        f'<text x="288" y="492" text-anchor="middle" font-size="12">{escape(xlabel)}</text>'
+        f'<text x="16" y="240" transform="rotate(-90 16 240)" text-anchor="middle" font-size="12">'
+        f"{escape(ylabel)}</text>"
+        "</svg>"
+    )
+    note = f'<p class="chart-note">{escape(caption)}</p>' if caption else ""
+    return f'<div class="chart">{"".join(items)}{note}</div>'

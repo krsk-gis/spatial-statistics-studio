@@ -1,6 +1,6 @@
 # Spatial Statistics Studio
 
-A QGIS plugin for spatial statistics: spatial regression, density-based and spatially constrained clustering, point pattern analysis, spatial autocorrelation and multiscale (MAUP) grid analysis. Every tool runs in the QGIS Processing Toolbox, writes styled map layers and an interactive HTML report, and is available in English and Hungarian.
+A QGIS plugin for spatial statistics: spatial regression, density-based and spatially constrained clustering, point pattern analysis, spatial autocorrelation, geostatistics (variogram and kriging) and multiscale (MAUP) grid analysis. Every tool runs in the QGIS Processing Toolbox, writes styled map layers and an interactive HTML report, and is available in English and Hungarian.
 
 ![Studio panel](docs/images/studio.png)
 
@@ -11,6 +11,7 @@ A QGIS plugin for spatial statistics: spatial regression, density-based and spat
 | Point pattern analysis | Standard deviational ellipse (ArcGIS Pro scaling by default), kernel density estimation (fixed or adaptive Gaussian), average nearest neighbour, Ripley K / L with CSR envelopes in a rectangle or polygon |
 | Clustering | HDBSCAN with membership strength, GLOSH outlier score and condensed tree, OPTICS with an interactive reachability plot and Xi cluster hierarchy, parameter sensitivity analysis, per-cluster statistics and hulls, SCMC spatially constrained multivariate clustering (SKATER regionalisation, as in ArcGIS Pro) with automatic number of clusters, membership probability and box plots |
 | Spatial autocorrelation | Spatial weights diagnostics, global Moran I and Geary C (analytical and permutation inference), local Moran I (LISA, GeoDa conventions), Getis–Ord Gi* |
+| Geostatistics | Empirical variogram (Matheron or Cressie–Hawkins) with spherical, exponential, Gaussian and Matérn models, directional variograms, variogram map and anisotropy suggestion, trend removal, ordinary, simple and universal kriging with standard error raster, local or global neighbourhood, anisotropy and leave-one-out cross-validation |
 | Multiscale analysis | Square or hexagonal grids of several sizes and four origin shifts, Moran I, Geary C, Gi* and LISA per scenario, area-based hot spot overlap |
 | Regression | Exploratory OLS, GLR (OLS, logistic, Poisson, negative binomial), spatial autoregression (SAR, SEM, SAC), GWR / GWPR, MGWR, Random Forest and XGBoost |
 | Diagnostics | Self-test of the installation |
@@ -28,7 +29,7 @@ If an earlier version called *Spatial Statistics Lab* or *Spatial Regression Lab
 
 ## Quick start
 
-1. Open the Studio from the toolbar icon. Its menu also loads two synthetic sample layers (urban microclimate grid, traffic accident points).
+1. Open the Studio from the toolbar icon. Its menu also loads three synthetic sample layers (urban microclimate grid, traffic accident points, air temperature stations).
 2. Pick a tool, run it in the standard QGIS dialog. Only the settings most analyses need are visible, the rest are under *Advanced parameters*.
 3. Open the HTML report with the button in the message bar. It contains the charts, tables, settings and methodological notes.
 
@@ -51,8 +52,9 @@ The numerical results were checked against established libraries.
 | SCMC (SKATER) | spopt (PySAL) |
 | Moran I, Geary C, LISA, Gi* | esda (PySAL) |
 | Ripley K / L, nearest neighbour | pointpats (PySAL) |
+| Variogram, kriging | PyKrige, GSTools |
 
-Deterministic outputs match the references to numerical precision. Permutation-based p-values agree in distribution.
+Deterministic outputs match the references to numerical precision. Permutation-based p-values agree in distribution. The geostatistics core can be checked without QGIS with `python tests/geostat_reference_test.py` (needs PyKrige and GSTools).
 
 ## Self-test
 
@@ -77,7 +79,7 @@ The archive is written to `dist/` and contains the plugin folder only, as the QG
 
 ## Magyarul
 
-A Spatial Statistics Studio QGIS-bővítmény térbeli regressziót, sűrűségalapú klaszterezést, pontmintázat-elemzést, térbeli autokorrelációt és többléptékű (MAUP) rácselemzést kínál a Processing eszköztárban. A felület, a jelentések és a módszertani útmutató magyarul is elérhetők, a nyelvet a QGIS beállítása határozza meg. Hibát az [Issues](https://github.com/krsk-gis/spatial-statistics-studio/issues) oldalon lehet bejelenteni, lehetőleg az önellenőrzés HTML-jelentésével együtt.
+A Spatial Statistics Studio QGIS-bővítmény térbeli regressziót, sűrűségalapú klaszterezést, pontmintázat-elemzést, térbeli autokorrelációt, geostatisztikát (variogram és krigelés) és többléptékű (MAUP) rácselemzést kínál a Processing eszköztárban. A felület, a jelentések és a módszertani útmutató magyarul is elérhetők, a nyelvet a QGIS beállítása határozza meg. Hibát az [Issues](https://github.com/krsk-gis/spatial-statistics-studio/issues) oldalon lehet bejelenteni, lehetőleg az önellenőrzés HTML-jelentésével együtt.
 
 ## Licence
 

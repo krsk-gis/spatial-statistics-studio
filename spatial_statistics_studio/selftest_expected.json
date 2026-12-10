@@ -405,6 +405,18 @@
   "raster_max": 245.8988037109375,
   "raster_sum": 75823.9701589293
  },
+ "kriging": {
+  "raster_max": 32.5694694519043,
+  "raster_sum": 48022.332469940186
+ },
+ "kriging_global": {
+  "raster_max": 32.619789123535156,
+  "raster_sum": 30729.27227783203
+ },
+ "kriging_universal": {
+  "raster_max": 32.61466598510742,
+  "raster_sum": 48015.97342300415
+ },
  "local_moran": {
   "burkolt_arany.absmax": 0.8232099605647998,
   "burkolt_arany.mean": 0.32777062506914156,
@@ -643,6 +655,40 @@
   "srl_wy.mean": 30.729689680411227,
   "teruleti_blokk.absmax": 5.0,
   "teruleti_blokk.mean": 2.857142857142857
+ },
+ "variogram": {
+  "features": 75,
+  "gamma.absmax": 2.66239586330935,
+  "gamma.mean": 1.3184988216276692,
+  "lag.absmax": 15.0,
+  "lag.mean": 8.0,
+  "lag_from_m.absmax": 5194.1000026012325,
+  "lag_from_m.mean": 2597.0500013006163,
+  "lag_mean_m.absmax": 5380.372122032668,
+  "lag_mean_m.mean": 2793.6607605838813,
+  "lag_to_m.absmax": 5565.107145644178,
+  "lag_to_m.mean": 2968.0571443435615,
+  "model.absmax": 2.203026591631447,
+  "model.mean": 1.3554895981219646,
+  "pairs.absmax": 1104.0,
+  "pairs.mean": 320.85333333333335
+ },
+ "variogram_trend": {
+  "features": 75,
+  "gamma.absmax": 0.8858700988330745,
+  "gamma.mean": 0.5173273126275668,
+  "lag.absmax": 15.0,
+  "lag.mean": 8.0,
+  "lag_from_m.absmax": 5194.1000026012325,
+  "lag_from_m.mean": 2597.0500013006163,
+  "lag_mean_m.absmax": 5380.372122032668,
+  "lag_mean_m.mean": 2793.6607605838813,
+  "lag_to_m.absmax": 5565.107145644178,
+  "lag_to_m.mean": 2968.0571443435615,
+  "model.absmax": 0.5943458846412382,
+  "model.mean": 0.5150136942097652,
+  "pairs.absmax": 1104.0,
+  "pairs.mean": 320.85333333333335
  },
  "weights": {
   "anyagi_kar_eft.absmax": 2136.0,
