@@ -57,7 +57,7 @@
 <h2 id="selection">Running a tool on the selected features</h2>
 <p>Every tool can work on a part of a layer. Select the features on the map or in the attribute table, then tick <strong>Selected features only</strong> under the input layer in the tool dialog. The analysis then uses only the selected features, exactly as if they were a separate layer. The other layer inputs (study area polygon, kriging mask, prediction layer) have their own checkbox.</p>
 <ul>
-  <li><strong>From the Studio</strong> the checkbox is ticked automatically when the active layer has a selection, and the message bar says how many features will be used. Untick it in the dialog to analyse the whole layer. From the Processing Toolbox the checkbox has to be ticked by hand, as in every QGIS tool.</li>
+  <li><strong>From the Studio, the plugin menu and the toolbar button list</strong> the checkbox is ticked automatically when the active layer has a selection, and the message bar says how many features will be used. Untick it in the dialog to analyse the whole layer. From the Processing Toolbox the checkbox has to be ticked by hand, as in every QGIS tool.</li>
   <li><strong>The report</strong> shows a <em>Selected features only</em> row at the top of the settings, for example 63 of 170 features of the layer. The row also appears in the Studio run history and in the run comparison, so a run on a subset can always be told apart from a run on the whole layer.</li>
   <li><strong>From Python</strong> pass <code>QgsProcessingFeatureSourceDefinition(layer.id(), True)</code> as the input.</li>
 </ul>

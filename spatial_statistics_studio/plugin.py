@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QCoreApplication, QUrl, Qt
+from qgis.PyQt.QtCore import QCoreApplication, QTimer, QUrl, Qt
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import QAction, QCheckBox, QMenu, QMessageBox, QToolButton
 from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsProcessingFeatureSourceDefinition
@@ -79,7 +79,9 @@ class Plugin:
                 submenu.setIcon(icons.icon(group))
                 for algorithm in present:
                     action = QAction(icons.icon(algorithm.name()), algorithm.displayName(), submenu)
-                    action.triggered.connect(lambda *_, identifier=algorithm.id(): self.open_algorithm(identifier))
+                    action.triggered.connect(
+                        lambda *_, identifier=algorithm.id(): self.open_algorithm(identifier, True)
+                    )
                     submenu.addAction(action)
                 self.add_menu_action(submenu.menuAction())
         else:
@@ -201,6 +203,9 @@ class Plugin:
         canvas = self.iface.mapCanvas()
         previous_tool = canvas.mapTool()
         dialog.show()
+        # QGIS 4 updates the layer widget only once the dialog is shown, so tick the checkbox again then.
+        for delay in (0, 300):
+            QTimer.singleShot(delay, lambda d=dialog: tick_selection(d))
         dialog.exec()
         if canvas.mapTool() != previous_tool:
             # A tool that picks points on the map can leave its map tool active, restore the previous one.
@@ -259,9 +264,14 @@ def tick_selection(dialog):
     parameter of every tool, so its checkbox is the first one with that label.
     """
     label = QCoreApplication.translate("QgsProcessingMapLayerComboBox", "Selected features only").replace("&", "")
-    for box in dialog.findChildren(QCheckBox):
+    try:
+        boxes = dialog.findChildren(QCheckBox)
+    except RuntimeError:  # the dialog was closed before a delayed call
+        return False
+    for box in boxes:
         if box.text().replace("&", "") == label:
-            if box.isEnabled() and not box.isChecked():
+            # The layer has a selection (checked by the caller), even if QGIS has not enabled the box yet.
+            if not box.isChecked():
                 box.setChecked(True)
             return box.isChecked()
     return False
