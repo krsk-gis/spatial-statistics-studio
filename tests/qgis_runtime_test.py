@@ -177,42 +177,10 @@ if studio is not None:
     )
     check("input_parameters", lambda: studio.input_parameters("sslab:local_moran"))
 
-    def studio_selection():
-        from qgis.core import QgsProcessingFeatureSourceDefinition
-
-        layer = iface.activeLayer()
-        layer.selectByExpression("$id % 2 = 0")
-        try:
-            value = studio.input_parameters("sslab:variogram").get("INPUT")
-            require(isinstance(value, QgsProcessingFeatureSourceDefinition), f"no source definition: {value!r}")
-            require(value.selectedFeaturesOnly, "selected features only not ticked")
-            from spatial_statistics_studio.plugin import tick_selection
-
-            dialog = general.createAlgorithmDialog("sslab:variogram", {"INPUT": value})
-            try:
-                ticked = tick_selection(dialog)
-                chosen = dialog.mainWidget().createProcessingParameters().get("INPUT")
-                if not ticked and Qgis.QGIS_VERSION_INT >= 39900:
-                    # Without a real QGIS window the QGIS 4 layer widget does not find project layers, so its
-                    # checkbox stays disabled. The flag itself is checked above.
-                    print("  note  QGIS 4 test window: the layer widget cannot resolve project layers")
-                else:
-                    require(getattr(chosen, "selectedFeaturesOnly", False), f"dialog lost the selection: {chosen!r}")
-            finally:
-                dialog.close()
-                dialog.deleteLater()
-            auto_close()
-            plugin.open_algorithm("sslab:variogram", prefill=True)
-        finally:
-            layer.removeSelection()
-        value = studio.input_parameters("sslab:variogram").get("INPUT")
-        require(isinstance(value, str), f"without a selection the layer id is expected: {value!r}")
-
     import qgis.utils
     import processing.tools.general as general
 
     qgis.utils.iface = general.iface = iface
-    check("Studio ticks selected features only when the active layer has a selection", studio_selection)
     print("\n[4b] Processing dialogs of every tool, prefilled from the Studio (closed automatically)")
     for alg in algorithms:
 

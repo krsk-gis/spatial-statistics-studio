@@ -57,7 +57,7 @@
 <h2 id="selection">Eszköz futtatása a kiválasztott elemeken</h2>
 <p>Minden eszköz futtatható a réteg egy részén is. Válaszd ki az elemeket a térképen vagy az attribútumtáblában, majd az eszköz párbeszédablakában a bemeneti réteg alatt kapcsold be a <strong>Csak a kiválasztott elemek</strong> négyzetet. Az elemzés ekkor csak a kiválasztott elemeket használja, pontosan úgy, mintha külön rétegben lennének. A többi rétegbemenetnek (vizsgálati terület poligonja, krigelési maszk, becslési réteg) saját négyzete van.</p>
 <ul>
-  <li><strong>A Studióból, a bővítmény menüjéből és az eszköztárgomb listájából</strong> indítva a négyzet magától bekapcsol, ha az aktív rétegen van kiválasztás, és az üzenetsáv jelzi, hány elemet használ az eszköz. A teljes réteg elemzéséhez kapcsold ki a négyzetet a párbeszédablakban. A Feldolgozás eszköztárból indítva a négyzetet kézzel kell bekapcsolni, ahogy minden QGIS-eszköznél.</li>
+  <li><strong>A négyzet nem kapcsol be magától</strong>, ahogy egyik QGIS-eszköznél sem. Futtatás előtt mindig nézd meg. Ha a rétegen van kiválasztás, bekapcsolt négyzettel csak a kiválasztott elemeket, kikapcsolttal a teljes réteget elemzi az eszköz.</li>
   <li><strong>A jelentés</strong> beállításai között legfelül megjelenik a <em>Csak a kiválasztott elemek</em> sor, például 63 elem a réteg 170 eleméből. Ez a sor a Studio futási előzményeiben és a futások összehasonlításában is látszik, így a részhalmazon végzett futás mindig megkülönböztethető a teljes rétegen végzettől.</li>
   <li><strong>Pythonból</strong> a bemenetnek <code>QgsProcessingFeatureSourceDefinition(layer.id(), True)</code> értéket adj.</li>
 </ul>

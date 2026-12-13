@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QCoreApplication, QTimer, QUrl, Qt
+from qgis.PyQt.QtCore import QUrl, Qt
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
-from qgis.PyQt.QtWidgets import QAction, QCheckBox, QMenu, QMessageBox, QToolButton
-from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsProcessingFeatureSourceDefinition
+from qgis.PyQt.QtWidgets import QAction, QMenu, QMessageBox, QToolButton
+from qgis.core import Qgis, QgsApplication, QgsMessageLog
 
 from .i18n import guide_path, tr
 from . import icons
@@ -79,9 +79,7 @@ class Plugin:
                 submenu.setIcon(icons.icon(group))
                 for algorithm in present:
                     action = QAction(icons.icon(algorithm.name()), algorithm.displayName(), submenu)
-                    action.triggered.connect(
-                        lambda *_, identifier=algorithm.id(): self.open_algorithm(identifier, True)
-                    )
+                    action.triggered.connect(lambda *_, identifier=algorithm.id(): self.open_algorithm(identifier))
                     submenu.addAction(action)
                 self.add_menu_action(submenu.menuAction())
         else:
@@ -168,11 +166,7 @@ class Plugin:
         except Exception as ex:  # the Recent list is a convenience, it must never block opening a tool
             QgsMessageLog.logMessage(f"Recent list not updated: {ex}", TITLE, Qgis.MessageLevel.Warning)
         params = studio.input_parameters(identifier) if prefill else {}
-        selection = params.get("INPUT")
-        if isinstance(selection, QgsProcessingFeatureSourceDefinition) and selection.selectedFeaturesOnly:
-            results = self.exec_with_selection(identifier, params)
-        else:
-            results = execAlgorithmDialog(identifier, params)
+        results = execAlgorithmDialog(identifier, params)
         if results:
             self.offer_report(results)
             try:
@@ -182,38 +176,6 @@ class Plugin:
             except Exception as ex:
                 # The analysis itself has completed; a history failure must not hide its results.
                 self.iface.messageBar().pushWarning(TITLE, str(ex))
-
-    def exec_with_selection(self, identifier, params):
-        """Open the dialog with "Selected features only" ticked for the main input, as execAlgorithmDialog does."""
-        from processing import createAlgorithmDialog
-
-        dialog = createAlgorithmDialog(identifier, params)
-        if dialog is None:
-            return {}
-        tick_selection(dialog)
-        layer = self.iface.activeLayer()
-        if layer is not None:
-            self.iface.messageBar().pushInfo(
-                TITLE,
-                tr(
-                    "The layer {0} has {1} selected features, so the tool uses only these. Untick Selected features "
-                    "only in the dialog to use the whole layer."
-                ).format(layer.name(), layer.selectedFeatureCount()),
-            )
-        canvas = self.iface.mapCanvas()
-        previous_tool = canvas.mapTool()
-        dialog.show()
-        # QGIS 4 updates the layer widget only once the dialog is shown, so tick the checkbox again then.
-        for delay in (0, 300):
-            QTimer.singleShot(delay, lambda d=dialog: tick_selection(d))
-        dialog.exec()
-        if canvas.mapTool() != previous_tool:
-            # A tool that picks points on the map can leave its map tool active, restore the previous one.
-            canvas.setMapTool(previous_tool)
-        results = dialog.results()
-        # Destroy the dialog instead of only hiding it after Esc.
-        dialog.close()
-        return results
 
     def offer_report(self, results):
         """A message bar button for the HTML report, which QGIS otherwise only lists in the Results Viewer."""
@@ -255,23 +217,3 @@ class Plugin:
         if self.provider is not None:
             QgsApplication.processingRegistry().removeProvider(self.provider)
             self.provider = None
-
-
-def tick_selection(dialog):
-    """Tick "Selected features only" of the first layer input when the dialog did not take it from the prefill.
-
-    The checkbox belongs to QGIS, so it is found by its translated QGIS label. The main input is the first
-    parameter of every tool, so its checkbox is the first one with that label.
-    """
-    label = QCoreApplication.translate("QgsProcessingMapLayerComboBox", "Selected features only").replace("&", "")
-    try:
-        boxes = dialog.findChildren(QCheckBox)
-    except RuntimeError:  # the dialog was closed before a delayed call
-        return False
-    for box in boxes:
-        if box.text().replace("&", "") == label:
-            # The layer has a selection (checked by the caller), even if QGIS has not enabled the box yet.
-            if not box.isChecked():
-                box.setChecked(True)
-            return box.isChecked()
-    return False

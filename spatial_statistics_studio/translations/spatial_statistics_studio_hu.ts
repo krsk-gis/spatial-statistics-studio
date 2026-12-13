@@ -5548,10 +5548,6 @@
         <translation>Léghőmérséklet-mérő állomások · szintetikus pontok</translation>
     </message>
     <message>
-        <source>The layer {0} has {1} selected features, so the tool uses only these. Untick Selected features only in the dialog to use the whole layer.</source>
-        <translation>A(z) {0} rétegen {1} elem van kiválasztva, ezért az eszköz csak ezeket használja. A teljes réteghez kapcsold ki a párbeszédablakban a Csak a kiválasztott elemek négyzetet.</translation>
-    </message>
-    <message>
         <source>Selected features only</source>
         <translation>Csak a kiválasztott elemek</translation>
     </message>

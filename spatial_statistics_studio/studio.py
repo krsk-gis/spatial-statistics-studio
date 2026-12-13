@@ -33,15 +33,7 @@ from qgis.PyQt.QtWidgets import (
     QActionGroup,
     QColorDialog,
 )
-from qgis.core import (
-    QgsApplication,
-    QgsProcessing,
-    QgsProcessingContext,
-    QgsProcessingFeatureSourceDefinition,
-    QgsProject,
-    QgsVectorLayer,
-    QgsWkbTypes,
-)
+from qgis.core import QgsApplication, QgsProject, QgsProcessingContext, QgsVectorLayer, QgsWkbTypes, QgsProcessing
 from .i18n import tr
 from . import icons
 from .studio_store import new_record, decode_records, comparison, export_comparison
@@ -619,12 +611,9 @@ class Studio(QDockWidget):
             return {}
         ctx = QgsProcessingContext()
         ctx.setProject(self.project)
-        if not p.checkValueIsAcceptable(layer.id(), ctx):
-            return {}
-        if layer.selectedFeatureCount() > 0:
-            # The layer has a selection: tick "Selected features only" in the dialog, as the user most likely means it.
-            return {"INPUT": QgsProcessingFeatureSourceDefinition(layer.id(), True)}
-        return {"INPUT": layer.id()}
+        if p.checkValueIsAcceptable(layer.id(), ctx):
+            return {"INPUT": layer.id()}
+        return {}
 
     def build_recent(self):
         page = QWidget()
