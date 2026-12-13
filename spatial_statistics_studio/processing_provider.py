@@ -14,8 +14,10 @@ from qgis.core import (
     QgsProcessing,
     QgsProcessingAlgorithm,
     QgsProcessingException,
+    QgsProcessingFeatureSourceDefinition,
     QgsProcessingOutputLayerDefinition,
     QgsProcessingProvider,
+    QgsProcessingUtils,
     QgsProcessingParameterBoolean,
     QgsProcessingParameterCrs,
     QgsProcessingParameterDefinition,
@@ -28,6 +30,7 @@ from qgis.core import (
     QgsProcessingParameterNumber,
     QgsProcessingParameterString,
     QgsProperty,
+    QgsVectorLayer,
 )
 
 from .core import (
@@ -348,6 +351,42 @@ class Tool(QgsProcessingAlgorithm):
         del output
         self.result_maps.append((destination, output_map(layer_name, mapping, columns, aliases, style, coefficient)))
         return destination, mapping
+
+    def prepareAlgorithm(self, parameters, context, feedback):
+        # Runs on the thread that owns the project layers, so their selection can be read safely here.
+        self.selection = self.read_selection(parameters, context)
+        return True
+
+    def read_selection(self, parameters, context):
+        """Settings rows for inputs restricted to the selected features ("Selected features only")."""
+        rows = {}
+        for definition in self.parameterDefinitions():
+            if not isinstance(definition, QgsProcessingParameterFeatureSource):
+                continue
+            value = parameters.get(definition.name())
+            if not isinstance(value, QgsProcessingFeatureSourceDefinition) or not value.selectedFeaturesOnly:
+                continue
+            layer = value.source.staticValue() if isinstance(value.source, QgsProperty) else value.source
+            if not isinstance(layer, QgsVectorLayer):
+                layer = QgsProcessingUtils.mapLayerFromString(str(layer), context)
+            label = (
+                tr("Selected features only")
+                if definition.name() == "INPUT"
+                else tr("Selected features only · {0}").format(definition.description())
+            )
+            if isinstance(layer, QgsVectorLayer):
+                rows[label] = tr("{0} of {1} features of the layer {2}").format(
+                    layer.selectedFeatureCount(), layer.featureCount(), layer.name()
+                )
+            else:
+                rows[label] = tr("yes")
+        return rows
+
+    def with_selection(self, settings):
+        """The report settings with the selection rows first, so a run on a subset is visible at a glance."""
+        rows = dict(getattr(self, "selection", None) or {})
+        rows.update(settings)
+        return rows
 
     def postProcessAlgorithm(self, context, feedback):
         for destination, presentation in self.result_maps:
@@ -1232,7 +1271,10 @@ class Regression(Tool):
         report_path = parameter("REPORT", "FileOutput")
         if report_path:
             write_text(
-                report_path, make_report(self.displayName(), result, settings, names, aliases, prediction_fields)
+                report_path,
+                make_report(
+                    self.displayName(), result, self.with_selection(settings), names, aliases, prediction_fields
+                ),
             )
             outputs["REPORT"] = report_path
         model_path = parameter("MODEL", "FileOutput") if mode == "glr" and parameters.get("MODEL") else ""

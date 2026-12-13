@@ -463,7 +463,7 @@ class AutocorrTool(Tool):
             make_report(
                 self.displayName(),
                 SimpleNamespace(metrics=metrics, tables=tables, notes=notes),
-                settings,
+                self.with_selection(settings),
                 mapping,
                 aliases,
                 [],

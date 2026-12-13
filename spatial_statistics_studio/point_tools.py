@@ -276,7 +276,9 @@ class PatternTool(Tool):
         settings.update(extra or {})
         result = SimpleNamespace(metrics=metrics, tables=tables, notes=notes)
         path = self.parameterAsFileOutput(p, "REPORT", c)
-        write_text(path, make_report(title, result, settings, mapping or {}, aliases or {}, [], sections))
+        write_text(
+            path, make_report(title, result, self.with_selection(settings), mapping or {}, aliases or {}, [], sections)
+        )
         return path
 
     def processAlgorithm(self, p, c, f):

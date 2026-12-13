@@ -18,6 +18,7 @@
 <nav aria-label="Contents">
   <a href="#start">Installation</a>
   <a href="#quick">Quick start</a>
+  <a href="#selection">Selected features</a>
   <a href="#studio">Spatial Statistics Studio</a>
   <a href="#tools">Regression</a>
   <a href="#demo">Try regression</a>
@@ -52,6 +53,20 @@
   <li>Click <strong>Run</strong>. The styled output layer appears on the map. Open the HTML report from the <strong>Processing → Results Viewer</strong> panel, or in a browser if you gave it a file name.</li>
 </ol>
 <p>For local regression models (GWR, MGWR) the <strong>Bandwidth</strong> setting decides whether the plugin searches for the bandwidth or you set it. A manual value is only used with <strong>Manual value</strong>. Otherwise a warning is written to the log.</p>
+
+<h2 id="selection">Running a tool on the selected features</h2>
+<p>Every tool can work on a part of a layer. Select the features on the map or in the attribute table, then tick <strong>Selected features only</strong> under the input layer in the tool dialog. The analysis then uses only the selected features, exactly as if they were a separate layer. The other layer inputs (study area polygon, kriging mask, prediction layer) have their own checkbox.</p>
+<ul>
+  <li><strong>From the Studio</strong> the checkbox is ticked automatically when the active layer has a selection, and the message bar says how many features will be used. Untick it in the dialog to analyse the whole layer. From the Processing Toolbox the checkbox has to be ticked by hand, as in every QGIS tool.</li>
+  <li><strong>The report</strong> shows a <em>Selected features only</em> row at the top of the settings, for example 63 of 170 features of the layer. The row also appears in the Studio run history and in the run comparison, so a run on a subset can always be told apart from a run on the whole layer.</li>
+  <li><strong>From Python</strong> pass <code>QgsProcessingFeatureSourceDefinition(layer.id(), True)</code> as the input.</li>
+</ul>
+<p><strong>What to keep in mind.</strong></p>
+<ul>
+  <li>Neighbourhoods (spatial weights in the autocorrelation tools, spatial autoregression, SCMC, multiscale analysis) are built among the selected features only. Features at the edge of the selection lose their neighbours outside it, and a scattered selection can leave features without any neighbour. Check the weights diagnostics first.</li>
+  <li>For nearest neighbour and Ripley analysis the observation window or study polygon is not narrowed by the selection. If you select the points of a smaller area, give that area as the window too, otherwise the empty rest of the window looks like clustering.</li>
+  <li>A selected group (for example one district or one type of station) is not a random sample. Its results describe that group, not the whole layer.</li>
+</ul>
 
 <h2 id="tools">Regression · which model when?</h2>
 <p>First choose the model family from the type of the dependent variable. Then decide whether you want one relationship for the whole area, local differences in the coefficients, or a model of dependence between neighbouring observations.</p>

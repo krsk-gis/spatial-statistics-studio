@@ -176,11 +176,44 @@ if studio is not None:
         ),
     )
     check("input_parameters", lambda: studio.input_parameters("sslab:local_moran"))
-    print("\n[4b] Processing dialogs of every tool, prefilled from the Studio (closed automatically)")
+
+    def studio_selection():
+        from qgis.core import QgsProcessingFeatureSourceDefinition
+
+        layer = iface.activeLayer()
+        layer.selectByExpression("$id % 2 = 0")
+        try:
+            value = studio.input_parameters("sslab:variogram").get("INPUT")
+            require(isinstance(value, QgsProcessingFeatureSourceDefinition), f"no source definition: {value!r}")
+            require(value.selectedFeaturesOnly, "selected features only not ticked")
+            from spatial_statistics_studio.plugin import tick_selection
+
+            dialog = general.createAlgorithmDialog("sslab:variogram", {"INPUT": value})
+            try:
+                ticked = tick_selection(dialog)
+                chosen = dialog.mainWidget().createProcessingParameters().get("INPUT")
+                if not ticked and Qgis.QGIS_VERSION_INT >= 39900:
+                    # Without a real QGIS window the QGIS 4 layer widget does not find project layers, so its
+                    # checkbox stays disabled. The flag itself is checked above.
+                    print("  note  QGIS 4 test window: the layer widget cannot resolve project layers")
+                else:
+                    require(getattr(chosen, "selectedFeaturesOnly", False), f"dialog lost the selection: {chosen!r}")
+            finally:
+                dialog.close()
+                dialog.deleteLater()
+            auto_close()
+            plugin.open_algorithm("sslab:variogram", prefill=True)
+        finally:
+            layer.removeSelection()
+        value = studio.input_parameters("sslab:variogram").get("INPUT")
+        require(isinstance(value, str), f"without a selection the layer id is expected: {value!r}")
+
     import qgis.utils
     import processing.tools.general as general
 
     qgis.utils.iface = general.iface = iface
+    check("Studio ticks selected features only when the active layer has a selection", studio_selection)
+    print("\n[4b] Processing dialogs of every tool, prefilled from the Studio (closed automatically)")
     for alg in algorithms:
 
         def open_dialog(a=alg):
@@ -276,6 +309,59 @@ for case, alg_name, case_params, _ in selftest.CASES:
         except ImportError:
             continue
     check(f"temporary outputs {case}", lambda a=alg_name, c=case, q=case_params: run_temporary(c, a, q))
+
+print("\n[6c] Selected features only: every tool group runs on a selection and says so in its report")
+
+
+def run_selected(alg_name, path, params, layer_check=None):
+    from qgis.core import QgsProcessingFeatureSourceDefinition
+
+    layer = QgsVectorLayer(path, Path(path).stem, "ogr")
+    QgsProject.instance().addMapLayer(layer)
+    try:
+        layer.selectByExpression("$id % 3 <> 0")
+        selected, total = layer.selectedFeatureCount(), layer.featureCount()
+        require(0 < selected < total, "selection")
+        alg = QgsApplication.processingRegistry().algorithmById("sslab:" + alg_name)
+        params = dict(params, INPUT=QgsProcessingFeatureSourceDefinition(layer.id(), True))
+        for key in ("POLYGON", "MASK", "WINDOW"):
+            if params.get(key) == "WINDOW":
+                params[key] = processing.run(
+                    "native:extenttolayer", {"INPUT": selftest.WINDOW, "OUTPUT": "TEMPORARY_OUTPUT"}
+                )["OUTPUT"]
+        for d in alg.destinationParameterDefinitions():
+            params.setdefault(d.name(), "TEMPORARY_OUTPUT")
+        result = processing.run("sslab:" + alg_name, params)
+        report = Path(result["REPORT"]).read_text(encoding="utf-8")
+        expected = f"{selected} of {total} features"
+        require(expected in report, f"report does not mention '{expected}'")
+        if layer_check:
+            output = result[layer_check]
+            output = output if isinstance(output, QgsVectorLayer) else QgsVectorLayer(output, "out", "ogr")
+            require(output.featureCount() == selected, f"{output.featureCount()} output features, {selected} expected")
+    finally:
+        QgsProject.instance().removeMapLayer(layer.id())
+
+
+SELECTED = [
+    ("glr", GRID, dict(Y="felszini_hom", X=X), "OUTPUT"),
+    ("spatial", GRID, dict(Y="felszini_hom", X=X), "OUTPUT"),
+    ("local_moran", GRID, dict(FIELD="felszini_hom", WEIGHTS=0, SIM=99), "OUTPUT"),
+    ("global_moran", GRID, dict(FIELD="felszini_hom", WEIGHTS=0, SIM=99), None),
+    ("hdbscan", POINTS, dict(MIN_SAMPLES=2), "OUTPUT"),
+    ("scmc", GRID, dict(FIELDS=X + ["felszini_hom"], CLUSTERS=4), "OUTPUT"),
+    ("nearest_neighbor", POINTS, dict(WINDOW=selftest.WINDOW, SIM=19), None),
+    ("standard_deviational_ellipse", POINTS, {}, None),
+    ("advanced_kde", POINTS, dict(WINDOW=selftest.WINDOW), None),
+    ("multiscale_grid", POINTS, dict(POLYGON="WINDOW", SIZES="500, 1000", SIM=19), None),
+    ("variogram", STATIONS, dict(FIELD="leghom_c"), None),
+    ("kriging", STATIONS, dict(FIELD="leghom_c", CELL=250), "CV"),
+]
+for alg_name, path, params, layer_check in SELECTED:
+    check(
+        f"selected only {alg_name}",
+        lambda a=alg_name, s=path, q=params, k=layer_check: run_selected(a, s, q, k),
+    )
 
 print("\n[7] Unload")
 check("unload", plugin.unload)

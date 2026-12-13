@@ -554,7 +554,9 @@ class ClusterTool(Tool):
         field_tables = (
             [(tr("Fields of the hull layer"), [(name, alias) for name, _, alias in hull_specs])] if hull_specs else []
         )
-        html = make_report(title, result, settings, mapping, aliases, [], sections, script, field_tables)
+        html = make_report(
+            title, result, self.with_selection(settings), mapping, aliases, [], sections, script, field_tables
+        )
         # Read the destination once: a temporary output gets a new random path on every call.
         report = self.parameterAsFileOutput(params, "REPORT", context)
         write_text(report, html)

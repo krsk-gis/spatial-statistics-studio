@@ -18,6 +18,7 @@
 <nav aria-label="Tartalom">
   <a href="#start">Telepítés</a>
   <a href="#quick">Gyors kezdés</a>
+  <a href="#selection">Kiválasztott elemek</a>
   <a href="#studio">Spatial Statistics Studio</a>
   <a href="#tools">Regresszió</a>
   <a href="#demo">Regresszió kipróbálása</a>
@@ -52,6 +53,20 @@
   <li>Kattints a <strong>Futtatás</strong> gombra. Az eredményréteg színezve megjelenik a térképen, a HTML-jelentést a <strong>Feldolgozás → Eredménymegjelenítő</strong> panelről nyithatod meg. Ha a jelentésnek fájlnevet adsz, a fájl böngészőben is megnyitható.</li>
 </ol>
 <p>Helyi regressziós modellnél (GWR, MGWR) a <strong>Sávszélesség megadása</strong> beállítás dönti el, hogy a bővítmény keresi meg a sávszélességet, vagy te adod meg. A kézi értéket csak akkor használja, ha a <strong>Kézi érték</strong> lehetőséget választod. Ellenkező esetben figyelmeztetést ír a naplóba.</p>
+
+<h2 id="selection">Eszköz futtatása a kiválasztott elemeken</h2>
+<p>Minden eszköz futtatható a réteg egy részén is. Válaszd ki az elemeket a térképen vagy az attribútumtáblában, majd az eszköz párbeszédablakában a bemeneti réteg alatt kapcsold be a <strong>Csak a kiválasztott elemek</strong> négyzetet. Az elemzés ekkor csak a kiválasztott elemeket használja, pontosan úgy, mintha külön rétegben lennének. A többi rétegbemenetnek (vizsgálati terület poligonja, krigelési maszk, becslési réteg) saját négyzete van.</p>
+<ul>
+  <li><strong>A Studióból</strong> indítva a négyzet magától bekapcsol, ha az aktív rétegen van kiválasztás, és az üzenetsáv jelzi, hány elemet használ az eszköz. A teljes réteg elemzéséhez kapcsold ki a négyzetet a párbeszédablakban. A Feldolgozás eszköztárból indítva a négyzetet kézzel kell bekapcsolni, ahogy minden QGIS-eszköznél.</li>
+  <li><strong>A jelentés</strong> beállításai között legfelül megjelenik a <em>Csak a kiválasztott elemek</em> sor, például 63 elem a réteg 170 eleméből. Ez a sor a Studio futási előzményeiben és a futások összehasonlításában is látszik, így a részhalmazon végzett futás mindig megkülönböztethető a teljes rétegen végzettől.</li>
+  <li><strong>Pythonból</strong> a bemenetnek <code>QgsProcessingFeatureSourceDefinition(layer.id(), True)</code> értéket adj.</li>
+</ul>
+<p><strong>Mire figyelj?</strong></p>
+<ul>
+  <li>A szomszédságok (a térbeli autokorrelációs eszközök súlyai, a térbeli autoregresszió, az SCMC és a többléptékű elemzés) csak a kiválasztott elemek között jönnek létre. A kiválasztás szélén álló elemek elveszítik a kívül eső szomszédaikat, egy szórt kiválasztásban pedig szomszéd nélküli elemek is maradhatnak. Előbb nézd meg a súlyok diagnosztikáját.</li>
+  <li>A legközelebbi szomszéd és a Ripley-elemzés megfigyelési ablakát vagy vizsgálati poligonját a kiválasztás nem szűkíti. Ha egy kisebb terület pontjait választod ki, ablaknak is ezt a területet add meg, különben az ablak üres maradéka csoportosulásnak látszik.</li>
+  <li>Egy kiválasztott csoport (például egy városrész vagy egy állomástípus) nem véletlen minta. Az eredménye erre a csoportra érvényes, nem az egész rétegre.</li>
+</ul>
 
 <h2 id="tools">Regresszió · melyik modellt mikor használd?</h2>
 <p>Először a függő változó típusa alapján válassz modellcsaládot. Utána döntsd el, hogy egy közös összefüggést szeretnél becsülni az egész területre, helyi különbségeket keresel az együtthatókban, vagy a megfigyelések szomszédsági függését akarod modellezni.</p>
